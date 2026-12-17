@@ -1,6 +1,6 @@
 /**
  * Scripted-session builders and CLI/hook runners for tests. Builds on test/fixtures.ts.
- * Every CLI run gets its own TOKENTR_HOME and CLAUDE_CONFIG_DIR so the real ~/.tokentr and
+ * Every CLI run gets its own TOKENFERRET_HOME and CLAUDE_CONFIG_DIR so the real ~/.tokenferret and
  * ~/.claude are never touched.
  */
 import fs from 'node:fs';
@@ -36,7 +36,7 @@ export interface Isolated {
   claudeDir: string;
 }
 
-/** Create a fresh TOKENTR_HOME and CLAUDE_CONFIG_DIR pair. */
+/** Create a fresh TOKENFERRET_HOME and CLAUDE_CONFIG_DIR pair. */
 export function isolated(): Isolated {
   return { home: tmpDir('tl-home-'), claudeDir: tmpDir('tl-claude-') };
 }
@@ -61,7 +61,7 @@ export function runNode(
 ): RunResult {
   const env: Record<string, string> = {
     ...(process.env as Record<string, string>),
-    TOKENTR_HOME: iso.home,
+    TOKENFERRET_HOME: iso.home,
     CLAUDE_CONFIG_DIR: iso.claudeDir,
     NO_COLOR: '1',
     FORCE_COLOR: '0',

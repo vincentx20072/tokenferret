@@ -82,7 +82,7 @@ const count = (db: ReturnType<typeof openDb>, table: string, sid?: string): numb
 describe('migrations', () => {
   it('creates schema and is idempotent across reopen of a file DB', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tl-db-'));
-    const file = path.join(dir, 'tokentr.db');
+    const file = path.join(dir, 'tokenferret.db');
     const db1 = openDb(file);
     const v1 = schemaVersion(db1);
     expect(v1).toBe(MIGRATIONS[MIGRATIONS.length - 1]!.version);

@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        tokentr stores only labels and numbers, never raw content. Please keep proposals within that rule.
+        tokenferret stores only labels and numbers, never raw content. Please keep proposals within that rule.
 
   - type: textarea
     id: problem
@@ -19,7 +19,7 @@ body:
     id: proposal
     attributes:
       label: Proposed behaviour
-      description: What should tokentr measure, show or recommend?
+      description: What should tokenferret measure, show or recommend?
     validations:
       required: true
 

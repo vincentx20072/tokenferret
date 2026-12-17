@@ -8,7 +8,7 @@ coverage/
 # repository and must run without a build step. CI checks it matches src/.
 
 # Local data and logs
-.tokentr/
+.tokenferret/
 *.log
 
 # Editors and OS

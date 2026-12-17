@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Context window and cache analysis.
 - Subscription usage via an optional status line.
 - 12 deterministic optimisation rules.
-- SQLite history stored under `~/.tokentr`.
+- SQLite history stored under `~/.tokenferret`.
 - JSON and CSV export.
-- Standalone `tokentr` CLI.
+- Standalone `tokenferret` CLI.
+- Token Ferret, an original pixel-art mascot with idle, searching, processing, discovery, success and error animations. It appears only on interactive colour terminals while work is in progress, respects `--no-mascot`, `NO_COLOR`, CI and `TOKENFERRET_REDUCED_MOTION`, and ships as SVG and PNG artwork; `tokenferret mascot [state]` shows the poses.

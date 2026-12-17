@@ -87,10 +87,10 @@ describe('privacy: history ingestion and storage', () => {
     expectNoSecrets(r.stdout, 'history --json stdout');
   });
 
-  it('nothing under TOKENTR_HOME (including the SQLite database) contains the markers or key', () => {
+  it('nothing under TOKENFERRET_HOME (including the SQLite database) contains the markers or key', () => {
     const files = walk(iso.home);
     expect(files.length, 'history should have written something').toBeGreaterThan(0);
-    expect(files.some((f) => f.endsWith('tokentr.db'))).toBe(true);
+    expect(files.some((f) => f.endsWith('tokenferret.db'))).toBe(true);
     for (const f of files) {
       expectNoSecrets(fs.readFileSync(f), f);
     }

@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DIR_MODE, FILE_MODE, tokentrDir } from './paths.js';
+import { DIR_MODE, FILE_MODE, tokenferretDir } from './paths.js';
 
 /**
  * Subscription usage, from the only officially supported local source: the JSON that Claude Code
  * pipes to a status line command (`rate_limits.five_hour` / `rate_limits.seven_day`, v2.1.80+).
- * tokentr never reads credentials or calls private endpoints. When the tokentr status line is
+ * tokenferret never reads credentials or calls private endpoints. When the TokenFerret status line is
  * not installed, usage is reported as unavailable.
  */
 
@@ -27,10 +27,10 @@ export interface UsageSnapshot {
   version?: string;
 }
 
-export { tokentrDir };
-const latestFile = () => path.join(tokentrDir(), 'usage-latest.json');
-const historyFile = () => path.join(tokentrDir(), 'usage-history.jsonl');
-const sessionFile = (id: string) => path.join(tokentrDir(), 'sessions', `${id.replace(/[^A-Za-z0-9-]/g, '')}.json`);
+export { tokenferretDir };
+const latestFile = () => path.join(tokenferretDir(), 'usage-latest.json');
+const historyFile = () => path.join(tokenferretDir(), 'usage-history.jsonl');
+const sessionFile = (id: string) => path.join(tokenferretDir(), 'sessions', `${id.replace(/[^A-Za-z0-9-]/g, '')}.json`);
 
 type Rec = Record<string, any>;
 const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
@@ -42,7 +42,7 @@ function limit(v: Rec | undefined): LimitWindow | undefined {
   return { usedPct: used, resetsAt: r !== undefined ? (r < 1e12 ? r * 1000 : r) : undefined };
 }
 
-/** Extract the fields tokentr uses from status line input. Nothing else is retained. */
+/** Extract the fields TokenFerret uses from status line input. Nothing else is retained. */
 export function snapshotFromStatusInput(input: Rec, now = Date.now()): UsageSnapshot {
   return {
     capturedAt: now,
@@ -59,7 +59,7 @@ export function snapshotFromStatusInput(input: Rec, now = Date.now()): UsageSnap
 }
 
 export function saveSnapshot(s: UsageSnapshot): void {
-  fs.mkdirSync(path.join(tokentrDir(), 'sessions'), { recursive: true, mode: DIR_MODE });
+  fs.mkdirSync(path.join(tokenferretDir(), 'sessions'), { recursive: true, mode: DIR_MODE });
   if (s.sessionId) fs.writeFileSync(sessionFile(s.sessionId), JSON.stringify(s), { mode: FILE_MODE });
   if (!s.fiveHour && !s.sevenDay) return;
   const prev = readLatestSnapshot();
@@ -142,7 +142,7 @@ export interface SessionCache {
   costUsd: number;
 }
 
-const cacheFile = (id: string) => path.join(tokentrDir(), 'sessions', `${id.replace(/[^A-Za-z0-9-]/g, '')}.analysis.json`);
+const cacheFile = (id: string) => path.join(tokenferretDir(), 'sessions', `${id.replace(/[^A-Za-z0-9-]/g, '')}.analysis.json`);
 export function readSessionCache(id: string): SessionCache | undefined {
   try {
     return JSON.parse(fs.readFileSync(cacheFile(id), 'utf8')) as SessionCache;
@@ -152,7 +152,7 @@ export function readSessionCache(id: string): SessionCache | undefined {
 }
 export function writeSessionCache(c: SessionCache): void {
   try {
-    fs.mkdirSync(path.join(tokentrDir(), 'sessions'), { recursive: true, mode: DIR_MODE });
+    fs.mkdirSync(path.join(tokenferretDir(), 'sessions'), { recursive: true, mode: DIR_MODE });
     fs.writeFileSync(cacheFile(c.sessionId), JSON.stringify(c), { mode: FILE_MODE });
   } catch {
     /* best effort */

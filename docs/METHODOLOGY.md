@@ -1,6 +1,6 @@
-# tokentr methodology
+# TokenFerret methodology
 
-This document explains how tokentr measures, estimates and attributes token consumption, and
+This document explains how TokenFerret measures, estimates and attributes token consumption, and
 where its numbers can be wrong. Every reported metric is classified as **measured**, **estimated**
 or **unavailable**. Estimates are never presented as observations, and unexplained consumption is
 reported as *unattributed* rather than spread across known categories.
@@ -14,7 +14,7 @@ reported as *unattributed* rather than spread across known categories.
 | Status line stdin JSON (`rate_limits`, `context_window`) | Subscription usage (5-hour and 7-day percentages, reset times), context window size | Measured, reported by Claude Code |
 | Local configuration (`settings.json`, `.mcp.json`, `~/.claude.json` `mcpServers` keys only) | Detecting installed optimisation tools and MCP servers | Names and flags only |
 
-tokentr never calls a model, never reads credentials and never contacts a network service.
+TokenFerret never calls a model, never reads credentials and never contacts a network service.
 
 ## 2. Token accounting (measured)
 
@@ -70,12 +70,12 @@ cost = input × input_rate
 * **No-cache counterfactual:** every prompt token billed at the base input rate.
   **Cache savings** = no-cache input cost − actual input cost.
 
-**API-equivalent cost is not a bill** for Claude Pro/Max subscribers. tokentr does not convert cost
+**API-equivalent cost is not a bill** for Claude Pro/Max subscribers. TokenFerret does not convert cost
 into subscription usage.
 
 ## 4. Context attribution (estimated, reconciled)
 
-Claude Code does not log the exact model input. tokentr reconstructs each request's prompt from what
+Claude Code does not log the exact model input. TokenFerret reconstructs each request's prompt from what
 the transcript shows. It then reconciles that reconstruction with the measured prompt size of every
 request.
 
@@ -173,7 +173,7 @@ check this identity. Output cost is reported separately as *output generation*.
 
 ### 4.5 The views
 
-These are different measurements. The analytics report shows Share (processed), Now and Cost side by side; `tokentr export` includes all four:
+These are different measurements. The analytics report shows Share (processed), Now and Cost side by side; `tokenferret export` includes all four:
 
 | View | Definition |
 | --- | --- |
@@ -276,7 +276,7 @@ growth and cache advice give qualitative impact only.
 **Ranking.** Score = 2 × impact weight + confidence weight, with high = 3, medium = 2, low = 1.
 Priority is high when the score is ≥ 8, medium when ≥ 6, and low otherwise.
 
-tokentr checks local configuration so it does not recommend tools already installed: RTK (hook
+TokenFerret checks local configuration so it does not recommend tools already installed: RTK (hook
 command or binary on PATH), Context Mode (plugin or MCP server), Serena, MCP tool search and Code Mode
 flags. It recommends changes only. It never installs anything or modifies configuration.
 
@@ -289,10 +289,10 @@ The only data source is the `rate_limits` object that Claude Code passes to stat
 * `seven_day.used_percentage`
 * `resets_at`
 
-When the tokentr status line (or `--wrap`) is installed, each update is saved locally. A change
+When the TokenFerret status line (or `--wrap`) is installed, each update is saved locally. A change
 history is kept so the consumption rate (%/hour over the last hour of the current window) and the time
 to reach the limit can be estimated, both labelled estimated. Otherwise subscription usage is reported
-as **unavailable**. tokentr does not use private endpoints, read OAuth tokens or estimate plan
+as **unavailable**. TokenFerret does not use private endpoints, read OAuth tokens or estimate plan
 allowances in tokens.
 
 ## 11. Confidence classifications

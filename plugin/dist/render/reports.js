@@ -11,11 +11,12 @@ import { dateTime, duration, int, pct, tok, usd } from './format.js';
  */
 const WIDTH = 58;
 const rule = () => ' ' + c.gray('─'.repeat(WIDTH - 2));
-const header = (title) => [' ' + c.bold(c.cyan('TOKENTR')) + c.gray(' / ') + c.bold(title), rule(), ''];
+const header = (title) => [' ' + c.bold(c.cyan('TOKENFERRET')) + c.gray(' / ') + c.bold(title), rule(), ''];
 const section = (title, tag) => ['', ' ' + c.bold(title) + (tag ? '  ' + c.gray(tag) : ''), ''];
 // Right-align short (numeric) values; left-align when any value is long text.
 const kv = (rows) => table(rows.map(([k, v]) => [c.dim(k), v]), { indent: 1, gap: 4, leftCols: rows.some(([, v]) => visible(v).length > 18) ? 2 : 1 });
 const footer = (extra = []) => ['', ...extra, rule()];
+const TAGLINE = c.gray(' TokenFerret · No token left unturned.');
 const LEGEND = c.gray(' ≈ estimated · n/a unavailable · cost = API-equivalent at list price');
 const trunc = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -32,7 +33,7 @@ function usageLines(usage, rate) {
     if (!usage || (!usage.fiveHour && !usage.sevenDay)) {
         return [
             c.dim(' Unavailable. Claude Code exposes plan limits only to status'),
-            c.dim(' line commands; run `tokentr setup` to enable capture, or'),
+            c.dim(' line commands; run `tokenferret setup` to enable capture, or'),
             c.dim(' use /usage in Claude Code.'),
         ];
     }
@@ -185,7 +186,7 @@ export function renderAnalytics(a, recs, usage, rate) {
     }
     if (a.notes.length)
         out.push('', ...a.notes.map((n) => c.gray(' • ' + n)));
-    out.push(...footer([LEGEND]));
+    out.push(...footer([LEGEND, TAGLINE]));
     return out.join('\n');
 }
 /** OPTIMISE: every recommendation with its evidence, actions, savings, trade-offs and links. */
@@ -220,7 +221,7 @@ export function renderOptimise(a, recs) {
         out.push('');
     });
     out.push(c.gray(' Savings estimates overlap — do not add them together.'));
-    out.push(...footer());
+    out.push(...footer([TAGLINE]));
     return out.join('\n');
 }
 export function wrapText(s, width) {
@@ -297,7 +298,7 @@ export function renderSessions(list) {
  */
 export function toExport(a, recs, opts) {
     return {
-        tokentr: opts.version,
+        tokenferret: opts.version,
         pricingVersion: PRICING_VERSION,
         generatedAt: new Date(a.generatedAt).toISOString(),
         quality: {

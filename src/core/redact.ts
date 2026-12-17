@@ -1,8 +1,8 @@
 import os from 'node:os';
 
 /**
- * Redaction for any human-readable label tokentr displays or stores (commands, paths, tool names).
- * tokentr never stores raw prompts, file contents or tool outputs; labels are the only free text,
+ * Redaction for any human-readable label TokenFerret displays or stores (commands, paths, tool names).
+ * TokenFerret never stores raw prompts, file contents or tool outputs; labels are the only free text,
  * so they are scrubbed of likely secrets and control characters, and truncated.
  *
  * Every pattern is linear-time on its own and input is capped at MAX_INPUT characters, because

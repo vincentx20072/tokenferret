@@ -1,6 +1,6 @@
 # Roadmap
 
-tokentr grows in stages. Each stage has one objective, and nothing here is a commitment or a date. Every stage must respect the measurement rules in [METHODOLOGY.md](METHODOLOGY.md) and the principles at the end of this page.
+TokenFerret grows in stages. Each stage has one objective, and nothing here is a commitment or a date. Every stage must respect the measurement rules in [METHODOLOGY.md](METHODOLOGY.md) and the principles at the end of this page.
 
 | Stage | Focus | Objective | Status |
 |---|---|---|---|
@@ -15,7 +15,7 @@ The first release (0.1.0) ships V0.1, V0.2 and most of V0.3.
 
 ## V0.1 — MVP (done)
 
-`/analytics` and the `tokentr` CLI: measured tokens per request (deduplicated), API-equivalent cost, context window, cache performance, subscription usage through the status line, and local SQLite history.
+`/analytics` and the `tokenferret` CLI: measured tokens per request (deduplicated), API-equivalent cost, context window, cache performance, subscription usage through the status line, and local SQLite history.
 
 ## V0.2 — Optimise (done)
 
@@ -59,5 +59,5 @@ These hold at every stage.
 - **Local-first by default.** The default install makes no network calls. Anything that sends data anywhere is opt-in, clearly labelled and off by default.
 - **No content leaves the machine.** Only numbers, rule identifiers and redacted labels are ever stored or shared.
 - **Measured before estimated.** Estimates are always marked as estimates and never mixed with measured figures.
-- **No automatic changes.** tokentr does not install tools or edit Claude Code configuration. It recommends; you decide.
-- **No credentials.** tokentr does not read API keys, OAuth tokens or account details.
+- **No automatic changes.** TokenFerret does not install tools or edit Claude Code configuration. It recommends; you decide.
+- **No credentials.** TokenFerret does not read API keys, OAuth tokens or account details.

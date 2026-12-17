@@ -1,5 +1,5 @@
 /**
- * Shared tokentr data model.
+ * Shared TokenFerret data model.
  *
  * Adapters (one per coding agent) turn raw agent logs into a SessionModel.
  * The analysis engine turns a SessionModel into SessionAnalytics.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generates a fully SYNTHETIC Claude Code session transcript for demonstrating tokentr.
+ * Generates a fully SYNTHETIC Claude Code session transcript for demonstrating TokenFerret.
  *
  * No real prompts, code, paths or credentials are used. The output is deterministic (seeded), so
  * re-running the script produces the same file. The record shapes follow docs/transcript-format.md
@@ -9,16 +9,16 @@
  * Usage:
  *   node scripts/make-demo-transcript.mjs [outDir]
  *
- * Default outDir is <os temp>/tokentr-demo. The script writes:
+ * Default outDir is <os temp>/tokenferret-demo. The script writes:
  *   <outDir>/projects/demo-app/<sessionId>.jsonl
  *   <outDir>/projects/demo-app/<sessionId>/subagents/agent-<id>.jsonl (+ .meta.json)
- * and prints the main transcript path, to be passed to `tokentr --transcript`.
+ * and prints the main transcript path, to be passed to `tokenferret --transcript`.
  */
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const outDir = path.resolve(process.argv[2] ?? path.join(os.tmpdir(), 'tokentr-demo'));
+const outDir = path.resolve(process.argv[2] ?? path.join(os.tmpdir(), 'tokenferret-demo'));
 const projectDir = path.join(outDir, 'projects', 'demo-app');
 const SESSION_ID = '0d3m0000-5e55-4a11-9c00-000000000001';
 const SUBAGENT_ID = 'a7f3c21';

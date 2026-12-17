@@ -1,5 +1,5 @@
 // Copies the compiled CLI into the plugin so the installed plugin is self-contained.
-// tokentr has no runtime dependencies, so dist/ is all the plugin needs.
+// TokenFerret has no runtime dependencies, so dist/ is all the plugin needs.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

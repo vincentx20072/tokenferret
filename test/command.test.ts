@@ -2,13 +2,13 @@ import { describe, it, expect } from 'vitest';
 import { COMMAND_RE, matchCommand } from '../src/command.js';
 
 describe('command: analytics', () => {
-  it.each(['/analytics', '  /analytics  ', '/ANALYTICS', '/tokentr:analytics', '/analytics please'])('matches %j', (p) => {
+  it.each(['/analytics', '  /analytics  ', '/ANALYTICS', '/tokenferret:analytics', '/analytics please'])('matches %j', (p) => {
     expect(matchCommand(p)).toBe('analytics');
   });
 });
 
 describe('command: optimise', () => {
-  it.each(['/optimise', '/optimize', '/tokentr:optimize', '/OPTIMISE'])('matches %j', (p) => {
+  it.each(['/optimise', '/optimize', '/tokenferret:optimize', '/OPTIMISE'])('matches %j', (p) => {
     expect(matchCommand(p)).toBe('optimise');
   });
 });

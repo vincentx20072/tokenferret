@@ -1,9 +1,9 @@
 import os from 'node:os';
 import path from 'node:path';
-/** Where tokentr keeps its own data: `$TOKENTR_HOME`, or `~/.tokentr`. Nothing is written elsewhere. */
-export function tokentrDir() {
-    return process.env.TOKENTR_HOME || path.join(os.homedir(), '.tokentr');
+/** Where tokenferret keeps its own data: `$TOKENFERRET_HOME`, or `~/.tokenferret`. Nothing is written elsewhere. */
+export function tokenferretDir() {
+    return process.env.TOKENFERRET_HOME || path.join(os.homedir(), '.tokenferret');
 }
-/** Directories and files under tokentrDir() are private to the user (effective on POSIX only). */
+/** Directories and files under tokenferretDir() are private to the user (effective on POSIX only). */
 export const DIR_MODE = 0o700;
 export const FILE_MODE = 0o600;

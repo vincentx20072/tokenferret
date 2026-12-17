@@ -6,17 +6,19 @@ import { fileURLToPath } from 'node:url';
 import { claudeCodeAdapter as adapter } from './adapters/adapter.js';
 import { analyseSession } from './core/analyze.js';
 import { recommend } from './optimise/engine.js';
-import { fiveHourRate, readLatestSnapshot, readSessionCache, readSessionSnapshot, saveSnapshot, snapshotFromStatusInput, tokentrDir, writeSessionCache, } from './core/usage.js';
+import { fiveHourRate, readLatestSnapshot, readSessionCache, readSessionSnapshot, saveSnapshot, snapshotFromStatusInput, tokenferretDir, writeSessionCache, } from './core/usage.js';
 import { setColor, c } from './render/ansi.js';
 import { renderAnalytics, renderHistory, renderOptimise, renderSessions, toExport, } from './render/reports.js';
 import { duration, usd } from './render/format.js';
 import { matchCommand } from './command.js';
+import { MascotPlayer, mascotEnv, mascotStill } from './mascot/player.js';
+import { MASCOT_STATES } from './mascot/sprite.js';
 import { VERSION, PARSER_VERSION } from './version.js';
 const HELP = `
-${c.bold('tokentr')} — the token profiler for AI coding agents  ${c.gray('v' + VERSION)}
+${c.bold('tokenferret')} — the token profiler for AI coding agents  ${c.gray('v' + VERSION)}
 
 ${c.bold('Usage')}
-  tokentr [command] [options]
+  tokenferret [command] [options]
 
 ${c.bold('Commands')}
   analytics            Full session report: tokens, cost, context, attribution,
@@ -28,7 +30,8 @@ ${c.bold('Commands')}
   setup                Print installation instructions (changes nothing)
   statusline           Status line command for Claude Code (reads JSON on stdin)
   hook                 Claude Code UserPromptSubmit hook (used by the plugin)
-  purge                Delete all tokentr data (~/.tokentr)
+  purge                Delete all TokenFerret data (~/.tokenferret)
+  mascot [state]       Meet Token Ferret: idle, searching, processing, discovery, success, error
 
 ${c.bold('Options')}
   -s, --session <id>   Session id (prefix allowed). Default: latest for this directory
@@ -41,16 +44,17 @@ ${c.bold('Options')}
   --format <f>         export format: json (default) | csv
   --items              export: include per-item attribution (labels only, no content)
   -o, --out <file>     export: write to a file
-  --plain, --no-color  Disable colours
+  --plain, --no-color  Disable colours (and the mascot)
+  --no-mascot          Keep Token Ferret out of the terminal
   --wrap <command>     statusline: run an existing status line command and append
   -h, --help           Show help
   --version            Show version
 
 Aliases: optimize, opt (optimise); stats, overview (analytics)
-Inside Claude Code (plugin): /analytics and /optimise (or /tokentr:analytics, /tokentr:optimise)
+Inside Claude Code (plugin): /analytics and /optimise (or /tokenferret:analytics, /tokenferret:optimise)
 `;
 function parseArgs(argv) {
-    const o = { _: [], cwd: process.cwd(), json: false, period: 'day', format: 'json', items: false, yes: false, plain: false };
+    const o = { _: [], cwd: process.cwd(), json: false, period: 'day', format: 'json', items: false, yes: false, plain: false, mascot: true };
     for (let i = 0; i < argv.length; i++) {
         const a = argv[i];
         const next = () => {
@@ -115,6 +119,9 @@ function parseArgs(argv) {
             case '--no-color':
                 o.plain = true;
                 break;
+            case '--no-mascot':
+                o.mascot = false;
+                break;
             case '-h':
             case '--help':
                 o._.unshift('help');
@@ -124,7 +131,7 @@ function parseArgs(argv) {
                 break;
             default:
                 if (a.startsWith('-'))
-                    throw new Error(`Unknown option ${a}. Run tokentr --help.`);
+                    throw new Error(`Unknown option ${a}. Run tokenferret --help.`);
                 o._.push(a);
         }
     }
@@ -132,17 +139,34 @@ function parseArgs(argv) {
 }
 const NO_REQUESTS = 'No model requests recorded in this session yet — nothing to analyse.';
 async function load(o) {
+    const ferret = mascotFor(o).start('searching');
+    try {
+        const loaded = await loadSession(o, ferret);
+        await ferret.finish(loaded.recs.length ? 'discovery' : 'success');
+        return loaded;
+    }
+    catch (e) {
+        ferret.stop();
+        throw e;
+    }
+}
+/** Token Ferret on stderr, when the terminal and options allow it. */
+function mascotFor(o) {
+    return new MascotPlayer(process.stderr, mascotEnv(process.stderr, o.mascot && !o.plain && !o.json));
+}
+async function loadSession(o, ferret) {
     const ref = adapter.resolveSession({ sessionId: o.session, transcriptPath: o.transcript, cwd: o.cwd });
     if (!ref && o.transcript)
         throw new Error(fs.existsSync(o.transcript) ? NO_REQUESTS : `Transcript not found: ${o.transcript}`);
     if (!ref) {
         throw new Error(o.session
-            ? `No unique session matches "${o.session}". Run \`tokentr sessions\` to list sessions.`
+            ? `No unique session matches "${o.session}". Run \`tokenferret sessions\` to list sessions.`
             : 'No Claude Code sessions found. Transcripts are expected under ~/.claude/projects (or $CLAUDE_CONFIG_DIR/projects).');
     }
     const model = await adapter.parse(ref);
     if (model.requests.length === 0)
         throw new Error(NO_REQUESTS);
+    ferret.set('processing'); // analysis is synchronous: show the inspecting pose before it starts
     const snapshot = readSessionSnapshot(ref.sessionId);
     const a = analyseSession(model, { contextWindowHint: snapshot?.contextWindowSize });
     const recs = recommendFor(a, model.cwd ?? o.cwd);
@@ -200,12 +224,15 @@ async function cmdHistory(o) {
         const sessions = adapter.listSessions();
         let ingested = 0;
         let skipped = 0;
-        const tty = process.stderr.isTTY && !o.json;
+        const ferret = mascotFor(o).start('searching');
+        const tty = process.stderr.isTTY && !o.json && !ferret.enabled;
         for (const [i, ref] of sessions.entries()) {
             if (!s.needsIngest(db, ref, PARSER_VERSION)) {
                 skipped++;
                 continue;
             }
+            ferret.set('processing');
+            ferret.setCaption(c.gray(`Ingesting ${i + 1}/${sessions.length}…`));
             if (tty)
                 process.stderr.write(`\r ${c.gray(`Ingesting ${i + 1}/${sessions.length}…`)}`);
             try {
@@ -225,6 +252,7 @@ async function cmdHistory(o) {
         }
         if (tty)
             process.stderr.write('\r' + ' '.repeat(40) + '\r');
+        await ferret.finish(ingested ? 'success' : undefined);
         const limit = o.limit ?? (o.period === 'day' ? 14 : o.period === 'week' ? 8 : 6);
         const data = {
             periods: s.queryPeriods(db, o.period, { limit, project: o.project }),
@@ -278,7 +306,7 @@ async function runReport(cmd, o) {
             return body;
         }
         default:
-            throw new Error(`Unknown command "${cmd}". Run tokentr --help.`);
+            throw new Error(`Unknown command "${cmd}". Run tokenferret --help.`);
     }
 }
 const ALIASES = { optimize: 'optimise', opt: 'optimise', stats: 'analytics', overview: 'analytics' };
@@ -293,6 +321,7 @@ export async function handleHook(input) {
     setColor(false);
     // Exactly two commands; anything typed after them is ignored.
     const o = parseArgs([]);
+    o.mascot = false;
     o.cwd = typeof input.cwd === 'string' ? input.cwd : process.cwd();
     if (typeof input.transcript_path === 'string')
         o.transcript = input.transcript_path;
@@ -304,7 +333,7 @@ export async function handleHook(input) {
         reason = await runReport(cmd, o);
     }
     catch (e) {
-        reason = `tokentr could not analyse this session: ${e.message}`;
+        reason = `TokenFerret could not analyse this session: ${e.message}`;
     }
     return JSON.stringify({ decision: 'block', reason, hookSpecificOutput: { hookEventName: 'UserPromptSubmit', suppressOriginalPrompt: true } });
 }
@@ -330,7 +359,7 @@ async function cmdStatusline(o) {
     catch {
         /* never break the status line */
     }
-    const parts = [c.cyan('tokentr')];
+    const parts = [c.cyan('tokenferret')];
     if (snap.contextUsedPct !== undefined)
         parts.push(`${Math.round(snap.contextUsedPct)}% ctx`);
     const sid = snap.sessionId;
@@ -370,32 +399,68 @@ async function cmdStatusline(o) {
     const line = parts.join(c.gray(' | '));
     process.stdout.write((prefix ? prefix + c.gray(' | ') : '') + line + '\n');
 }
+/** `tokenferret mascot [state]`: meet Token Ferret. Animates until Ctrl+C on an interactive colour terminal. */
+async function cmdMascot(o) {
+    const requested = o._[1]?.toLowerCase();
+    if (requested && !MASCOT_STATES.includes(requested)) {
+        throw new Error(`Unknown mascot state "${requested}". Choose one of: ${MASCOT_STATES.join(', ')}.`);
+    }
+    const states = requested ? [requested] : [...MASCOT_STATES];
+    const env = mascotEnv(process.stdout, o.mascot && !o.plain);
+    if (!env.enabled) {
+        process.stdout.write('Token Ferret needs an interactive colour terminal. The artwork is in assets/mascot/.\n');
+        return;
+    }
+    process.stdout.write(c.gray(' Token Ferret · No token left unturned.') + '\n');
+    if (env.reducedMotion) {
+        for (const s of states)
+            process.stdout.write(mascotStill(s, env.depth).join('\n') + `\n ${c.bold(s)}\n`);
+        return;
+    }
+    process.stdout.write(c.gray(' Ctrl+C to stop') + '\n');
+    const player = new MascotPlayer(process.stdout, env, 0);
+    let i = 0;
+    const show = () => {
+        const s = states[i++ % states.length];
+        player.stop();
+        player.start(s);
+        player.setCaption(c.bold(s));
+    };
+    show();
+    // A referenced timer keeps the process alive (the player's own timers are unref'd).
+    const cycle = setInterval(() => states.length > 1 && show(), 3600);
+    await new Promise((resolve) => process.once('SIGINT', () => {
+        clearInterval(cycle);
+        player.stop();
+        resolve();
+    }));
+}
 function cmdSetup() {
     const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
     const lines = [
-        c.bold('tokentr setup') + c.gray(' — nothing is changed automatically.'),
+        c.bold('tokenferret setup') + c.gray(' — nothing is changed automatically.'),
         '',
         c.bold('1. Claude Code commands (/analytics, /optimise)'),
         '   In Claude Code run:',
         `     /plugin marketplace add ${root}`,
-        '     /plugin install tokentr@tokentr',
+        '     /plugin install tokenferret@tokenferret',
         '   Commands answer locally via a UserPromptSubmit hook: no model request.',
         '',
         c.bold('2. Optional status line (also enables subscription usage capture)'),
         '   Add to ~/.claude/settings.json:',
-        '     "statusLine": { "type": "command", "command": "tokentr statusline" }',
-        '   Already have one? Keep it and append tokentr:',
-        '     "command": "tokentr statusline --wrap \\"<your existing command>\\""',
+        '     "statusLine": { "type": "command", "command": "tokenferret statusline" }',
+        '   Already have one? Keep it and append tokenferret:',
+        '     "command": "tokenferret statusline --wrap \\"<your existing command>\\""',
         '',
         c.bold('3. Standalone CLI'),
-        '   tokentr analytics | optimise | history | export',
+        '   tokenferret analytics | optimise | history | export',
         '',
-        c.gray(`Data directory: ${tokentrDir()} (delete with: tokentr purge --yes)`),
+        c.gray(`Data directory: ${tokenferretDir()} (delete with: tokenferret purge --yes)`),
     ];
     process.stdout.write(lines.join('\n') + '\n');
 }
 function cmdPurge(o) {
-    const dir = tokentrDir();
+    const dir = tokenferretDir();
     if (!o.yes) {
         process.stdout.write(`This deletes ${dir} (history database, usage snapshots, exports).\nRun again with --yes to confirm. Claude Code transcripts are never touched.\n`);
         return;
@@ -420,12 +485,30 @@ async function main() {
     const o = parseArgs(argv);
     if (o.plain || o.json)
         setColor(false);
+    try {
+        await run(o);
+    }
+    catch (e) {
+        // A confused head tilt above the error, on interactive terminals only.
+        const env = mascotEnv(process.stderr, o.mascot && !o.plain && !o.json);
+        if (env.enabled)
+            process.stderr.write(mascotStill('error', env.depth, 1).join('\n') + '\n');
+        throw e;
+    }
+}
+async function run(o) {
     let cmd = (o._[0] ?? 'analytics').toLowerCase();
     cmd = ALIASES[cmd] ?? cmd;
     switch (cmd) {
-        case 'help':
+        case 'help': {
+            const env = mascotEnv(process.stdout, o.mascot && !o.plain);
+            if (env.enabled)
+                process.stdout.write('\n' + mascotStill('idle', env.depth).join('\n') + '\n');
             process.stdout.write(HELP + '\n');
             return;
+        }
+        case 'mascot':
+            return cmdMascot(o);
         case 'version':
             process.stdout.write(VERSION + '\n');
             return;
@@ -459,7 +542,7 @@ function isEntry() {
 }
 if (isEntry()) {
     main().catch((e) => {
-        process.stderr.write(`${c.red('tokentr:')} ${e.message}\n`);
+        process.stderr.write(`${c.red('tokenferret:')} ${e.message}\n`);
         process.exitCode = 1;
     });
 }

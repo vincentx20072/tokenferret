@@ -1,11 +1,11 @@
 /**
- * The two slash commands tokentr answers. Shared by the fast hook entry (src/hook.ts) and the CLI,
+ * The two slash commands TokenFerret answers. Shared by the fast hook entry (src/hook.ts) and the CLI,
  * and deliberately import-free so the hook stays cheap on every prompt.
  *
- * Matches `/analytics`, `/optimise`, `/optimize` and the `/tokentr:` namespaced forms, followed by
+ * Matches `/analytics`, `/optimise`, `/optimize` and the `/tokenferret:` namespaced forms, followed by
  * whitespace or the end of the prompt — never other commands such as `/optimize-images`.
  */
-export const COMMAND_RE = /^\s*\/(?:tokentr:)?(analytics|optimi[sz]e)(?=\s|$)/i;
+export const COMMAND_RE = /^\s*\/(?:tokenferret:)?(analytics|optimi[sz]e)(?=\s|$)/i;
 
 export type Command = 'analytics' | 'optimise';
 

@@ -1,9 +1,9 @@
 {
-  "name": "tokentr",
-  "owner": { "name": "tokentr contributors" },
+  "name": "tokenferret",
+  "owner": { "name": "TokenFerret contributors" },
   "plugins": [
     {
-      "name": "tokentr",
+      "name": "tokenferret",
       "source": "./plugin",
       "description": "Token profiler for Claude Code: /analytics and /optimise, answered locally without model requests."
     }

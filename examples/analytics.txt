@@ -1,4 +1,4 @@
- TOKENTR / ANALYTICS
+ TOKENFERRET / ANALYTICS
  ────────────────────────────────────────────────────────
 
  SESSION OVERVIEW
@@ -81,7 +81,7 @@
  SUBSCRIPTION USAGE
 
  Unavailable. Claude Code exposes plan limits only to status
- line commands; run `tokentr setup` to enable capture, or
+ line commands; run `tokenferret setup` to enable capture, or
  use /usage in Claude Code.
 
  OPTIMISATION SUMMARY
@@ -98,4 +98,5 @@
  • 1 interval(s) where the prompt shrank or grew less than observed content (e.g. thinking or tool-result clearing); estimates were used there.
 
  ≈ estimated · n/a unavailable · cost = API-equivalent at list price
+ TokenFerret · No token left unturned.
  ────────────────────────────────────────────────────────

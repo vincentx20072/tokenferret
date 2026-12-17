@@ -1,0 +1,140 @@
+/**
+ * Plays Token Ferret on an interactive terminal (stderr) while the CLI works, then erases it, so
+ * reports and piped output are never affected. Off for non-TTY streams, `--plain`, NO_COLOR, CI,
+ * TERM=dumb and TOKENFERRET_MASCOT=off. With TOKENFERRET_REDUCED_MOTION=1 it shows still poses only.
+ */
+import { MASCOT_STATES, mascotFrames, type MascotState } from './sprite.js';
+import { emptyRows, renderMascotAnsi, type ColorDepth } from './render.js';
+
+const truthy = (v: string | undefined) => !!v && !/^(0|false|no|off)$/i.test(v);
+
+export interface MascotEnv {
+  enabled: boolean;
+  reducedMotion: boolean;
+  depth: ColorDepth;
+}
+
+/** Decide whether and how to draw the mascot on `stream`. `colour` is false under --plain/--no-color. */
+export function mascotEnv(stream: NodeJS.WriteStream, colour: boolean, env: NodeJS.ProcessEnv = process.env): MascotEnv {
+  const setting = env.TOKENFERRET_MASCOT;
+  const enabled =
+    colour && !!stream.isTTY && !env.NO_COLOR && !truthy(env.CI) && env.TERM !== 'dumb' && !(setting !== undefined && !truthy(setting));
+  const truecolor = /truecolor|24bit/i.test(env.COLORTERM ?? '') || !!env.WT_SESSION || /^(iTerm\.app|vscode|WezTerm|ghostty)$/.test(env.TERM_PROGRAM ?? '');
+  return { enabled, reducedMotion: truthy(env.TOKENFERRET_REDUCED_MOTION) || truthy(env.REDUCED_MOTION), depth: truecolor ? 'truecolor' : '256' };
+}
+
+// Trim the same rows for every state so the animation never changes height.
+const TRIM = emptyRows(MASCOT_STATES.flatMap((s) => [...mascotFrames(s)]));
+
+/** The lines of one pose, for printing once (help, errors, `tokenferret mascot`). */
+export function mascotStill(state: MascotState, depth: ColorDepth, frame = 0, indent = 1): string[] {
+  const frames = mascotFrames(state);
+  return renderMascotAnsi(frames[Math.min(frame, frames.length - 1)], { depth, indent, trim: TRIM });
+}
+
+let cursorHidden = false;
+function restoreCursorOnExit(stream: NodeJS.WriteStream) {
+  if (cursorHidden) return;
+  cursorHidden = true;
+  process.once('exit', () => stream.write('\x1b[?25h'));
+}
+
+export class MascotPlayer {
+  private state: MascotState = 'idle';
+  private frame = 0;
+  private timer?: NodeJS.Timeout;
+  private delay?: NodeJS.Timeout;
+  private drawnLines = 0;
+  private caption = '';
+  private running = false;
+
+  constructor(
+    private readonly stream: NodeJS.WriteStream,
+    private readonly env: MascotEnv,
+    /** Only appear if the work is still going after this long, so fast commands never flicker. */
+    private readonly showAfterMs = 350,
+  ) {}
+
+  /** False when the environment rules the mascot out (not a TTY, --plain, CI, …). */
+  get enabled(): boolean {
+    return this.env.enabled;
+  }
+
+  get visible(): boolean {
+    return this.drawnLines > 0;
+  }
+
+  start(state: MascotState): this {
+    if (!this.env.enabled || this.running) return this;
+    this.running = true;
+    this.state = state;
+    this.frame = 0;
+    this.delay = setTimeout(() => this.tick(), this.showAfterMs);
+    this.delay.unref();
+    return this;
+  }
+
+  /** Switch state; drawn immediately (useful before synchronous work, which blocks the timer). */
+  set(state: MascotState): void {
+    if (!this.running || state === this.state) return;
+    this.state = state;
+    this.frame = 0;
+    if (this.visible) this.tick();
+  }
+
+  /** A line of text under the mascot, such as progress. */
+  setCaption(text: string): void {
+    this.caption = text;
+    if (this.visible && this.env.reducedMotion) this.draw();
+  }
+
+  /** Optionally show a closing state for a moment (only if already visible), then erase everything. */
+  async finish(closing?: MascotState, holdMs = 700): Promise<void> {
+    if (closing && this.visible && !this.env.reducedMotion) {
+      this.set(closing);
+      await new Promise((r) => setTimeout(r, holdMs));
+    }
+    this.stop();
+  }
+
+  stop(): void {
+    clearTimeout(this.delay);
+    clearTimeout(this.timer);
+    this.running = false;
+    if (!this.visible) return;
+    const n = this.drawnLines;
+    let out = `\x1b[${n}A`;
+    for (let i = 0; i < n; i++) out += '\r\x1b[2K\n';
+    out += `\x1b[${n}A\x1b[?25h`;
+    this.stream.write(out);
+    this.drawnLines = 0;
+  }
+
+  private tick(): void {
+    if (!this.running) return;
+    clearTimeout(this.timer);
+    this.draw();
+    if (this.env.reducedMotion) return; // a still pose per state; set() redraws
+    const frames = mascotFrames(this.state);
+    const ms = frames[this.frame % frames.length].ms;
+    this.frame++;
+    this.timer = setTimeout(() => this.tick(), ms);
+    this.timer.unref();
+  }
+
+  private draw(): void {
+    const frames = mascotFrames(this.state);
+    const i = this.env.reducedMotion ? 0 : this.frame % frames.length;
+    const lines = [...renderMascotAnsi(frames[i], { depth: this.env.depth, indent: 1, trim: TRIM }), ' ' + this.caption];
+    let out = '';
+    if (this.drawnLines === 0) {
+      restoreCursorOnExit(this.stream);
+      out += '\x1b[?25l';
+    } else {
+      out += `\x1b[${this.drawnLines}A`;
+    }
+    for (const l of lines) out += `\r\x1b[2K${l}\n`;
+    this.stream.write(out);
+    this.drawnLines = lines.length;
+  }
+}

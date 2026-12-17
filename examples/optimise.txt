@@ -1,4 +1,4 @@
- TOKENTR / OPTIMISE
+ TOKENFERRET / OPTIMISE
  ────────────────────────────────────────────────────────
 
  demo-app · session 0d3m0000 · 45 requests · $0.883
@@ -144,4 +144,5 @@
 
  Savings estimates overlap — do not add them together.
 
+ TokenFerret · No token left unturned.
  ────────────────────────────────────────────────────────

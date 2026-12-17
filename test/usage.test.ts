@@ -15,13 +15,13 @@ let previousHome: string | undefined;
 
 beforeEach(() => {
   home = tmpDir('tl-usage-');
-  previousHome = process.env.TOKENTR_HOME;
-  process.env.TOKENTR_HOME = home;
+  previousHome = process.env.TOKENFERRET_HOME;
+  process.env.TOKENFERRET_HOME = home;
 });
 
 afterEach(() => {
-  if (previousHome === undefined) delete process.env.TOKENTR_HOME;
-  else process.env.TOKENTR_HOME = previousHome;
+  if (previousHome === undefined) delete process.env.TOKENFERRET_HOME;
+  else process.env.TOKENFERRET_HOME = previousHome;
   fs.rmSync(home, { recursive: true, force: true });
 });
 
@@ -71,7 +71,7 @@ describe('snapshotFromStatusInput', () => {
 });
 
 describe('snapshot persistence', () => {
-  it('saveSnapshot then readLatestSnapshot round-trips under TOKENTR_HOME', () => {
+  it('saveSnapshot then readLatestSnapshot round-trips under TOKENFERRET_HOME', () => {
     const snap: UsageSnapshot = {
       capturedAt: 1_780_000_000_000,
       sessionId: 'roundtrip-1',

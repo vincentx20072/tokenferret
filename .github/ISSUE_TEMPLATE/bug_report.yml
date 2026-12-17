@@ -1,18 +1,18 @@
 name: Bug report
-description: Something tokentr got wrong or failed to do
+description: Something tokenferret got wrong or failed to do
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
         **Privacy first.** Never paste transcripts, prompts, code, tool output or API keys into this issue.
-        Describe the problem in your own words. If you must share `tokentr export` output, review every line first and remove anything that looks like content.
+        Describe the problem in your own words. If you must share `tokenferret export` output, review every line first and remove anything that looks like content.
 
   - type: input
-    id: tokentr-version
+    id: tokenferret-version
     attributes:
-      label: tokentr version
-      description: Output of `tokentr --version` or the version in package.json
+      label: tokenferret version
+      description: Output of `tokenferret --version` or the version in package.json
       placeholder: 0.1.0
     validations:
       required: true
@@ -50,7 +50,7 @@ body:
     id: command
     attributes:
       label: Command run
-      description: The exact command, for example `/analytics`, `tokentr optimise` or `tokentr history`
+      description: The exact command, for example `/analytics`, `tokenferret optimise` or `tokenferret history`
     validations:
       required: true
 

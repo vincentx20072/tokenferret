@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { DIR_MODE, tokentrDir } from '../core/paths.js';
+import { DIR_MODE, tokenferretDir } from '../core/paths.js';
 export const MIGRATIONS = [
     {
         version: 1,
@@ -123,11 +123,11 @@ function migrate(db) {
     }
 }
 /**
- * Open (creating if needed) the tokentr database and apply pending migrations.
- * `file` defaults to <tokentrDir()>/tokentr.db; ':memory:' is allowed.
+ * Open (creating if needed) the TokenFerret database and apply pending migrations.
+ * `file` defaults to <tokenferretDir()>/tokenferret.db; ':memory:' is allowed.
  */
 export function openDb(file) {
-    const target = file ?? path.join(tokentrDir(), 'tokentr.db');
+    const target = file ?? path.join(tokenferretDir(), 'tokenferret.db');
     if (target !== ':memory:') {
         fs.mkdirSync(path.dirname(path.resolve(target)), { recursive: true, mode: DIR_MODE });
     }

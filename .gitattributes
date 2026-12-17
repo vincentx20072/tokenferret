@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.jsonl text
 plugin/dist/** linguist-generated=true
+*.png binary
+assets/mascot/*.svg linguist-generated=true

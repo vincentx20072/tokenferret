@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { writeSession, cleanupSession, type TestSession } from './fixtures.js';
 import { bigText, isolated, removeIsolated, runCli, runHook, scriptedLines, tmpDir, type Isolated, type Step } from './harness.js';
 
-/** Sum usage across the assistant records of a JSONL transcript (independent of tokentr). */
+/** Sum usage across the assistant records of a JSONL transcript (independent of tokenferret). */
 function expectedUsage(file: string) {
   const sum = { input: 0, cacheRead: 0, output: 0, requests: 0 };
   const seen = new Set<string>();
@@ -51,7 +51,7 @@ describe('cli: help and options', () => {
     const r = runCli(['analytics', '--definitely-not-an-option'], iso);
     expect(r.status).not.toBe(0);
     expect(r.stderr).toContain('Unknown option --definitely-not-an-option');
-    expect(r.stderr).toContain('tokentr --help');
+    expect(r.stderr).toContain('tokenferret --help');
   });
 });
 
@@ -92,21 +92,21 @@ describe('cli: hook', () => {
     ...extra,
   });
 
-  it('/analytics blocks the prompt with a TOKENTR report and suppresses the original prompt', () => {
+  it('/analytics blocks the prompt with a TOKENFERRET report and suppresses the original prompt', () => {
     const r = runHook(hookInput('/analytics'), iso);
     expect(r.status).toBe(0);
     const out = JSON.parse(r.stdout);
     expect(out.decision).toBe('block');
-    expect(out.reason).toContain('TOKENTR');
+    expect(out.reason).toContain('TOKENFERRET');
     expect(out.hookSpecificOutput.suppressOriginalPrompt).toBe(true);
   });
 
-  it('/tokentr:optimise with trailing text also blocks (the text is ignored)', () => {
-    const r = runHook(hookInput('/tokentr:optimise please'), iso);
+  it('/tokenferret:optimise with trailing text also blocks (the text is ignored)', () => {
+    const r = runHook(hookInput('/tokenferret:optimise please'), iso);
     expect(r.status).toBe(0);
     const out = JSON.parse(r.stdout);
     expect(out.decision).toBe('block');
-    expect(out.reason).toContain('TOKENTR');
+    expect(out.reason).toContain('TOKENFERRET');
   });
 
   it('other slash commands that merely start with the same word are never blocked', () => {

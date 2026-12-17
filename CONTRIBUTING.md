@@ -1,10 +1,10 @@
-# Contributing to tokentr
+# Contributing to TokenFerret
 
-Thanks for helping. tokentr is small on purpose, so changes that keep it simple, local and privacy-safe are the easiest to merge.
+Thanks for helping. TokenFerret is small on purpose, so changes that keep it simple, local and privacy-safe are the easiest to merge.
 
 ## Prerequisites
 
-- Node.js 22.13 or later (tokentr uses the built-in `node:sqlite` module). `.nvmrc` pins 22.
+- Node.js 22.13 or later (TokenFerret uses the built-in `node:sqlite` module). `.nvmrc` pins 22.
 - npm.
 - Claude Code, if you want to try the plugin.
 
@@ -51,6 +51,10 @@ After changing anything in `src/`:
 2. Commit the updated `plugin/dist/` with your change.
 
 CI fails if `plugin/dist/` does not match a fresh build.
+
+## Changing the mascot
+
+Token Ferret is drawn as data in `src/mascot/sprite.ts`: a palette, layered parts and the frames of each state. After changing it, run `npm run mascot` to regenerate `assets/mascot/` and commit the result (CI checks the SVGs). Keep it original: no artwork, characters or likenesses from other works. Preview it in a terminal with `node dist/cli.js mascot`.
 
 ## Adding a pricing entry
 

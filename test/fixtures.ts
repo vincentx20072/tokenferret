@@ -177,7 +177,7 @@ export interface SubagentSpec {
 export function writeSession(opts: { mainLines: string[]; sessionId?: string; project?: string; subagents?: SubagentSpec[] }): TestSession {
   const sessionId = opts.sessionId ?? `session-${(++seq).toString(16)}`;
   const project = opts.project ?? 'demo-project';
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tokentr-test-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tokenferret-test-'));
   const main = path.join(root, `${sessionId}.jsonl`);
   fs.writeFileSync(main, jsonl(opts.mainLines));
   const subagents: string[] = [];

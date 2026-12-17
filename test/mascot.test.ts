@@ -1,0 +1,406 @@
+/**
+ * Token Ferret mascot: sprite data, terminal and SVG renderers, environment detection, the
+ * animated player, and the CLI entry points that show it. No real terminal is needed: streams are
+ * fakes that record what would have been written.
+ */
+import { describe, it, expect, vi, beforeEach, afterEach, beforeAll, afterAll } from 'vitest';
+import { MASCOT_HEIGHT, MASCOT_WIDTH, MASCOT_STATES, PALETTE, mascotFrames, type MascotState } from '../src/mascot/sprite.js';
+import { emptyRows, renderMascotAnsi, renderMascotSvg, type ColorDepth } from '../src/mascot/render.js';
+import { MascotPlayer, mascotEnv, mascotStill, type MascotEnv } from '../src/mascot/player.js';
+import { writeSession, cleanupSession, type TestSession } from './fixtures.js';
+import { isolated, removeIsolated, runCli, scriptedLines, type Isolated, type Step } from './harness.js';
+
+// ── Helpers ──────────────────────────────────────────────────────────────────────────────────
+
+const ESC = '\x1b[';
+
+/** A stream that claims (or not) to be a terminal. */
+const fakeStream = (isTTY: boolean): NodeJS.WriteStream => ({ isTTY }) as unknown as NodeJS.WriteStream;
+
+/** A TTY stream that records every write. */
+function recordingTty() {
+  const chunks: string[] = [];
+  const stream = { isTTY: true, write: (s: string) => (chunks.push(s), true) } as unknown as NodeJS.WriteStream;
+  return { chunks, stream };
+}
+
+const PLAYER_ENV: MascotEnv = { enabled: true, reducedMotion: false, depth: 'truecolor' };
+
+interface Cell {
+  /** Colour of the upper and lower pixel of a terminal cell, lowercase hex, or null when transparent. */
+  top: string | null;
+  bottom: string | null;
+}
+
+/**
+ * Decode one line from renderMascotAnsi (truecolor only) back into pixel colours. Understands the
+ * SGR codes the renderer emits, the half-block glyphs and plain spaces. Throws on anything else, so
+ * an unexpected escape sequence fails the test instead of being silently skipped.
+ */
+function decodeAnsiLine(line: string): Cell[] {
+  const cells: Cell[] = [];
+  let fg: string | null = null;
+  let bg: string | null = null;
+  const sgr = /\x1b\[([0-9;]*)m/y;
+  let i = 0;
+  while (i < line.length) {
+    if (line[i] === '\x1b') {
+      sgr.lastIndex = i;
+      const m = sgr.exec(line);
+      if (!m) throw new Error(`unsupported escape sequence at column ${cells.length}: ${JSON.stringify(line.slice(i, i + 12))}`);
+      const p = m[1] === '' ? ['0'] : m[1].split(';');
+      if (p[0] === '0' && p.length === 1) {
+        fg = null;
+        bg = null;
+      } else if (p[0] === '39' && p.length === 1) {
+        fg = null;
+      } else if (p[0] === '49' && p.length === 1) {
+        bg = null;
+      } else if ((p[0] === '38' || p[0] === '48') && p[1] === '2' && p.length === 5) {
+        const hex = '#' + p.slice(2).map((n) => Number(n).toString(16).padStart(2, '0')).join('');
+        if (p[0] === '38') fg = hex;
+        else bg = hex;
+      } else {
+        throw new Error(`unsupported SGR parameters: ${m[1]}`);
+      }
+      i += m[0].length;
+      continue;
+    }
+    const ch = line[i++];
+    if (ch === '▀') cells.push({ top: fg, bottom: bg });
+    else if (ch === '▄') cells.push({ top: bg, bottom: fg });
+    else if (ch === ' ') cells.push({ top: null, bottom: null });
+    else throw new Error(`unexpected character ${JSON.stringify(ch)} in rendered line`);
+  }
+  return cells;
+}
+
+const hexOf = (key: string): string | null => (key === '.' ? null : PALETTE[key].toLowerCase());
+
+// ── 1. Sprite data ───────────────────────────────────────────────────────────────────────────
+
+describe('mascot sprite data', () => {
+  it('every state has at least one frame', () => {
+    for (const s of MASCOT_STATES) expect(mascotFrames(s).length, s).toBeGreaterThan(0);
+  });
+
+  it('every frame is exactly MASCOT_HEIGHT rows of MASCOT_WIDTH characters', () => {
+    for (const s of MASCOT_STATES) {
+      mascotFrames(s).forEach((f, i) => {
+        expect(f.pixels, `${s}[${i}] rows`).toHaveLength(MASCOT_HEIGHT);
+        f.pixels.forEach((row, y) => expect(row.length, `${s}[${i}] row ${y}`).toBe(MASCOT_WIDTH));
+      });
+    }
+  });
+
+  it('every non-transparent character is a PALETTE key', () => {
+    for (const s of MASCOT_STATES) {
+      mascotFrames(s).forEach((f, i) => {
+        for (const [y, row] of f.pixels.entries()) {
+          for (const [x, ch] of [...row].entries()) {
+            if (ch === '.') continue;
+            expect(Object.hasOwn(PALETTE, ch), `${s}[${i}] (${x},${y}) key ${JSON.stringify(ch)}`).toBe(true);
+          }
+        }
+      });
+    }
+  });
+
+  it('every frame has a positive duration', () => {
+    for (const s of MASCOT_STATES) {
+      mascotFrames(s).forEach((f, i) => expect(f.ms, `${s}[${i}]`).toBeGreaterThan(0));
+    }
+  });
+
+  it('every PALETTE value is a 6-digit hex colour', () => {
+    for (const [k, v] of Object.entries(PALETTE)) expect(v, k).toMatch(/^#[0-9a-f]{6}$/i);
+  });
+
+  it('every multi-frame state actually animates (frames are not all identical)', () => {
+    for (const s of MASCOT_STATES) {
+      const frames = mascotFrames(s);
+      if (frames.length < 2) continue;
+      const distinct = new Set(frames.map((f) => f.pixels.join('\n')));
+      expect(distinct.size, s).toBeGreaterThan(1);
+    }
+  });
+});
+
+// ── 2. Terminal (ANSI) renderer ──────────────────────────────────────────────────────────────
+
+describe('renderMascotAnsi', () => {
+  const idle0 = mascotFrames('idle')[0];
+
+  it('is lossless in truecolor: every cell decodes back to its source pixels', () => {
+    const lines = renderMascotAnsi(idle0, { depth: 'truecolor' });
+    expect(lines).toHaveLength(MASCOT_HEIGHT / 2);
+    const mismatches: string[] = [];
+    lines.forEach((line, row) => {
+      const cells = decodeAnsiLine(line);
+      expect(cells, `line ${row} width`).toHaveLength(MASCOT_WIDTH);
+      cells.forEach((cell, x) => {
+        const wantTop = hexOf(idle0.pixels[row * 2][x]);
+        const wantBottom = hexOf(idle0.pixels[row * 2 + 1][x]);
+        if (cell.top !== wantTop || cell.bottom !== wantBottom) {
+          mismatches.push(`(${x},${row * 2}) got ${cell.top}/${cell.bottom} want ${wantTop}/${wantBottom}`);
+        }
+      });
+    });
+    expect(mismatches).toEqual([]);
+  });
+
+  it('returns 12 lines for a full 24-row frame when not trimmed', () => {
+    expect(renderMascotAnsi(idle0)).toHaveLength(12);
+  });
+
+  it('ends every line with a reset', () => {
+    for (const line of renderMascotAnsi(idle0, { depth: 'truecolor' })) expect(line.endsWith(`${ESC}0m`)).toBe(true);
+    for (const line of renderMascotAnsi(idle0, { depth: '256' })) expect(line.endsWith(`${ESC}0m`)).toBe(true);
+  });
+
+  it('uses 256-colour codes and no truecolor codes at depth 256', () => {
+    const out = renderMascotAnsi(idle0, { depth: '256' }).join('\n');
+    expect(out).toContain(`${ESC}38;5;`);
+    expect(out).not.toContain(`38;2;`);
+  });
+
+  it('prefixes every line with the indent', () => {
+    const lines = renderMascotAnsi(idle0, { indent: 3 });
+    for (const line of lines) expect(line.startsWith('   ')).toBe(true);
+  });
+
+  it('drops whole terminal lines when trimmed, so fewer lines come back', () => {
+    const trim = emptyRows(MASCOT_STATES.flatMap((s) => [...mascotFrames(s)]));
+    const lines = renderMascotAnsi(idle0, { trim });
+    // Rows are rounded down to whole terminal lines (two pixel rows each).
+    expect(lines.length).toBe(MASCOT_HEIGHT / 2 - Math.floor(trim.top / 2) - Math.floor(trim.bottom / 2));
+    expect(renderMascotAnsi(idle0, { trim: { top: 2, bottom: 2 } })).toHaveLength(10);
+    expect(renderMascotAnsi(idle0, { trim: { top: 4, bottom: 6 } })).toHaveLength(7);
+  });
+});
+
+// ── 3. SVG renderer ──────────────────────────────────────────────────────────────────────────
+
+describe('renderMascotSvg', () => {
+  const svg = renderMascotSvg('idle');
+
+  it('is a crisp, accessible image', () => {
+    expect(svg).toContain('shape-rendering="crispEdges"');
+    expect(svg).toContain('role="img"');
+    expect(svg).toMatch(/<title>[^<]+<\/title>/);
+  });
+
+  it('respects reduced motion', () => {
+    expect(svg).toContain('prefers-reduced-motion');
+  });
+
+  it('has one frame group per frame', () => {
+    const groups = svg.match(/<g class="f f\d+"/g) ?? [];
+    expect(groups).toHaveLength(mascotFrames('idle').length);
+    mascotFrames('idle').forEach((_, i) => expect(svg).toContain(`<g class="f f${i}"`));
+  });
+
+  it('has no external references', () => {
+    expect(svg).not.toContain('href');
+    expect(svg).not.toContain('<image');
+    expect(svg).not.toContain('url(');
+    const urls = svg.match(/https?:[^"\s<)]*/g) ?? [];
+    expect(urls.length).toBeGreaterThan(0);
+    for (const u of urls) expect(u).toBe('http://www.w3.org/2000/svg');
+  });
+
+  it('is transparent: no background rectangle', () => {
+    expect(svg).not.toContain('<rect');
+  });
+
+  it('without animation has exactly one frame group and no keyframes', () => {
+    const still = renderMascotSvg('idle', { animate: false });
+    expect(still.match(/<g class="f f\d+"/g)).toHaveLength(1);
+    expect(still).not.toContain('@keyframes');
+  });
+
+  it('sizes itself as 40x24 sprite pixels at the chosen scale', () => {
+    for (const scale of [8, 3]) {
+      const tag = renderMascotSvg('idle', { scale }).match(/<svg[^>]*>/)?.[0] ?? '';
+      expect(tag).toContain(`width="${MASCOT_WIDTH * scale}"`);
+      expect(tag).toContain(`height="${MASCOT_HEIGHT * scale}"`);
+    }
+  });
+});
+
+// ── 4. Environment detection ─────────────────────────────────────────────────────────────────
+
+describe('mascotEnv', () => {
+  const tty = fakeStream(true);
+
+  it('is enabled on a colour TTY with a clean environment', () => {
+    const env = mascotEnv(tty, true, {});
+    expect(env.enabled).toBe(true);
+  });
+
+  it('is disabled when the stream is not a TTY', () => {
+    expect(mascotEnv(fakeStream(false), true, {}).enabled).toBe(false);
+  });
+
+  it('is disabled when colour is off (--plain / --no-color)', () => {
+    expect(mascotEnv(tty, false, {}).enabled).toBe(false);
+  });
+
+  it('is disabled by NO_COLOR, CI, TERM=dumb and TOKENFERRET_MASCOT=off or 0', () => {
+    expect(mascotEnv(tty, true, { NO_COLOR: '1' }).enabled).toBe(false);
+    expect(mascotEnv(tty, true, { CI: 'true' }).enabled).toBe(false);
+    expect(mascotEnv(tty, true, { TERM: 'dumb' }).enabled).toBe(false);
+    expect(mascotEnv(tty, true, { TOKENFERRET_MASCOT: 'off' }).enabled).toBe(false);
+    expect(mascotEnv(tty, true, { TOKENFERRET_MASCOT: '0' }).enabled).toBe(false);
+  });
+
+  it('reads reduced motion from TOKENFERRET_REDUCED_MOTION or REDUCED_MOTION', () => {
+    expect(mascotEnv(tty, true, { TOKENFERRET_REDUCED_MOTION: '1' }).reducedMotion).toBe(true);
+    expect(mascotEnv(tty, true, { REDUCED_MOTION: 'true' }).reducedMotion).toBe(true);
+    expect(mascotEnv(tty, true, { TOKENFERRET_REDUCED_MOTION: '0' }).reducedMotion).toBe(false);
+    expect(mascotEnv(tty, true, {}).reducedMotion).toBe(false);
+  });
+
+  it('chooses truecolor for COLORTERM=truecolor or Windows Terminal, otherwise 256 colours', () => {
+    const depthOf = (env: NodeJS.ProcessEnv): ColorDepth => mascotEnv(tty, true, env).depth;
+    expect(depthOf({ COLORTERM: 'truecolor' })).toBe('truecolor');
+    expect(depthOf({ WT_SESSION: 'abc' })).toBe('truecolor');
+    expect(depthOf({})).toBe('256');
+  });
+});
+
+// ── 5. MascotPlayer ──────────────────────────────────────────────────────────────────────────
+
+describe('MascotPlayer', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('writes nothing when disabled', () => {
+    const { chunks, stream } = recordingTty();
+    const p = new MascotPlayer(stream, { ...PLAYER_ENV, enabled: false });
+    expect(p.enabled).toBe(false);
+    p.start('searching');
+    p.set('processing');
+    p.stop();
+    vi.advanceTimersByTime(2000);
+    expect(chunks).toEqual([]);
+  });
+
+  it('stays silent when stopped before showAfterMs, so fast work never flickers', () => {
+    const { chunks, stream } = recordingTty();
+    const p = new MascotPlayer(stream, PLAYER_ENV, 350);
+    p.start('searching');
+    vi.advanceTimersByTime(200);
+    p.stop();
+    vi.advanceTimersByTime(2000);
+    expect(chunks).toEqual([]);
+    expect(p.visible).toBe(false);
+  });
+
+  it('appears after showAfterMs, hides the cursor and draws half-block pixels', () => {
+    const { chunks, stream } = recordingTty();
+    const p = new MascotPlayer(stream, PLAYER_ENV, 350);
+    p.start('idle');
+    vi.advanceTimersByTime(400);
+    const out = chunks.join('');
+    expect(out).toContain(`${ESC}?25l`);
+    expect(out.includes('▀') || out.includes('▄')).toBe(true);
+    expect(p.visible).toBe(true);
+  });
+
+  it('stop() erases the drawn lines, shows the cursor again and clears visibility', () => {
+    const { chunks, stream } = recordingTty();
+    const p = new MascotPlayer(stream, PLAYER_ENV, 350);
+    p.start('idle');
+    vi.advanceTimersByTime(400);
+    chunks.length = 0;
+    p.stop();
+    const out = chunks.join('');
+    expect(out).toContain(`${ESC}?25h`);
+    expect(out).toContain(`${ESC}2K`);
+    expect(p.visible).toBe(false);
+  });
+
+  it('with reduced motion draws a single still pose and never animates', () => {
+    const { chunks, stream } = recordingTty();
+    const p = new MascotPlayer(stream, { ...PLAYER_ENV, reducedMotion: true }, 350);
+    p.start('idle');
+    vi.advanceTimersByTime(400);
+    expect(chunks).toHaveLength(1);
+    vi.advanceTimersByTime(10_000);
+    expect(chunks).toHaveLength(1);
+    p.stop();
+  });
+
+  it('finish() without a visible mascot resolves at once and writes nothing', async () => {
+    vi.useRealTimers();
+    const { chunks, stream } = recordingTty();
+    const p = new MascotPlayer(stream, PLAYER_ENV, 350);
+    p.start('searching');
+    const t0 = Date.now();
+    await p.finish('success');
+    expect(Date.now() - t0).toBeLessThan(300);
+    expect(chunks).toEqual([]);
+    expect(p.visible).toBe(false);
+  });
+});
+
+// ── 6. Still poses ───────────────────────────────────────────────────────────────────────────
+
+describe('mascotStill', () => {
+  it('returns coloured lines for a single pose', () => {
+    const lines = mascotStill('error', 'truecolor', 1);
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) expect(line).toContain(ESC);
+  });
+});
+
+// ── 7. CLI ───────────────────────────────────────────────────────────────────────────────────
+
+describe('cli: mascot', () => {
+  let iso: Isolated;
+  let fixture: TestSession;
+
+  beforeAll(() => {
+    iso = isolated();
+    const steps: Step[] = [{ kind: 'bash', target: 'npm test', output: 'PASS all good' }];
+    fixture = writeSession({ mainLines: scriptedLines('mascot', steps, 'check the build'), sessionId: 'mascot-fixture' });
+  });
+
+  afterAll(() => {
+    cleanupSession(fixture);
+    removeIsolated(iso);
+  });
+
+  it('`mascot` on a non-terminal exits 0 and explains it needs a colour terminal, with no escapes', () => {
+    const r = runCli(['mascot'], iso);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain('needs an interactive colour terminal');
+    expect(r.stdout).not.toContain(ESC);
+  });
+
+  it('`mascot nope` exits non-zero and names the problem', () => {
+    const r = runCli(['mascot', 'nope'], iso);
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toContain('Unknown mascot state');
+  });
+
+  it('--help mentions the mascot and --no-mascot, with no escape codes', () => {
+    const r = runCli(['--help'], iso);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain('mascot');
+    expect(r.stdout).toContain('--no-mascot');
+    expect(r.stdout).not.toContain(ESC);
+  });
+
+  it('analytics on a non-TTY never writes the mascot to stderr, and prints the tagline on stdout', () => {
+    const r = runCli(['analytics', '--transcript', fixture.main], iso);
+    expect(r.status).toBe(0);
+    expect(r.stderr).not.toContain(ESC);
+    expect(r.stdout).toContain('No token left unturned.');
+  });
+});

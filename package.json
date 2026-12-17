@@ -1,5 +1,5 @@
 {
-  "name": "tokentr",
+  "name": "tokenferret",
   "version": "0.1.0",
   "description": "A local-first token profiler for Claude Code: see where every token goes, what it cost, and how to use fewer.",
   "keywords": [
@@ -15,18 +15,18 @@
     "cli"
   ],
   "license": "MIT",
-  "author": "tokentr contributors",
-  "homepage": "https://github.com/vincentx20072/tokentr#readme",
+  "author": "TokenFerret contributors",
+  "homepage": "https://github.com/vincentx20072/tokenferret#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/vincentx20072/tokentr.git"
+    "url": "git+https://github.com/vincentx20072/tokenferret.git"
   },
   "bugs": {
-    "url": "https://github.com/vincentx20072/tokentr/issues"
+    "url": "https://github.com/vincentx20072/tokenferret/issues"
   },
   "type": "module",
   "bin": {
-    "tokentr": "dist/cli.js"
+    "tokenferret": "dist/cli.js"
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -55,7 +55,8 @@
     "pretest": "npm run build --silent",
     "test": "vitest run",
     "check": "npm run typecheck && npm test",
-    "prepare": "npm run build"
+    "prepare": "npm run build",
+    "mascot": "npm run build --silent && node scripts/make-mascot.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

@@ -44,6 +44,16 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check committed mascot SVGs are up to date
+        shell: bash
+        run: |
+          node scripts/make-mascot.mjs
+          if [ -n "$(git status --porcelain -- 'assets/mascot/*.svg')" ]; then
+            git status --short -- assets/mascot
+            echo "Mascot SVGs are out of date. Run 'npm run mascot' and commit assets/mascot." >&2
+            exit 1
+          fi
+
       - name: Check committed plugin/dist is up to date
         shell: bash
         run: |

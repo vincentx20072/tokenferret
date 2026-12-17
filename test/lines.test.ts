@@ -6,7 +6,7 @@ import { readLines } from '../src/core/lines.js';
 
 let dir: string;
 beforeAll(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tokentr-lines-'));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tokenferret-lines-'));
 });
 afterAll(() => {
   fs.rmSync(dir, { recursive: true, force: true });

@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DIR_MODE, FILE_MODE, tokentrDir } from './paths.js';
-export { tokentrDir };
-const latestFile = () => path.join(tokentrDir(), 'usage-latest.json');
-const historyFile = () => path.join(tokentrDir(), 'usage-history.jsonl');
-const sessionFile = (id) => path.join(tokentrDir(), 'sessions', `${id.replace(/[^A-Za-z0-9-]/g, '')}.json`);
+import { DIR_MODE, FILE_MODE, tokenferretDir } from './paths.js';
+export { tokenferretDir };
+const latestFile = () => path.join(tokenferretDir(), 'usage-latest.json');
+const historyFile = () => path.join(tokenferretDir(), 'usage-history.jsonl');
+const sessionFile = (id) => path.join(tokenferretDir(), 'sessions', `${id.replace(/[^A-Za-z0-9-]/g, '')}.json`);
 const n = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
 function limit(v) {
     const used = n(v?.used_percentage);
@@ -13,7 +13,7 @@ function limit(v) {
     const r = n(v?.resets_at);
     return { usedPct: used, resetsAt: r !== undefined ? (r < 1e12 ? r * 1000 : r) : undefined };
 }
-/** Extract the fields tokentr uses from status line input. Nothing else is retained. */
+/** Extract the fields TokenFerret uses from status line input. Nothing else is retained. */
 export function snapshotFromStatusInput(input, now = Date.now()) {
     return {
         capturedAt: now,
@@ -29,7 +29,7 @@ export function snapshotFromStatusInput(input, now = Date.now()) {
     };
 }
 export function saveSnapshot(s) {
-    fs.mkdirSync(path.join(tokentrDir(), 'sessions'), { recursive: true, mode: DIR_MODE });
+    fs.mkdirSync(path.join(tokenferretDir(), 'sessions'), { recursive: true, mode: DIR_MODE });
     if (s.sessionId)
         fs.writeFileSync(sessionFile(s.sessionId), JSON.stringify(s), { mode: FILE_MODE });
     if (!s.fiveHour && !s.sevenDay)
@@ -103,7 +103,7 @@ export function fiveHourRate(now = Date.now()) {
     const etaMs = perHour > 0 ? ((100 - last.h5) / perHour) * 3_600_000 : null;
     return { pctPerHour: perHour, etaMs, basisMinutes: minutes };
 }
-const cacheFile = (id) => path.join(tokentrDir(), 'sessions', `${id.replace(/[^A-Za-z0-9-]/g, '')}.analysis.json`);
+const cacheFile = (id) => path.join(tokenferretDir(), 'sessions', `${id.replace(/[^A-Za-z0-9-]/g, '')}.analysis.json`);
 export function readSessionCache(id) {
     try {
         return JSON.parse(fs.readFileSync(cacheFile(id), 'utf8'));
@@ -114,7 +114,7 @@ export function readSessionCache(id) {
 }
 export function writeSessionCache(c) {
     try {
-        fs.mkdirSync(path.join(tokentrDir(), 'sessions'), { recursive: true, mode: DIR_MODE });
+        fs.mkdirSync(path.join(tokenferretDir(), 'sessions'), { recursive: true, mode: DIR_MODE });
         fs.writeFileSync(cacheFile(c.sessionId), JSON.stringify(c), { mode: FILE_MODE });
     }
     catch {

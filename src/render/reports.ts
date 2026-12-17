@@ -15,12 +15,13 @@ import { dateTime, duration, int, pct, tok, usd } from './format.js';
 
 const WIDTH = 58;
 const rule = () => ' ' + c.gray('─'.repeat(WIDTH - 2));
-const header = (title: string) => [' ' + c.bold(c.cyan('TOKENTR')) + c.gray(' / ') + c.bold(title), rule(), ''];
+const header = (title: string) => [' ' + c.bold(c.cyan('TOKENFERRET')) + c.gray(' / ') + c.bold(title), rule(), ''];
 const section = (title: string, tag?: string) => ['', ' ' + c.bold(title) + (tag ? '  ' + c.gray(tag) : ''), ''];
 // Right-align short (numeric) values; left-align when any value is long text.
 const kv = (rows: [string, string][]) =>
   table(rows.map(([k, v]) => [c.dim(k), v]), { indent: 1, gap: 4, leftCols: rows.some(([, v]) => visible(v).length > 18) ? 2 : 1 });
 const footer = (extra: string[] = []) => ['', ...extra, rule()];
+const TAGLINE = c.gray(' TokenFerret · No token left unturned.');
 const LEGEND = c.gray(' ≈ estimated · n/a unavailable · cost = API-equivalent at list price');
 const trunc = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -39,7 +40,7 @@ function usageLines(usage?: UsageSnapshot, rate?: UsageRate | null): string[] {
   if (!usage || (!usage.fiveHour && !usage.sevenDay)) {
     return [
       c.dim(' Unavailable. Claude Code exposes plan limits only to status'),
-      c.dim(' line commands; run `tokentr setup` to enable capture, or'),
+      c.dim(' line commands; run `tokenferret setup` to enable capture, or'),
       c.dim(' use /usage in Claude Code.'),
     ];
   }
@@ -192,7 +193,7 @@ export function renderAnalytics(a: SessionAnalytics, recs: Recommendation[], usa
   }
 
   if (a.notes.length) out.push('', ...a.notes.map((n) => c.gray(' • ' + n)));
-  out.push(...footer([LEGEND]));
+  out.push(...footer([LEGEND, TAGLINE]));
   return out.join('\n');
 }
 
@@ -224,7 +225,7 @@ export function renderOptimise(a: SessionAnalytics, recs: Recommendation[]): str
     out.push('');
   });
   out.push(c.gray(' Savings estimates overlap — do not add them together.'));
-  out.push(...footer());
+  out.push(...footer([TAGLINE]));
   return out.join('\n');
 }
 
@@ -315,7 +316,7 @@ export function renderSessions(list: { sessionId: string; project: string; mtime
  */
 export function toExport(a: SessionAnalytics, recs: Recommendation[], opts: { items?: boolean; version: string; usage?: UsageSnapshot; rate?: UsageRate | null }) {
   return {
-    tokentr: opts.version,
+    tokenferret: opts.version,
     pricingVersion: PRICING_VERSION,
     generatedAt: new Date(a.generatedAt).toISOString(),
     quality: {

@@ -26,4 +26,14 @@ export { estimateTokens } from './core/tokens.js';
 export { redact, safeLabel } from './core/redact.js';
 export { renderAnalytics, renderOptimise, renderHistory, toExport, type HistoryData } from './render/reports.js';
 export { setColor } from './render/ansi.js';
+export {
+  mascotFrames,
+  MASCOT_STATES,
+  MASCOT_WIDTH,
+  MASCOT_HEIGHT,
+  PALETTE as MASCOT_PALETTE,
+  type MascotState,
+  type MascotFrame,
+} from './mascot/sprite.js';
+export { renderMascotAnsi, renderMascotSvg, type AnsiOptions, type SvgOptions, type ColorDepth } from './mascot/render.js';
 export { VERSION } from './version.js';

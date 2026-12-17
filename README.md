@@ -1,18 +1,25 @@
-# tokentr
+<p align="center">
+  <img src="assets/mascot/token-ferret.svg" width="320" alt="Token Ferret, a pixel-art ferret in brass goggles and a red neckerchief, carrying a satchel of glowing tokens">
+</p>
+
+<h1 align="center">TokenFerret</h1>
+
+<p align="center"><em>No token left unturned.</em></p>
 
 **A local-first token profiler for Claude Code.** See where every token in a session went, what it would cost at API prices, and what to change to use fewer.
 
+[![CI](https://github.com/vincentx20072/tokenferret/actions/workflows/ci.yml/badge.svg)](https://github.com/vincentx20072/tokenferret/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node >= 22.13](https://img.shields.io/badge/node-%E2%89%A5%2022.13-339933)
 ![Runtime dependencies: 0](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)
 ![Network calls: none](https://img.shields.io/badge/network%20calls-none-brightgreen)
 
-Claude Code shows you how full the context window is right now. It doesn't tell you *why* a long session was expensive. Was it a test log re-sent 40 times, a file read five times, MCP tool definitions riding along on every request, or a cache that kept expiring? tokentr rebuilds that story from the transcripts Claude Code already writes to disk, with no proxy, no API key and no network access.
+Claude Code shows you how full the context window is right now. It doesn't tell you *why* a long session was expensive. Was it a test log re-sent 40 times, a file read five times, MCP tool definitions riding along on every request, or a cache that kept expiring? TokenFerret rebuilds that story from the transcripts Claude Code already writes to disk, with no proxy, no API key and no network access.
 
-> The name comes from **tr**, the trace of a matrix: the sum along the diagonal. tokentr sums what every request actually processed.
+> To *ferret out*: to search tenaciously until you find it. That is the job: TokenFerret follows every token from the moment it enters the context to the last request that paid for it.
 
 ```
- TOKENTR / ANALYTICS
+ TOKENFERRET / ANALYTICS
  ────────────────────────────────────────────────────────
  INPUT TOKEN BREAKDOWN  ≈ share of processed input
 
@@ -35,7 +42,7 @@ Claude Code shows you how full the context window is right now. It doesn't tell 
 
 ## Features
 
-tokentr has two slash commands in Claude Code.
+TokenFerret has two slash commands in Claude Code.
 
 **`/analytics`** shows the whole session in one report:
 
@@ -61,8 +68,8 @@ Requires [Node.js](https://nodejs.org) 22.13 or later on your `PATH`.
 In Claude Code:
 
 ```
-/plugin marketplace add vincentx20072/tokentr
-/plugin install tokentr@tokentr
+/plugin marketplace add vincentx20072/tokenferret
+/plugin install tokenferret@tokenferret
 ```
 
 Then, in any session:
@@ -72,19 +79,19 @@ Then, in any session:
 /optimise
 ```
 
-The namespaced forms `/tokentr:analytics` and `/tokentr:optimise` work too, as does the spelling `/optimize`.
+The namespaced forms `/tokenferret:analytics` and `/tokenferret:optimise` work too, as does the spelling `/optimize`.
 
 ### Command-line tool
 
 ```sh
-npm install -g tokentr      # once published to npm
+npm install -g tokenferret      # once published to npm
 ```
 
 Or from source:
 
 ```sh
-git clone https://github.com/vincentx20072/tokentr.git
-cd tokentr
+git clone https://github.com/vincentx20072/tokenferret.git
+cd tokenferret
 npm ci          # also builds
 npm link
 ```
@@ -92,15 +99,15 @@ npm link
 Then run it in a project directory you've used Claude Code in:
 
 ```sh
-tokentr               # analytics for the latest session in this directory
-tokentr optimise      # recommendations
-tokentr history       # trends across all your sessions
+tokenferret               # analytics for the latest session in this directory
+tokenferret optimise      # recommendations
+tokenferret history       # trends across all your sessions
 ```
 
 ## Command-line reference
 
 ```
-tokentr [command] [options]
+tokenferret [command] [options]
 ```
 
 | Command | What it does |
@@ -112,7 +119,8 @@ tokentr [command] [options]
 | `sessions` | List recent sessions |
 | `setup` | Print installation instructions. Changes nothing |
 | `statusline` | Status line command for Claude Code (reads JSON on stdin) |
-| `purge --yes` | Delete all tokentr data (`~/.tokentr`) |
+| `purge --yes` | Delete all TokenFerret data (`~/.tokenferret`) |
+| `mascot [state]` | Meet Token Ferret: `idle`, `searching`, `processing`, `discovery`, `success` or `error` |
 | `hook` | `UserPromptSubmit` hook entry point used by the plugin (reads JSON on stdin) |
 
 | Option | Meaning |
@@ -125,31 +133,51 @@ tokentr [command] [options]
 | `--project <name>` | Filter `history` by project |
 | `--limit <n>` | Rows to show |
 | `--format json\|csv`, `--items`, `-o <file>` | `export` format, per-item detail (labels only), output file |
-| `--plain`, `--no-color` | Disable colours |
-| `--wrap <command>` | `statusline`: run your existing status line and append tokentr's segment |
+| `--plain`, `--no-color` | Disable colours (and the mascot) |
+| `--no-mascot` | Keep Token Ferret out of the terminal |
+| `--wrap <command>` | `statusline`: run your existing status line and append TokenFerret's segment |
 
-The same analysis is available as a library: `import { analyseSession, recommend } from 'tokentr'` (types included).
+The same analysis is available as a library: `import { analyseSession, recommend } from 'tokenferret'` (types included).
 
 ## Subscription usage (optional status line)
 
-Claude Code exposes plan limits (5-hour and weekly usage) only to status line commands. To show them in `/analytics`, add tokentr's status line to `~/.claude/settings.json`:
+Claude Code exposes plan limits (5-hour and weekly usage) only to status line commands. To show them in `/analytics`, add TokenFerret's status line to `~/.claude/settings.json`:
 
 ```json
-"statusLine": { "type": "command", "command": "tokentr statusline" }
+"statusLine": { "type": "command", "command": "tokenferret statusline" }
 ```
 
-If you already have a status line, keep it and append tokentr's segment:
+If you already have a status line, keep it and append TokenFerret's segment:
 
 ```json
-"statusLine": { "type": "command", "command": "tokentr statusline --wrap \"<your existing command>\"" }
+"statusLine": { "type": "command", "command": "tokenferret statusline --wrap \"<your existing command>\"" }
 ```
 
 The status line never calls a model. It saves the latest usage snapshot and prints a short segment: context %, plan usage %, API-equivalent cost and the number of optimisation opportunities.
 
+## Meet Token Ferret
+
+Token Ferret is TokenFerret's mascot: a meticulous little ferret in brass explorer goggles and a rust-red neckerchief, with a satchel of glowing tokens. On an interactive terminal it keeps you company while TokenFerret works, then gets out of the way before the report prints.
+
+| Idle | Searching | Processing |
+|:-:|:-:|:-:|
+| <img src="assets/mascot/idle.svg" width="200" alt="Idle: breathing, blinking, tail flick"> | <img src="assets/mascot/searching.svg" width="200" alt="Searching: sniffing the ground, looking around"> | <img src="assets/mascot/processing.svg" width="200" alt="Processing: goggles down, inspecting a token"> |
+| **Discovery** | **Success** | **Error** |
+| <img src="assets/mascot/discovery.svg" width="200" alt="Discovery: a glowing token found"> | <img src="assets/mascot/success.svg" width="200" alt="Success: the token goes into the satchel"> | <img src="assets/mascot/error.svg" width="200" alt="Error: a confused head tilt"> |
+
+- **Searching** while transcripts are located and read, **processing** while they are analysed.
+- **Discovery** when `/optimise` will have something to tell you; **success** when the session is clean or history is up to date.
+- **Error**: a confused head tilt above the error message.
+- `tokenferret mascot [state]` shows the poses; Ctrl+C to stop.
+
+The mascot only appears on an interactive colour terminal, on stderr, and only when work takes longer than about a third of a second. It never appears in Claude Code, in piped output, with `--json` or `--plain`, under `NO_COLOR` or in CI. Turn it off with `--no-mascot` or `TOKENFERRET_MASCOT=off`. Set `TOKENFERRET_REDUCED_MOTION=1` for still poses instead of animation; the SVGs above honour your system's reduced-motion setting.
+
+The artwork is original, drawn as data in [`src/mascot/sprite.ts`](src/mascot/sprite.ts), and available to library users through `renderMascotAnsi` and `renderMascotSvg`. Regenerate the images with `npm run mascot`.
+
 ## How it works
 
 1. **Find the transcript.** Claude Code writes every session to `~/.claude/projects/<project>/<session>.jsonl`, and subagents to a `subagents/` folder beside it. In the plugin, the hook is given the exact path.
-2. **Count each request once.** Claude Code writes one line per content block, all carrying the same usage, so a naive sum over-counts by around 2.7×. tokentr deduplicates by message id across all of a session's files. Cross-checked against an independent aggregator on 8,003 requests, the totals agreed to within 0.02%.
+2. **Count each request once.** Claude Code writes one line per content block, all carrying the same usage, so a naive sum over-counts by around 2.7×. TokenFerret deduplicates by message id across all of a session's files. Cross-checked against an independent aggregator on 8,003 requests, the totals agreed to within 0.02%.
 3. **Price it.** Tokens are priced from a versioned table of list prices ([`src/core/pricing.ts`](src/core/pricing.ts)), including cache-write durations, long-context tiers, fast mode and data-residency multipliers.
 4. **Attribute it.** Every piece of content that enters the context (tool results, file reads, instructions, injected reminders, thinking) is sized and followed until compaction removes it. Estimates are calibrated against the measured growth of each request's prompt, so the category totals add up exactly to the measured input tokens and input cost.
 5. **Recommend.** Deterministic rules with explicit thresholds turn the attribution into recommendations. Nothing is sent to a model.
@@ -168,10 +196,10 @@ The full method, its assumptions and how confidence is decided are in [docs/METH
 
 ## Privacy
 
-- **Read-only.** tokentr never modifies Claude Code's transcripts or settings. `setup` only prints instructions.
+- **Read-only.** TokenFerret never modifies Claude Code's transcripts or settings. `setup` only prints instructions.
 - **Local-only.** No network calls, no telemetry, no account, no API key.
-- **No content stored.** tokentr stores numbers and short redacted labels (such as `npm test` or a file name), never prompts, file contents or tool output. Likely secrets (API keys, tokens, credentials in URLs) are redacted from labels.
-- **One place on disk.** Everything lives under `~/.tokentr` (or `$TOKENTR_HOME`). `tokentr purge --yes` deletes it all.
+- **No content stored.** TokenFerret stores numbers and short redacted labels (such as `npm test` or a file name), never prompts, file contents or tool output. Likely secrets (API keys, tokens, credentials in URLs) are redacted from labels.
+- **One place on disk.** Everything lives under `~/.tokenferret` (or `$TOKENFERRET_HOME`). `tokenferret purge --yes` deletes it all.
 
 See [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerability.
 
@@ -180,30 +208,30 @@ See [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerab
 - **Attribution is an estimate.** Token totals are measured; the split between categories is calibrated from content sizes, not exact tokenisation.
 - **API-equivalent cost isn't a bill.** On Pro and Max plans it shows what the same usage would cost at API list prices, not what you pay.
 - **Unlogged requests are excluded.** Requests Claude Code doesn't write to the transcript (for example compaction summaries) aren't counted.
-- **The transcript format is undocumented.** tokentr relies on some undocumented record types. When they're missing it reports less detail rather than failing.
+- **The transcript format is undocumented.** TokenFerret relies on some undocumented record types. When they're missing it reports less detail rather than failing.
 - **Prices change.** The pricing table is dated 2026-12-17; check [`src/core/pricing.ts`](src/core/pricing.ts) before relying on cost figures.
-- **Rebuild causes are correlations.** tokentr reports when the cache was rewritten and the most likely reason; it can't prove the cause.
+- **Rebuild causes are correlations.** TokenFerret reports when the cache was rewritten and the most likely reason; it can't prove the cause.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| `/analytics` sends a prompt to the model instead of printing a report | The hook isn't running. Check `/hooks` for the tokentr entry and that `node --version` is 22.13 or later. The fallback still shows the report, at the cost of one model request. |
-| "No Claude Code sessions found" | tokentr reads `~/.claude/projects`, or `$CLAUDE_CONFIG_DIR/projects` if you set that variable. |
+| `/analytics` sends a prompt to the model instead of printing a report | The hook isn't running. Check `/hooks` for the TokenFerret entry and that `node --version` is 22.13 or later. The fallback still shows the report, at the cost of one model request. |
+| "No Claude Code sessions found" | TokenFerret reads `~/.claude/projects`, or `$CLAUDE_CONFIG_DIR/projects` if you set that variable. |
 | "No model requests recorded in this session yet" | Send a prompt first. |
 | Subscription usage says "Unavailable" | Install the [status line](#subscription-usage-optional-status-line). |
-| The first `tokentr history` is slow | It ingests every transcript once (about 30 s for 540 MB in testing). Later runs are incremental and take a couple of seconds. |
+| The first `tokenferret history` is slow | It ingests every transcript once (about 30 s for 540 MB in testing). Later runs are incremental and take a couple of seconds. |
 
 ## Uninstall
 
 ```
-/plugin uninstall tokentr@tokentr
-/plugin marketplace remove tokentr
+/plugin uninstall tokenferret@tokenferret
+/plugin marketplace remove tokenferret
 ```
 
 ```sh
-tokentr purge --yes        # delete tokentr's local data
-npm uninstall -g tokentr
+tokenferret purge --yes        # delete tokenferret's local data
+npm uninstall -g tokenferret
 ```
 
 Remove the `statusLine` entry from `~/.claude/settings.json` if you added one.

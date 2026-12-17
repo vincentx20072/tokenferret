@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes how tokentr is structured and why. For the measurement rules see [METHODOLOGY.md](METHODOLOGY.md); for external research see [RESEARCH.md](RESEARCH.md).
+This document describes how TokenFerret is structured and why. For the measurement rules see [METHODOLOGY.md](METHODOLOGY.md); for external research see [RESEARCH.md](RESEARCH.md).
 
 ## Module map
 
@@ -20,7 +20,7 @@ Source is TypeScript under `src/`, compiled to `dist/` by `tsc`. `scripts/copy-p
 | `src/core/lines.ts` | Chunked JSONL line reader (see decisions below). |
 | `src/core/categories.ts` | Category identifiers and their display names and hierarchy. |
 | `src/core/redact.ts` | Redaction, control-character stripping and truncation for every displayed or stored label; paths shown relative to the project or `~`. |
-| `src/core/paths.ts` | The data directory (`~/.tokentr` or `$TOKENTR_HOME`) and private file modes. |
+| `src/core/paths.ts` | The data directory (`~/.tokenferret` or `$TOKENFERRET_HOME`) and private file modes. |
 | `src/core/usage.ts` | Status line snapshots, plan-usage rate, per-session analysis cache. |
 | `src/optimise/engine.ts` | Twelve recommendation rules. Each has an id, title, detection criteria (`detect`), evidence, confidence and priority. |
 | `src/render/ansi.ts` | Plain ANSI helpers: colour, bars, sparklines, tables. |
@@ -30,6 +30,9 @@ Source is TypeScript under `src/`, compiled to `dist/` by `tsc`. `scripts/copy-p
 | `src/storage/history.ts` | Ingestion (`upsertSession`), incremental detection (`needsIngest`), history queries and trends. |
 | `src/cli.ts` | Argument parsing, command dispatch, the `handleHook` function, the status line command, `setup` and `purge`. |
 | `src/hook.ts` | Fast entry point for the UserPromptSubmit hook. |
+| `src/mascot/sprite.ts` | Token Ferret: palette, layered pixel-art parts and the composed frames of each state (pure data). |
+| `src/mascot/render.ts` | Mascot renderers: terminal half-block pixels (truecolor or 256 colours) and self-contained animated SVG. |
+| `src/mascot/player.ts` | Plays the mascot on an interactive stderr while the CLI works, then erases it; decides when it may appear at all. |
 | `src/command.ts` | The `/analytics` and `/optimise` matcher shared by the hook and the CLI (import-free, so the hook stays cheap). |
 | `src/index.ts` | Public library API: re-exports the adapter, analysis, rules, pricing, categories, redaction and renderers. Types ship in `dist/index.d.ts`. |
 | `src/types.ts`, `src/version.ts` | Shared types; `VERSION` and `PARSER_VERSION` (bump the latter to force history re-ingestion). |
@@ -58,7 +61,7 @@ Tests live in `test/` and use synthetic sessions: `test/fixtures.ts` writes tran
           |                      |                   |
           v                      v                   v
   render/reports.ts      optimise/engine.ts    storage/history.ts
-  (text or JSON)         (Recommendation[])    (SQLite, ~/.tokentr)
+  (text or JSON)         (Recommendation[])    (SQLite, ~/.tokenferret)
 ```
 
 `SessionModel` is the agent-independent boundary. A future adapter (see [ROADMAP.md](ROADMAP.md)) only has to produce it.
@@ -68,7 +71,7 @@ Tests live in `test/` and use synthetic sessions: `test/fixtures.ts` writes tran
 `/analytics` and `/optimise` must not cost tokens, so they are answered by a `UserPromptSubmit` hook rather than a prompt.
 
 ```
-user types /analytics   (or /optimise, /tokentr:analytics, /tokentr:optimise)
+user types /analytics   (or /optimise, /tokenferret:analytics, /tokenferret:optimise)
   -> Claude Code runs UserPromptSubmit hooks (plugin/hooks/hooks.json)
      -> node dist/hook.js                      (reads JSON from stdin)
         -> regex test on input.prompt          (fast path)
@@ -84,21 +87,21 @@ user types /analytics   (or /optimise, /tokentr:analytics, /tokentr:optimise)
 Points to note:
 
 - The hook runs before every prompt. On a non-matching prompt the only cost is Node start-up plus reading stdin and one regular expression, measured at about 22 ms more than a bare Node process. The CLI module is imported only on a match.
-- Any failure inside the hook is swallowed so that a tokentr problem never blocks a prompt. Errors inside `handleHook` are returned as the reason text instead.
-- `tokentr hook` runs the same `handleHook` through the main CLI, for manual testing.
+- Any failure inside the hook is swallowed so that a TokenFerret problem never blocks a prompt. Errors inside `handleHook` are returned as the reason text instead.
+- `tokenferret hook` runs the same `handleHook` through the main CLI, for manual testing.
 - The plugin command files (`plugin/commands/*.md`) use `!` shell substitution as a fallback. That path does involve the model, which is why it is only a fallback.
 
 ## Status line flow
 
 ```
-Claude Code renders the status line -> runs "tokentr statusline" with JSON on stdin
+Claude Code renders the status line -> runs "tokenferret statusline" with JSON on stdin
   -> (optional) spawn the --wrap command with the same stdin; take its stdout as a prefix
   -> snapshotFromStatusInput(stdin)   keeps rate_limits, context window, cost, session id
   -> saveSnapshot()                   usage-latest.json, usage-history.jsonl (only on change),
                                       sessions/<id>.json
   -> readSessionCache(); if stale (>2 min and transcript size changed) and transcript < 15 MB:
        parse, analyse and recommend, then write sessions/<id>.analysis.json
-  -> print: "tokentr | <ctx>% ctx | <usage>% usage | Reset <t> | <n> optimisations"
+  -> print: "tokenferret | <ctx>% ctx | <usage>% usage | Reset <t> | <n> optimisations"
      (or "$x equiv" when no plan usage is available)
 ```
 
@@ -106,7 +109,7 @@ The status line never calls a model and never fails visibly: write errors are ca
 
 ## Storage
 
-Location: `$TOKENTR_HOME` or `~/.tokentr`. The database is `tokentr.db`, opened in WAL mode. Migrations are recorded in `schema_migrations`; the current schema is version 1.
+Location: `$TOKENFERRET_HOME` or `~/.tokenferret`. The database is `tokenferret.db`, opened in WAL mode. Migrations are recorded in `schema_migrations`; the current schema is version 1.
 
 | Table | Key | Contents |
 |---|---|---|
@@ -117,7 +120,7 @@ Location: `$TOKENTR_HOME` or `~/.tokentr`. The database is `tokentr.db`, opened 
 | `session_hotspots` | `(session_id, rank)` | Top 10 hotspots: label (redacted), category, occurrences, original tokens, cumulative tokens, cost. |
 | `session_findings` | `(session_id, rule_id)` | Recommendation id, title, priority and confidence. |
 
-Nothing else is stored in the database: no prompt text, file contents or tool output. `purge` deletes the whole `~/.tokentr` directory. Other files there (usage snapshots, per-session analysis cache, exports from `tokentr export -o`) are described in [README.md](../README.md#privacy).
+Nothing else is stored in the database: no prompt text, file contents or tool output. `purge` deletes the whole `~/.tokenferret` directory. Other files there (usage snapshots, per-session analysis cache, exports from `tokenferret export -o`) are described in [README.md](../README.md#privacy).
 
 ## Key decisions
 
@@ -138,8 +141,8 @@ Figures measured on the development machine (Windows 11, Node.js with `node:sqli
 
 | Operation | Measurement |
 |---|---|
-| First `tokentr history` (full ingest) | 33 s for 540 MB across 67 sessions |
-| Subsequent `tokentr history` (incremental) | about 2 s |
+| First `tokenferret history` (full ingest) | 33 s for 540 MB across 67 sessions |
+| Subsequent `tokenferret history` (incremental) | about 2 s |
 | Analyse one very large session | about 3.4 s for a 91 MB transcript |
 | Hook overhead on a non-matching prompt | about 22 ms above a bare Node process |
 

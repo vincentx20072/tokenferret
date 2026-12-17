@@ -2,7 +2,7 @@
 /**
  * Fast entry point for the Claude Code UserPromptSubmit hook. It runs before every prompt, so it
  * only reads stdin and tests one regex; the full CLI is loaded only for /analytics or /optimise.
- * Any failure exits silently so a prompt is never blocked by a tokentr problem.
+ * Any failure exits silently so a prompt is never blocked by a TokenFerret problem.
  */
 import { matchCommand } from './command.js';
 async function main() {

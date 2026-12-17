@@ -63,7 +63,7 @@ export function detectEnvironment(cwd?: string): EnvironmentInfo {
   let toolSearchFlag: string | undefined;
   let codeModeFlag: string | undefined;
   let statusLineConfigured = false;
-  let statusLineIstokentr = false;
+  let statusLineIsTokenFerret = false;
   for (const [, file] of settingsFiles) {
     const s = readJson(file);
     if (!s) continue;
@@ -77,7 +77,7 @@ export function detectEnvironment(cwd?: string): EnvironmentInfo {
     }
     if (s.statusLine) {
       statusLineConfigured = true;
-      if (typeof s.statusLine.command === 'string' && /tokentr/i.test(s.statusLine.command)) statusLineIstokentr = true;
+      if (typeof s.statusLine.command === 'string' && /tokenferret/i.test(s.statusLine.command)) statusLineIsTokenFerret = true;
     }
   }
   toolSearchFlag ??= process.env.ENABLE_TOOL_SEARCH;
@@ -129,7 +129,7 @@ export function detectEnvironment(cwd?: string): EnvironmentInfo {
     serena: mcp.some((m) => /serena/i.test(m.name)),
     toolSearch: toolSearchFlag === undefined ? true : !/^(false|0|off)$/i.test(toolSearchFlag),
     codeMode: codeModeFlag !== undefined && /^(1|true|on)$/i.test(codeModeFlag),
-    tokentrStatusLine: statusLineIstokentr,
+    tokenferretStatusLine: statusLineIsTokenFerret,
   };
   return {
     instructionFiles,

@@ -1,8 +1,8 @@
 {
-  "name": "tokentr",
+  "name": "tokenferret",
   "version": "0.1.0",
   "description": "The token profiler for Claude Code: /analytics explains where your tokens went, /optimise recommends how to use fewer. Runs locally with no model requests.",
-  "author": { "name": "tokentr contributors" },
+  "author": { "name": "TokenFerret contributors" },
   "license": "MIT",
   "keywords": ["tokens", "cost", "analytics", "profiler", "context", "cache"]
 }
