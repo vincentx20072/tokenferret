@@ -57,7 +57,7 @@ TokenFerret has two slash commands in Claude Code.
 
 **`/optimise`** turns that evidence into recommendations. Each one states what was detected, the evidence, why it matters, concrete actions, the likely saving, the trade-offs, and a confidence level. Twelve deterministic rules cover terminal output, test and build logs, git diffs, research output, repeated and large file reads, tool definitions, instruction files, cache behaviour, context growth, subagents and model choice.
 
-Both commands are answered **locally by a hook**, so running them makes no model request and adds nothing to your conversation.
+Both commands are answered **locally by a hook**, so running them makes no model request and adds nothing to your conversation. If you already have your own `/analytics` or `/optimise` command or skill, yours keeps the short name and TokenFerret stays available as `/tokenferret:analytics` and `/tokenferret:optimise`. Text after the short name (`/analytics why is my dashboard empty?`) goes to the model as usual.
 
 ## Quick start
 
@@ -202,7 +202,10 @@ See [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerab
 
 | Symptom | Fix |
 |---|---|
-| `/analytics` sends a prompt to the model instead of printing a report | The hook isn't running. Check `/hooks` for the TokenFerret entry and that `node --version` is 22.13 or later. The fallback still shows the report, at the cost of one model request. |
+| `/analytics` sends a prompt to the model instead of printing a report | The hook isn't running. Check `/hooks` for the TokenFerret entries and that `node --version` is 22.13 or later in the environment Claude Code starts from (the hooks run `node` from your `PATH`). The fallback still shows the report for the current session, at the cost of one model request. |
+| `/analytics` runs a different command | You have your own `/analytics` command or skill, which keeps the short name. Use `/tokenferret:analytics`. |
+| The cost reads "n/a" or starts with "≥" | The session used a model missing from TokenFerret's pricing table, so its cost can't be calculated. Update TokenFerret. |
+| A forked or resumed session shows "Copied from session …" | Responses copied from the earlier session were billed there, so they are left out of this session's totals. |
 | "No Claude Code sessions found" | TokenFerret reads `~/.claude/projects`, or `$CLAUDE_CONFIG_DIR/projects` if you set that variable. |
 | "No model requests recorded in this session yet" | Send a prompt first. |
 | Subscription usage says "Unavailable" | Install the [status line](#subscription-usage-optional-status-line). |

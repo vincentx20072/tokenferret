@@ -23,7 +23,7 @@ export const c = {
 };
 
 // eslint-disable-next-line no-control-regex
-const ANSI_RE = /\x1b\[[0-9;]*m/g;
+const ANSI_RE = /\x1b\[[0-9;?]*[A-Za-z]/g;
 export const visible = (s: string) => s.replace(ANSI_RE, '');
 export const vlen = (s: string) => [...visible(s)].length;
 

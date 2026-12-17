@@ -361,7 +361,7 @@ export const RULES = [
             if (!((avg >= 150_000 || peakShare >= 0.6) && a.session.userPrompts >= 10))
                 return null;
             return {
-                detected: `Average prompt is ${tok(avg)} tokens across ${main.requests} requests (peak ${pct(peakShare)} of the window).`,
+                detected: `Average prompt is ${tok(avg)} tokens across ${main.requests} ${main.requests === 1 ? 'request' : 'requests'} (peak ${pct(peakShare)} of the window).`,
                 evidence: [
                     `${a.session.userPrompts} user prompts and ${a.session.compactions} compaction(s) in one session.`,
                     a.context.growthPerRequest !== null ? `Context grows ≈${tok(a.context.growthPerRequest)} tokens per request since the last compaction.` : '',
@@ -395,7 +395,7 @@ export const RULES = [
             return {
                 detected: `${subs.length} subagents consumed ${pct(s)} of session cost (${usd(subCost)}).`,
                 evidence: [
-                    ...subs.sort((x, y) => y.cost - x.cost).slice(0, 4).map((t) => `${t.label}: ${t.requests} requests, ${tok(t.promptTokens)} prompt tokens, ${usd(t.cost)}`),
+                    ...subs.sort((x, y) => y.cost - x.cost).slice(0, 4).map((t) => `${t.label}: ${t.requests} ${t.requests === 1 ? 'request' : 'requests'}, ${tok(t.promptTokens)} prompt tokens, ${usd(t.cost)}`),
                     ...crowded.map(([k, n]) => `${n} subagents of type "${k}".`),
                 ],
                 why: 'Each subagent starts its own context with its own system prompt and tool definitions; parallel agents can repeat the same exploration.',

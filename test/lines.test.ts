@@ -90,3 +90,50 @@ describe('lines: start offset', () => {
     expect(second.out).toEqual(['{"b":2}']);
   });
 });
+
+describe('lines: BOM and UTF-16 encodings', () => {
+  it('skips a leading UTF-8 BOM so the first record parses', async () => {
+    const body = '{"first":1}\n{"second":2}\n';
+    const f = write('bom.jsonl', Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(body)]));
+    const { out } = await collect(f);
+    expect(out).toEqual(['{"first":1}', '{"second":2}']);
+    expect(JSON.parse(out[0])).toEqual({ first: 1 });
+  });
+
+  it('onEnd offset counts the BOM bytes and equals the file size', async () => {
+    const f = write('bom-end.jsonl', Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from('{"a":1}\n')]));
+    const { end } = await collect(f);
+    expect(end).toBe(fs.statSync(f).size);
+  });
+
+  it('a re-read from the returned offset yields nothing', async () => {
+    const f = write('bom-reread.jsonl', Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from('{"a":1}\n{"b":2}\n')]));
+    const first = await collect(f);
+    expect(first.out).toHaveLength(2);
+    const second = await collect(f, first.end);
+    expect(second.out).toEqual([]);
+    expect(second.end).toBe(first.end);
+  });
+
+  it('an incremental read from a non-zero offset never strips a BOM-like prefix', async () => {
+    const head = '{"a":1}\n';
+    const f = write('bom-mid.jsonl', Buffer.concat([Buffer.from(head), Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from('{"b":2}\n')]));
+    const { out, end } = await collect(f, Buffer.byteLength(head));
+    expect(out).toEqual(['\uFEFF{"b":2}']);
+    expect(end).toBe(fs.statSync(f).size);
+  });
+
+  it('rejects a UTF-16 LE file with a clear error', async () => {
+    const f = write('utf16le.jsonl', Buffer.from('\uFEFF{"a":1}\n', 'utf16le'));
+    await expect(collect(f)).rejects.toThrow(
+      'Transcript is UTF-16 encoded; TokenFerret reads UTF-8 JSONL transcripts.',
+    );
+  });
+
+  it('rejects a UTF-16 BE file with a clear error', async () => {
+    const f = write('utf16be.jsonl', Buffer.from('\uFEFF{"a":1}\n', 'utf16le').swap16());
+    await expect(collect(f)).rejects.toThrow(
+      'Transcript is UTF-16 encoded; TokenFerret reads UTF-8 JSONL transcripts.',
+    );
+  });
+});

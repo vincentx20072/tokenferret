@@ -9,8 +9,12 @@ import os from 'node:os';
  */
 /** Labels are short; anything beyond this is never displayed, so it is not scanned either. */
 const MAX_INPUT = 4096;
-/** C0/C1 control characters (including ESC), which could drive a terminal if printed. */
-const CONTROL = /[\u0000-\u001f\u007f-\u009f]/g;
+/**
+ * C0/C1 control characters (including ESC), which could drive a terminal if printed, plus Unicode
+ * bidi embedding/override/isolate controls and zero-width characters, which can reorder or hide text
+ * (Trojan Source, CVE-2021-42574). All are replaced by a space.
+ */
+const CONTROL = /[\u0000-\u001f\u007f-\u009f\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g;
 /** Bounded identifier fragment around a sensitive word (unbounded `*` here was quadratic). */
 const ID = '[A-Za-z0-9_]{0,40}';
 const SENSITIVE = '(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|PWD|AUTH|CREDENTIAL)';
@@ -35,9 +39,16 @@ const PATTERNS = [
     [/(\s(?:-u|--user)(?:=|\s+))\S*:\S*/g, '$1***'],
     // mysql -pSECRET (password glued to the flag)
     [/(\b(?:mysql|mysqldump|mariadb)\b[^|;&\n]{0,200}?\s-p)[^\s-]\S*/gi, '$1***'],
-    [/(--?(?:password|passwd|pass|token|secret|api-?key|key|auth)(?:=|\s+))("[^"]*"|'[^']*'|\S+)/gi, '$1***'],
+    // sshpass -p SECRET / sshpass -pSECRET
+    [/(\bsshpass\b[^|;&\n]{0,200}?\s-p\s*)[^\s-]\S*/gi, '$1***'],
+    // openssl -pass pass:SECRET (env: and file: references are not secrets and are left as-is)
+    [/((?:^|\s)-pass\s+pass:)\S+/g, '$1***'],
+    // --flag value; skips values already masked above or that are env:/file: references
+    [/(--?(?:password|passwd|pass|token|secret|api-?key|key|auth)(?:=|\s+))(?!(?:env|file):|pass:\*\*\*)("[^"]*"|'[^']*'|\S+)/gi, '$1***'],
     // KEY=value, "password": "value", apiToken: value
     [new RegExp(`\\b(${ID}${SENSITIVE}${ID}["']?\\s*[=:]\\s*)${VALUE}`, 'gi'), '$1***'],
+    // whitespace-separated value after an underscore-style key name: aws_secret_access_key VALUE
+    [new RegExp(`\\b(${ID}_${SENSITIVE}\\b["']?\\s+)${VALUE}`, 'gi'), '$1***'],
     [/\b[A-Fa-f0-9]{32,}\b/g, '<hex>'],
     [/[A-Za-z0-9+/]{48,}={0,2}/g, '<base64>'],
 ];

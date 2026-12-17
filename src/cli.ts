@@ -11,12 +11,12 @@ import {
   fiveHourRate, readLatestSnapshot, readSessionCache, readSessionSnapshot, saveSnapshot, snapshotFromStatusInput,
   tokenferretDir, writeSessionCache, type UsageSnapshot,
 } from './core/usage.js';
-import { setColor, c } from './render/ansi.js';
+import { setColor, c, visible } from './render/ansi.js';
 import {
   renderAnalytics, renderHistory, renderOptimise, renderSessions, toExport, type HistoryData,
 } from './render/reports.js';
 import { duration, usd } from './render/format.js';
-import { matchCommand } from './command.js';
+import { commandForHook } from './command.js';
 import type { EnvironmentInfo } from './types.js';
 import { MascotPlayer, mascotDuration, mascotEnv, mascotStill, mascotText } from './mascot/player.js';
 import { MASCOT_STATES, mascotAnimation, type MascotState } from './mascot/sprite.js';
@@ -56,7 +56,7 @@ ${c.bold('Commands')}
   sessions             List recent sessions
   setup                Print installation instructions (changes nothing)
   statusline           Status line command for Claude Code (reads JSON on stdin)
-  hook                 Claude Code UserPromptSubmit hook (used by the plugin)
+  hook                 Claude Code hook entry (used by the plugin)
   purge                Delete all TokenFerret data (~/.tokenferret)
   mascot [state]       Meet Token Ferret: idle, searching, success, error
 
@@ -167,7 +167,11 @@ async function loadSession(o: Opts): Promise<Loaded> {
     );
   }
   const model = await adapter.parse(ref);
-  if (model.requests.length === 0) throw new Error(NO_REQUESTS);
+  if (model.requests.length === 0) {
+    // A file full of lines that are not JSON is unreadable, not empty.
+    if (model.malformedLines > 0) throw new Error(`Transcript unreadable (${model.malformedLines} malformed ${model.malformedLines === 1 ? 'line' : 'lines'}, no model requests).`);
+    throw new Error(NO_REQUESTS);
+  }
   const snapshot = readSessionSnapshot(ref.sessionId);
   const a = analyseSession(model, { contextWindowHint: snapshot?.contextWindowSize });
   const recs = recommendFor(a, model.cwd ?? o.cwd);
@@ -309,26 +313,32 @@ async function runReport(cmd: string, o: Opts): Promise<string> {
 const ALIASES: Record<string, string> = { optimize: 'optimise', opt: 'optimise', stats: 'analytics', overview: 'analytics' };
 
 /**
- * UserPromptSubmit hook: answer /analytics and /optimise locally and block the prompt, so no model
- * request is made. Returns the hook JSON output, or '' to let the prompt through untouched.
+ * UserPromptExpansion and UserPromptSubmit hooks: answer TokenFerret's /analytics and /optimise
+ * locally and block the prompt, so no model request is made (src/command.ts decides which prompts
+ * are TokenFerret's). Returns the hook JSON output, or '' to let the prompt through untouched.
  */
-export async function handleHook(input: Record<string, unknown>): Promise<string> {
-  const cmd = matchCommand(input.prompt);
-  if (!cmd) return ''; // let every other prompt through untouched
+export async function handleHook(input: Record<string, unknown>, command = commandForHook(input)): Promise<string> {
+  if (!command) return ''; // let every other prompt and command through untouched
   setColor(false);
-  // Exactly two commands; anything typed after them is ignored.
+  // Exactly two commands; anything typed after a namespaced command is ignored.
   const o = parseArgs([]);
   o.mascot = false;
   o.cwd = typeof input.cwd === 'string' ? input.cwd : process.cwd();
-  if (typeof input.transcript_path === 'string') o.transcript = input.transcript_path;
+  if (typeof input.transcript_path === 'string' && input.transcript_path) o.transcript = input.transcript_path;
+  else if (typeof input.session_id === 'string' && input.session_id) o.session = input.session_id;
   let reason: string;
   try {
+    // Never fall back to "the latest session somewhere": a hook always reports the session it came from.
+    if (!o.transcript && !o.session) throw new Error('Claude Code did not say which session this is.');
     // Claude Code creates the transcript with the first response, so a missing file means a new session.
     if (o.transcript && !fs.existsSync(o.transcript)) throw new Error(NO_REQUESTS);
-    reason = await runReport(cmd, o);
+    reason = await runReport(command, o);
   } catch (e) {
     reason = `TokenFerret could not analyse this session: ${(e as Error).message}`;
   }
+  // The report is plain text whatever FORCE_COLOR says: Claude Code shows the reason verbatim.
+  reason = visible(reason);
+  if (input.hook_event_name === 'UserPromptExpansion') return JSON.stringify({ decision: 'block', reason });
   return JSON.stringify({ decision: 'block', reason, hookSpecificOutput: { hookEventName: 'UserPromptSubmit', suppressOriginalPrompt: true } });
 }
 
@@ -440,7 +450,8 @@ function cmdSetup() {
     '   In Claude Code run:',
     `     /plugin marketplace add ${root}`,
     '     /plugin install tokenferret@tokenferret',
-    '   Commands answer locally via a UserPromptSubmit hook: no model request.',
+    '   Commands answer locally via Claude Code hooks: no model request.',
+    '   The hooks run `node`, so Node.js 22.13+ must be on the PATH Claude Code starts with.',
     '',
     c.bold('2. Optional status line (also enables subscription usage capture)'),
     '   Add to ~/.claude/settings.json:',

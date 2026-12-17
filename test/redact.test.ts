@@ -86,3 +86,57 @@ describe('redact: shortPath', () => {
     expect(shortPath('C:\\work\\demo\\b.ts')).toBe('C:/work/demo/b.ts');
   });
 });
+
+describe('redact: additional secret forms', () => {
+  it('masks the value after sshpass -p', () => {
+    const out = redact('sshpass -p Hunter2pass ssh host');
+    expect(out).not.toContain('Hunter2pass');
+    expect(out).toBe('sshpass -p *** ssh host');
+  });
+
+  it('masks a glued sshpass -p value', () => {
+    const out = redact('sshpass -pHunter2 ssh host');
+    expect(out).not.toContain('Hunter2');
+    expect(out).toBe('sshpass -p*** ssh host');
+  });
+
+  it('does not mask ssh -p (no sshpass)', () => {
+    expect(redact('ssh -p 2222 host')).toBe('ssh -p 2222 host');
+  });
+
+  it('masks a whitespace-separated aws_secret_access_key value', () => {
+    const out = redact('aws configure set aws_secret_access_key wJalrXUtnFEMI/K7MDENG');
+    expect(out).not.toContain('wJalrXUtnFEMI/K7MDENG');
+    expect(out).toBe('aws configure set aws_secret_access_key ***');
+  });
+
+  it('masks an openssl -pass pass: literal', () => {
+    const out = redact('openssl enc -aes-256-cbc -pass pass:MySecret123 -in a.txt');
+    expect(out).not.toContain('MySecret123');
+    expect(out).toBe('openssl enc -aes-256-cbc -pass pass:*** -in a.txt');
+  });
+
+  it('leaves openssl env: and file: pass references as-is', () => {
+    expect(redact('openssl enc -pass env:MY_PASS')).toBe('openssl enc -pass env:MY_PASS');
+    expect(redact('openssl enc -pass file:/run/pw.txt')).toBe('openssl enc -pass file:/run/pw.txt');
+  });
+});
+
+describe('redact: bidi and invisible controls are replaced', () => {
+  it.each([
+    ['\u200B', 'zero-width space'],
+    ['\u200F', 'right-to-left mark'],
+    ['\u202A', 'left-to-right embedding'],
+    ['\u202E', 'right-to-left override'],
+    ['\u2066', 'left-to-right isolate'],
+    ['\u2069', 'pop directional isolate'],
+  ])('removes %j (%s) from safeLabel output', (ch) => {
+    const out = safeLabel(`npm${ch}test`);
+    expect(out).not.toContain(ch);
+    expect(out).toBe('npm test');
+  });
+
+  it('still removes C0 control characters', () => {
+    expect(redact('a\u001bb')).toBe('a b');
+  });
+});

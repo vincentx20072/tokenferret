@@ -34,6 +34,7 @@ Sources: [transcript-format.md](transcript-format.md) and the Claude Code docume
 ## 3. Claude Code surfaces relevant to TokenFerret
 
 - **Plugins**: `.claude-plugin/plugin.json`, `commands/`, `hooks/hooks.json`. Commands are namespaced, so `/tokenferret:analytics` is the full form.
+- **UserPromptExpansion hook**: fires after Claude Code resolves a slash command, with `command_name` (plugin commands are namespaced, e.g. `tokenferret:analytics`) and `command_source` (`plugin`, `projectSettings`, …). Returning `{"decision":"block","reason":...}` stops the expansion with no model request. TokenFerret uses it so that only its own plugin commands are answered, never a project's or user's command of the same name. Checked live with a probe plugin in a headless run.
 - **UserPromptSubmit hook**: receives the raw prompt. Returning `{"decision":"block","reason":...}` rejects the prompt before the model processes it, and the reason is shown to the user. TokenFerret uses this to answer `/analytics` and `/optimise` without a model request. Documented behaviour, checked with a headless Claude Code run.
 - **Status line**: receives JSON on stdin with `cost`, `context_window`, `prompt_cache` and `rate_limits` fields. `rate_limits` is the only official source of plan usage found.
 - **`/usage`, `/context`, `/cost`**: built-in, per live session. `/context` gives a category breakdown of the current context but keeps no history.

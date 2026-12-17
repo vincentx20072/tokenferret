@@ -12,6 +12,7 @@ export async function* readLines(file, startOffset = 0, onEnd) {
     let carryLen = 0;
     let pos = startOffset;
     let consumed = startOffset;
+    let atFileStart = startOffset === 0;
     try {
         for (;;) {
             const { bytesRead } = await fh.read(chunk, 0, chunk.length, pos);
@@ -20,6 +21,18 @@ export async function* readLines(file, startOffset = 0, onEnd) {
             pos += bytesRead;
             const view = chunk.subarray(0, bytesRead);
             let start = 0;
+            if (atFileStart) {
+                atFileStart = false;
+                // UTF-16 transcripts would yield garbage lines; reject them rather than dropping every record.
+                if (bytesRead >= 2 && ((view[0] === 0xff && view[1] === 0xfe) || (view[0] === 0xfe && view[1] === 0xff))) {
+                    throw new Error('Transcript is UTF-16 encoded; TokenFerret reads UTF-8 JSONL transcripts.');
+                }
+                // Skip a UTF-8 BOM so the first record parses; its bytes still count as consumed.
+                if (bytesRead >= 3 && view[0] === 0xef && view[1] === 0xbb && view[2] === 0xbf) {
+                    start = 3;
+                    consumed += 3;
+                }
+            }
             let idx;
             while ((idx = view.indexOf(10, start)) !== -1) {
                 let lineBuf = view.subarray(start, idx);

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import fs from 'node:fs';
 import { writeSession, cleanupSession, type TestSession } from './fixtures.js';
-import { bigText, isolated, removeIsolated, runCli, runHook, scriptedLines, tmpDir, type Isolated, type Step } from './harness.js';
+import { bigText, HOOK, isolated, removeIsolated, runCli, runHook, runNode, scriptedLines, tmpDir, type Isolated, type Step } from './harness.js';
 
 /** Sum usage across the assistant records of a JSONL transcript (independent of tokenferret). */
 function expectedUsage(file: string) {
@@ -136,6 +136,47 @@ describe('cli: hook', () => {
     const out = JSON.parse(r.stdout);
     expect(out.decision).toBe('block');
     expect(out.reason).toContain('No model requests recorded');
+  });
+
+  it('a UserPromptExpansion of the TokenFerret plugin command blocks with a plain reason and no hookSpecificOutput', () => {
+    const r = runHook(
+      hookInput('/tokenferret:analytics', { hook_event_name: 'UserPromptExpansion', command_source: 'plugin', command_name: 'tokenferret:analytics' }),
+      iso,
+    );
+    expect(r.status).toBe(0);
+    const out = JSON.parse(r.stdout);
+    expect(out.decision).toBe('block');
+    expect(out.reason.length).toBeGreaterThan(0);
+    expect(out).not.toHaveProperty('hookSpecificOutput');
+  });
+
+  it('a UserPromptExpansion of the project own analytics command produces no stdout so it runs', () => {
+    const r = runHook(hookInput('/analytics', { hook_event_name: 'UserPromptExpansion', command_source: 'projectSettings', command_name: 'analytics' }), iso);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toBe('');
+  });
+
+  it('a UserPromptSubmit of /analytics with a question after it produces no stdout', () => {
+    const r = runHook(hookInput('/analytics why is the dashboard empty?'), iso);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toBe('');
+  });
+
+  it('a bare /analytics with neither transcript_path nor session_id blocks and never reports another session', () => {
+    const r = runHook({ prompt: '/analytics', cwd: iso.home }, iso);
+    expect(r.status).toBe(0);
+    const out = JSON.parse(r.stdout);
+    expect(out.decision).toBe('block');
+    expect(out.reason).toContain('did not say which session');
+    expect(out.reason).not.toContain('TOKENFERRET');
+  });
+
+  it('the hook reason contains no ANSI colour codes even when FORCE_COLOR is set', () => {
+    const r = runNode(HOOK, [], iso, { stdin: JSON.stringify(hookInput('/analytics')), extraEnv: { FORCE_COLOR: '3' } });
+    expect(r.status).toBe(0);
+    const out = JSON.parse(r.stdout);
+    expect(out.reason).toContain('TOKENFERRET');
+    expect(out.reason).not.toContain('\u001b[');
   });
 });
 

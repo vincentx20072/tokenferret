@@ -21,8 +21,26 @@ const section = (title: string, tag?: string) => ['', ' ' + c.bold(title) + (tag
 const kv = (rows: [string, string][]) =>
   table(rows.map(([k, v]) => [c.dim(k), v]), { indent: 1, gap: 4, leftCols: rows.some(([, v]) => visible(v).length > 18) ? 2 : 1 });
 const footer = (extra: string[] = []) => ['', ...extra, rule()];
-const TAGLINE = c.gray(' TokenFerret · No token left unturned.');
-const LEGEND = c.gray(' ≈ estimated · n/a unavailable · cost = API-equivalent at list price');
+// Built when a report is rendered, not at import, so --plain and the hook (which turn colour off
+// first) never carry colour codes even when FORCE_COLOR is set.
+const tagline = () => c.gray(' TokenFerret · No token left unturned.');
+const legend = () => c.gray(' ≈ estimated · n/a unavailable · cost = API-equivalent at list price');
+const plural = (n: number, one: string, many = one + 's') => `${int(n)} ${n === 1 ? one : many}`;
+/** Snapshots older than this are labelled "last seen" rather than "current". */
+const USAGE_STALE_MS = 15 * 60_000;
+
+/**
+ * The session cost as a headline. Models missing from the pricing table cannot be costed, so the
+ * figure is a lower bound when some are, and unknown when all are, never a silent $0.0000.
+ */
+export function costHeadline(a: SessionAnalytics): string {
+  if (!a.unpricedModels.length) return usd(a.cost.total);
+  const pricedRequests = a.models.filter((m) => m.priced).reduce((n, m) => n + m.requests, 0);
+  return pricedRequests === 0 ? 'n/a' : `≥ ${usd(a.cost.total)}`;
+}
+
+/** "main" for a branch, nothing for a detached HEAD or no repository. */
+const branchTag = (branch?: string) => (branch && branch !== 'HEAD' ? c.gray(` (${branch})`) : '');
 const trunc = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -36,7 +54,7 @@ function modelsLine(a: SessionAnalytics): string {
   return ms.slice(0, 3).map((m) => m.displayName).join(', ') + (ms.length > 3 ? ` +${ms.length - 3}` : '');
 }
 
-function usageLines(usage?: UsageSnapshot, rate?: UsageRate | null): string[] {
+function usageLines(usage?: UsageSnapshot, rate?: UsageRate | null, now = Date.now()): string[] {
   if (!usage || (!usage.fiveHour && !usage.sevenDay)) {
     return [
       c.dim(' Unavailable. Claude Code exposes plan limits only to status'),
@@ -44,15 +62,25 @@ function usageLines(usage?: UsageSnapshot, rate?: UsageRate | null): string[] {
       c.dim(' use /usage in Claude Code.'),
     ];
   }
+  const age = now - usage.capturedAt;
+  const stale = age > USAGE_STALE_MS;
   const rows: [string, string][] = [];
-  if (usage.fiveHour) rows.push(['Current 5h window', `${pct(usage.fiveHour.usedPct / 100)} used  ${bar(usage.fiveHour.usedPct / 100, 12, usage.fiveHour.usedPct > 80 ? c.red : c.cyan)}`]);
-  if (usage.sevenDay) rows.push(['Weekly allowance', `${pct(usage.sevenDay.usedPct / 100)} used  ${bar(usage.sevenDay.usedPct / 100, 12, usage.sevenDay.usedPct > 80 ? c.red : c.cyan)}`]);
-  if (usage.fiveHour?.resetsAt) rows.push(['Time until reset', duration(usage.fiveHour.resetsAt - Date.now())]);
-  if (rate) {
-    rows.push(['Consumption rate', `≈${rate.pctPerHour.toFixed(1)}%/hour`]);
-    if (rate.etaMs !== null && usage.fiveHour?.resetsAt && rate.etaMs < usage.fiveHour.resetsAt - Date.now()) rows.push(['Limit reached in', `≈${duration(rate.etaMs)}`]);
+  const used = (w: { usedPct: number }) => `${pct(w.usedPct / 100)} used  ${bar(w.usedPct / 100, 12, w.usedPct > 80 ? c.red : c.cyan)}`;
+  // A window whose reset time has passed since the capture has started again: its figure is unknown.
+  const reset = (w: { resetsAt?: number }) => w.resetsAt !== undefined && w.resetsAt <= now;
+  const resetText = c.yellow('reset since last capture; current usage unknown');
+  if (usage.fiveHour) {
+    const label = stale ? `5h window, last seen` : 'Current 5h window';
+    rows.push([reset(usage.fiveHour) ? '5h window' : label, reset(usage.fiveHour) ? resetText : used(usage.fiveHour)]);
   }
-  return [...kv(rows), c.gray(` Reported by Claude Code ${duration(Date.now() - usage.capturedAt)} ago. Plan usage is not`), c.gray(' derived from token counts or cost.')];
+  if (usage.sevenDay) rows.push([stale && !reset(usage.sevenDay) ? 'Weekly, last seen' : 'Weekly allowance', reset(usage.sevenDay) ? resetText : used(usage.sevenDay)]);
+  const live = usage.fiveHour && !reset(usage.fiveHour);
+  if (live && usage.fiveHour?.resetsAt) rows.push(['Time until reset', duration(usage.fiveHour.resetsAt - now)]);
+  if (rate && live && !stale) {
+    rows.push(['Consumption rate', `≈${rate.pctPerHour.toFixed(1)}%/hour`]);
+    if (rate.etaMs !== null && usage.fiveHour?.resetsAt && rate.etaMs < usage.fiveHour.resetsAt - now) rows.push(['Limit reached in', `≈${duration(rate.etaMs)}`]);
+  }
+  return [...kv(rows), c.gray(` Reported by Claude Code ${duration(age)} ago. Plan usage is not`), c.gray(' derived from token counts or cost.')];
 }
 
 /** Category table: top-level groups, with sub-categories expanded where they matter (≥ 2%). */
@@ -91,7 +119,7 @@ export function renderAnalytics(a: SessionAnalytics, recs: Recommendation[], usa
   out.push(' ' + c.bold('SESSION OVERVIEW'), '');
   out.push(
     ...kv([
-      ['Project', projectName(a) + (a.session.gitBranch ? c.gray(` (${a.session.gitBranch})`) : '')],
+      ['Project', projectName(a) + branchTag(a.session.gitBranch)],
       ['Session', a.session.id.slice(0, 8) + c.gray(`  ${dateTime(a.session.start)}`)],
       ['Duration', `${duration(a.session.durationMs)}${c.gray(` (active ${duration(a.session.activeMs)})`)}`],
       ['Model', modelsLine(a) + (a.session.modelSwitches ? c.gray(` (${a.session.modelSwitches} switches)`) : '')],
@@ -116,7 +144,7 @@ export function renderAnalytics(a: SessionAnalytics, recs: Recommendation[], usa
 
   out.push(...section('COST', 'API-equivalent'));
   const costRows: [string, string][] = [
-    ['API-equivalent cost', c.bold(usd(a.cost.total))],
+    ['API-equivalent cost', c.bold(costHeadline(a))],
     ['Cost per active minute', usd(a.rates.costPerMinute)],
     ['Cost per prompt', usd(a.rates.costPerPrompt)],
   ];
@@ -124,7 +152,13 @@ export function renderAnalytics(a: SessionAnalytics, recs: Recommendation[], usa
   if (subCost > 0) costRows.push(['Spent in subagents', `${usd(subCost)} ${c.gray(`(${pct(subCost / (a.cost.total || 1))})`)}`]);
   if (a.models.length > 1) for (const m of a.models.slice(0, 3)) costRows.push([`  ${m.displayName}`, usd(m.cost)]);
   out.push(...kv(costRows));
-  if (a.unpricedModels.length) out.push(c.yellow(` Unpriced models excluded: ${a.unpricedModels.join(', ')}`));
+  if (a.unpricedModels.length) {
+    out.push(c.yellow(` No price known for ${a.unpricedModels.join(', ')}; ${a.cost.total > 0 ? 'their requests are not in the total' : 'cost unknown'}.`));
+    out.push(c.gray(` Prices as of ${PRICING_VERSION}. Update TokenFerret for newer models.`));
+  }
+  for (const x of a.inherited) {
+    out.push(c.gray(` Copied from session ${x.sessionId.slice(0, 8)} (fork): ${plural(x.requests, 'request')}, ${usd(x.cost)},`), c.gray(' billed there and left out of these totals.'));
+  }
   out.push(c.gray(' Subscription plans: this is not an additional bill.'));
 
   const cx = a.context;
@@ -193,13 +227,13 @@ export function renderAnalytics(a: SessionAnalytics, recs: Recommendation[], usa
   }
 
   if (a.notes.length) out.push('', ...a.notes.map((n) => c.gray(' • ' + n)));
-  out.push(...footer([LEGEND, TAGLINE]));
+  out.push(...footer([legend(), tagline()]));
   return out.join('\n');
 }
 
 /** OPTIMISE: every recommendation with its evidence, actions, savings, trade-offs and links. */
 export function renderOptimise(a: SessionAnalytics, recs: Recommendation[]): string {
-  const out = [...header('OPTIMISE'), c.gray(` ${projectName(a)} · session ${a.session.id.slice(0, 8)} · ${int(a.session.requests)} requests · ${usd(a.cost.total)}`), ''];
+  const out = [...header('OPTIMISE'), c.gray(` ${projectName(a)} · session ${a.session.id.slice(0, 8)} · ${plural(a.session.requests, 'request')} · ${costHeadline(a)}`), ''];
   if (!recs.length) {
     out.push(' No optimisation opportunities met the evidence thresholds', ' for this session. Nice work.');
     out.push(...footer());
@@ -225,7 +259,7 @@ export function renderOptimise(a: SessionAnalytics, recs: Recommendation[]): str
     out.push('');
   });
   out.push(c.gray(' Savings estimates overlap — do not add them together.'));
-  out.push(...footer([TAGLINE]));
+  out.push(...footer([tagline()]));
   return out.join('\n');
 }
 
@@ -328,6 +362,7 @@ export function toExport(a: SessionAnalytics, recs: Recommendation[], opts: { it
     usage: a.usage,
     cost: a.cost,
     unpricedModels: a.unpricedModels,
+    inherited: a.inherited,
     models: a.models,
     threads: a.threads,
     rates: a.rates,

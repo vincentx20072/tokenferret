@@ -21,8 +21,17 @@ TokenFerret never calls a model, never reads credentials and never contacts a ne
 * **One API request = one unique `message.id`.** Claude Code writes one transcript line per content
   block of a streamed response and repeats the identical `usage` object on each line. Usage is counted
   once per id; summing lines naively over-counts by ~2.7× on real logs.
-* Lines are also de-duplicated by `uuid`, and a response already seen in another file (resumed or
-  forked sessions copy history) is not counted again.
+* Lines are also de-duplicated by `uuid`, and a response already seen in another file of the same
+  session is not counted again.
+* **Forked and resumed sessions** copy the earlier session's history into a new transcript. Those
+  responses were billed in the earlier session, so they are left out of every total and reported
+  separately ("copied from session …"). Recent Claude Code versions mark copied records with
+  `forkedFrom`. For older transcripts without the mark, a transcript whose first records are older
+  than the file itself is matched against the sibling transcript it shares records with; responses
+  found in both belong to that earlier session. The copied history still counts towards the context
+  the new session carries.
+* Token counts that are negative, fractional or above 10⁹ are treated as corrupt, counted as 0 and
+  flagged in the report notes.
 * `<synthetic>` assistant messages (local error messages) and API-error records are excluded.
 * Categories, which are mutually exclusive:
   * **Uncached input** = `input_tokens`
@@ -66,7 +75,8 @@ cost = input × input_rate
 * **Model matching** normalises date suffixes and `[1m]` markers, and picks the longest matching id,
   so `claude-opus-4-5` is never priced as `claude-opus-4`. Each registry entry carries an effective
   date; a request is priced with the entry in force at its timestamp.
-* **Unknown models** are reported as unpriced and excluded from cost totals, never guessed.
+* **Unknown models** are reported as unpriced and excluded from cost totals, never guessed. The
+  headline then reads "n/a" (no priced requests) or "≥ $X" (a lower bound), never a misleading $0.
 * **No-cache counterfactual:** every prompt token billed at the base input rate.
   **Cache savings** = no-cache input cost − actual input cost.
 

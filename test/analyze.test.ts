@@ -267,3 +267,26 @@ describe('analyse: model switches', () => {
     expect(a.models.map((m) => m.model).sort()).toEqual(['claude-opus-5-5', 'claude-sonnet-5-5']);
   });
 });
+
+describe('analyse: fork marker', () => {
+  it('leaves inherited responses out of every total and reports them apart', async () => {
+    const forked = (line: string) => JSON.stringify({ ...JSON.parse(line), forkedFrom: { sessionId: 'parent-session-1234', messageUuid: 'synthetic-message-uuid' } });
+    const prompt = userPromptLine('synthetic task', { ts: at(0) });
+    const f1 = forked(assistantLine({ messageId: 'msg_f1', ts: at(0, 10), usage: turn(0, 20000), content: [textBlock('inherited one')] }));
+    const f2 = forked(assistantLine({ messageId: 'msg_f2', ts: at(0, 20), usage: turn(20000, 21000), content: [textBlock('inherited two')] }));
+    const own1 = assistantLine({ messageId: 'msg_o1', ts: at(0, 30), usage: turn(21000, 22000), content: [textBlock('own one')] });
+    const own2 = assistantLine({ messageId: 'msg_o2', ts: at(0, 40), usage: turn(22000, 23500), content: [textBlock('own two')] });
+    const withFork = await analyse([prompt, f1, f2, own1, own2]);
+    const onlyOwn = await analyse([prompt, own1, own2]);
+    const a = withFork.a;
+    const b = onlyOwn.a;
+    expect(a.session.requests).toBe(2);
+    expect(a.usage).toEqual(b.usage);
+    expect(Math.abs(a.cost.total - b.cost.total)).toBeLessThanOrEqual(1e-9 * Math.max(1, b.cost.total));
+    expect(a.inherited).toHaveLength(1);
+    expect(a.inherited[0].sessionId).toBe('parent-session-1234');
+    expect(a.inherited[0].requests).toBe(2);
+    const catSum = Object.values(a.attribution.categories).reduce((n, c) => n + c.cost, 0) + a.attribution.outputCost;
+    expect(Math.abs(catSum - a.cost.total)).toBeLessThanOrEqual(1e-9 * Math.max(1, a.cost.total));
+  });
+});

@@ -55,6 +55,11 @@ export interface ApiRequest {
   /** Thinking tokens, when the provider reports them separately (output_tokens_details). */
   thinkingTokens?: number;
   inferenceGeo?: string;
+  /**
+   * Set when this response was copied from another session's transcript (a fork, or a resume that
+   * copied the history): the id of that session. It was billed there, so totals leave it out.
+   */
+  inheritedFrom?: string;
 }
 
 /** Hierarchical, mutually exclusive context categories (leaf ids). */
@@ -153,6 +158,10 @@ export interface SessionModel {
   compactions: number;
   malformedLines: number;
   duplicateLines: number;
+  /** Subagent transcript files that could not be read and were left out. */
+  skippedFiles?: number;
+  /** Usage values that were negative, fractional or implausibly large and were treated as 0. */
+  implausibleUsage?: number;
   skippedSyntheticMessages: number;
   apiErrors: number;
   /** Context window size reported by the agent, if logged anywhere. */

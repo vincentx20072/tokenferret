@@ -29,12 +29,12 @@ Source is TypeScript under `src/`, compiled to `dist/` by `tsc`. `scripts/copy-p
 | `src/storage/db.ts` | SQLite connection, WAL mode, versioned migrations, schema. |
 | `src/storage/history.ts` | Ingestion (`upsertSession`), incremental detection (`needsIngest`), history queries and trends. |
 | `src/cli.ts` | Argument parsing, command dispatch, the `handleHook` function, the status line command, `setup` and `purge`. |
-| `src/hook.ts` | Fast entry point for the UserPromptSubmit hook. |
+| `src/hook.ts` | Fast entry point for the UserPromptExpansion and UserPromptSubmit hooks. |
 | `src/mascot/frames.ts` | Generated from `assets/token-ferret` by `npm run mascot`: Token Ferret's 72 × 56 indexed terminal frames, palette and timings. |
 | `src/mascot/sprite.ts` | The four mascot states (idle, searching, success, error), their frames, looping and still poses. |
 | `src/mascot/render.ts` | Mascot renderers: terminal half-block pixels (truecolor or 256 colours) and self-contained animated SVG. |
 | `src/mascot/player.ts` | Plays the mascot on an interactive stderr while the CLI works, then erases it; decides when it may appear at all. |
-| `src/command.ts` | The `/analytics` and `/optimise` matcher shared by the hook and the CLI (import-free, so the hook stays cheap). |
+| `src/command.ts` | Decides whether a hook input is one of TokenFerret's two commands, shared by the hook and the CLI (Node built-ins only, so the hook stays cheap). |
 | `src/index.ts` | Public library API: re-exports the adapter, analysis, rules, pricing, categories, redaction and renderers. Types ship in `dist/index.d.ts`. |
 | `src/types.ts`, `src/version.ts` | Shared types; `VERSION` and `PARSER_VERSION` (bump the latter to force history re-ingestion). |
 
@@ -69,28 +69,32 @@ Tests live in `test/` and use synthetic sessions: `test/fixtures.ts` writes tran
 
 ## Zero-LLM command flow
 
-`/analytics` and `/optimise` must not cost tokens, so they are answered by a `UserPromptSubmit` hook rather than a prompt.
+`/analytics` and `/optimise` must not cost tokens, so they are answered by hooks rather than a prompt. Two hooks share one entry point (`plugin/hooks/hooks.json`):
 
 ```
 user types /analytics   (or /optimise, /tokenferret:analytics, /tokenferret:optimise)
-  -> Claude Code runs UserPromptSubmit hooks (plugin/hooks/hooks.json)
-     -> node dist/hook.js                      (reads JSON from stdin)
-        -> regex test on input.prompt          (fast path)
-           - no match: exit silently; the prompt continues unchanged
-           - match: import dist/cli.js, call handleHook(input)
-              -> run the analytics or optimise report for input.transcript_path
-              -> print {"decision":"block","reason":<report>,
-                        "hookSpecificOutput":{"hookEventName":"UserPromptSubmit",
-                                              "suppressOriginalPrompt":true}}
-  -> Claude Code rejects the prompt before the model sees it and shows <report>
+  -> UserPromptExpansion (Claude Code has resolved the slash command)
+     -> node dist/hook.js
+        - command_source "plugin" and command_name tokenferret:analytics or tokenferret:optimise:
+          import dist/cli.js, handleHook(input) -> {"decision":"block","reason":<report>}
+        - anything else (a project's or user's own /analytics, other commands): exit silently
+  -> UserPromptSubmit (the raw typed text; a safety net for when no expansion happens, as in claude -p)
+     -> node dist/hook.js
+        - /tokenferret:analytics or /tokenferret:optimise: answer
+        - a bare /analytics or /optimise with nothing after it, when no project or user command or
+          skill of that name exists: answer
+        - anything else: exit silently; the prompt continues unchanged
+     answers carry "hookSpecificOutput":{"hookEventName":"UserPromptSubmit","suppressOriginalPrompt":true}
+  -> Claude Code stops the prompt before the model sees it and shows <report>
 ```
 
 Points to note:
 
-- The hook runs before every prompt. On a non-matching prompt the only cost is Node start-up plus reading stdin and one regular expression, measured at about 22 ms more than a bare Node process. The CLI module is imported only on a match.
+- The report is always for the session the hook came from (`transcript_path`, else `session_id`). A hook never falls back to "the latest session somewhere".
+- The UserPromptSubmit hook runs before every prompt. On a non-matching prompt the only cost is Node start-up plus reading stdin and one regular expression, measured at about 22 ms more than a bare Node process. The CLI module is imported only on a match. Both hooks have a 120 s timeout; analysis is linear in session length (a 16,000-request session takes about 2 s).
 - Any failure inside the hook is swallowed so that a TokenFerret problem never blocks a prompt. Errors inside `handleHook` are returned as the reason text instead.
 - `tokenferret hook` runs the same `handleHook` through the main CLI, for manual testing.
-- The plugin command files (`plugin/commands/*.md`) use `!` shell substitution as a fallback. That path does involve the model, which is why it is only a fallback.
+- The plugin command files (`plugin/commands/*.md`) use `!` shell substitution as a fallback. That path does involve the model, which is why it is only a fallback. It is pinned to the invoking session with `--session ${CLAUDE_SESSION_ID}`, and `disable-model-invocation: true` stops the model from running the commands on its own.
 
 ## Status line flow
 

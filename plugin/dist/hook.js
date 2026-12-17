@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * Fast entry point for the Claude Code UserPromptSubmit hook. It runs before every prompt, so it
- * only reads stdin and tests one regex; the full CLI is loaded only for /analytics or /optimise.
+ * Fast entry point for TokenFerret's Claude Code hooks (UserPromptSubmit and UserPromptExpansion).
+ * UserPromptSubmit runs before every prompt, so this only reads stdin and checks the command; the
+ * full CLI is loaded only for TokenFerret's own /analytics or /optimise.
  * Any failure exits silently so a prompt is never blocked by a TokenFerret problem.
  */
-import { matchCommand } from './command.js';
+import { commandForHook } from './command.js';
 async function main() {
     const chunks = [];
     for await (const ch of process.stdin)
@@ -16,10 +17,11 @@ async function main() {
     catch {
         return;
     }
-    if (!matchCommand(input.prompt))
+    const command = commandForHook(input);
+    if (!command)
         return;
     const { handleHook } = await import('./cli.js');
-    const out = await handleHook(input);
+    const out = await handleHook(input, command);
     if (out)
         process.stdout.write(out);
 }

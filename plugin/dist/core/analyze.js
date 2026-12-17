@@ -69,6 +69,43 @@ function analyseThread(thread) {
     let userTurn = false;
     let lastComposition = {};
     let baselineSource = 'inferred';
+    // The live context in prompt order, with prefix sums of its tokens, so the item at any prompt
+    // position can be found by binary search. In each request every context item that lies wholly in
+    // one cache range (read, written or uncached) gains the same amount per token as its neighbours,
+    // so those gains are recorded as range additions on difference arrays and settled into the items
+    // once, when the context is cleared by a compaction or the thread ends. Only the (at most two)
+    // items straddling a range boundary are updated one by one. A request costs O(log n) instead of
+    // O(n), which keeps long uncompacted threads linear rather than quadratic.
+    let prefix = [0];
+    const FIELDS = ['inclusions', 'cumulative', 'cacheRead', 'cacheWrite', 'uncached', 'cost'];
+    let gains = { inclusions: [0], cumulative: [0], cacheRead: [0], cacheWrite: [0], uncached: [0], cost: [0] };
+    let byCategory = new Map();
+    const gain = (from, to, field, perToken) => {
+        if (from >= to || perToken === 0)
+            return;
+        gains[field][from] += perToken;
+        gains[field][to] -= perToken;
+    };
+    /** Fold the recorded range gains into the context items, then start an empty context. */
+    const settleContext = () => {
+        const run = { inclusions: 0, cumulative: 0, cacheRead: 0, cacheWrite: 0, uncached: 0, cost: 0 };
+        context.forEach((it, i) => {
+            for (const field of FIELDS)
+                run[field] += gains[field][i];
+            if (it.tokens <= 0)
+                return; // a zero-size item is never part of a prompt
+            it.inclusions += run.inclusions;
+            it.cumulative += it.tokens * run.cumulative;
+            it.cacheRead += it.tokens * run.cacheRead;
+            it.cacheWrite += it.tokens * run.cacheWrite;
+            it.uncached += it.tokens * run.uncached;
+            it.cost += it.tokens * run.cost;
+        });
+        context = [];
+        prefix = [0];
+        gains = { inclusions: [0], cumulative: [0], cacheRead: [0], cacheWrite: [0], uncached: [0], cost: [0] };
+        byCategory = new Map();
+    };
     const calibrate = (list, budget, at, allowCalibration) => {
         const est = list.reduce((n, i) => n + i.estTokens, 0);
         const out = [];
@@ -104,7 +141,7 @@ function analyseThread(thread) {
         if (ev.type === 'compaction') {
             for (const c of context)
                 c.removedBy = 'compaction';
-            context = [];
+            settleContext();
             compacted = true;
             compactions.push({ timestamp: ev.timestamp, thread: thread.id, trigger: ev.trigger, preTokens: ev.preTokens });
             continue;
@@ -178,12 +215,17 @@ function analyseThread(thread) {
         for (const it of introduced) {
             items.push(it);
             context.push(it);
+            prefix.push(prefix[prefix.length - 1] + it.tokens);
+            for (const field of FIELDS)
+                gains[field].push(0);
+            byCategory.set(it.category, (byCategory.get(it.category) ?? 0) + it.tokens);
         }
         pending = [];
-        // Positional mapping of the reconstructed prompt onto measured cache ranges.
-        const segs = [...baseline.map((impact) => ({ impact, baseline: true })), ...context.map((impact) => ({ impact, baseline: false }))];
-        const baseTotal = baseline.reduce((n, b) => n + b.tokens, 0);
-        const ctxTotal = context.reduce((n, c) => n + c.tokens, 0);
+        // Positional mapping of the reconstructed prompt (baseline, context, residual) onto the measured
+        // cache ranges: [0, R) read from cache, [R, R + W) written to it, the rest uncached.
+        const n = context.length;
+        const baseTotal = baseline.reduce((t, b) => t + b.tokens, 0);
+        const ctxTotal = prefix[n];
         let fBase = 1;
         let fCtx = 1;
         let residual = 0;
@@ -199,40 +241,90 @@ function analyseThread(thread) {
             residual = P - baseTotal - ctxTotal;
         }
         const residualSeg = residual > 0 ? synthetic(thread.id, 'unattributed', 'unexplained prompt content', residual, j, req.timestamp) : undefined;
-        if (residualSeg)
-            segs.push({ impact: residualSeg, baseline: false });
         const R = req.usage.cacheRead;
         const W = cacheWrite(req.usage);
         const rates = requestRates(req);
         const pr = rates?.cacheRead ?? 0;
         const pw = rates && W > 0 ? (req.usage.cacheWrite5m * rates.cacheWrite5m + req.usage.cacheWrite1h * rates.cacheWrite1h) / W : 0;
         const pi = rates?.input ?? 0;
-        let pos = 0;
         const composition = {};
-        for (const seg of segs) {
-            const size = seg.impact.tokens * (seg.baseline ? fBase : seg.impact === residualSeg ? 1 : fCtx);
-            if (size <= 0)
-                continue;
-            const a = pos;
-            const b = pos + size;
-            pos = b;
+        // A request copied from another session shapes the context but was billed there: attribute none of it.
+        const own = !req.inheritedFrom;
+        /** Cache read, write and uncached shares of the span [a, b), added to `it`. */
+        const split = (it, a, b) => {
             const read = overlap(a, b, 0, R);
             const write = overlap(a, b, R, R + W);
-            const unc = size - read - write;
-            const it = seg.impact;
-            it.inclusions++;
-            it.cumulative += size;
+            const unc = b - a - read - write;
             it.cacheRead += read;
             it.cacheWrite += write;
             it.uncached += unc;
             it.cost += (read * pr + write * pw + unc * pi) / 1_000_000;
+        };
+        /** A segment placed on its own (baseline parts, the residual). */
+        const place = (it, a, size) => {
+            if (own) {
+                it.inclusions++;
+                it.cumulative += size;
+                split(it, a, a + size);
+            }
             composition[it.category] = (composition[it.category] ?? 0) + size;
+        };
+        let pos = 0;
+        for (const b of baseline) {
+            const size = b.tokens * fBase;
+            if (size <= 0)
+                continue;
+            place(b, pos, size);
+            pos += size;
         }
+        if (fCtx > 0 && ctxTotal > 0 && !own)
+            pos += fCtx * ctxTotal;
+        else if (fCtx > 0 && ctxTotal > 0) {
+            const B = pos;
+            const startOf = (i) => B + fCtx * prefix[i];
+            const endOf = (i) => B + fCtx * prefix[i + 1];
+            /** The first context item that ends after prompt position x (n if none). */
+            const firstEndingAfter = (x) => {
+                let lo = 0;
+                let hi = n;
+                while (lo < hi) {
+                    const mid = (lo + hi) >> 1;
+                    if (endOf(mid) > x)
+                        hi = mid;
+                    else
+                        lo = mid + 1;
+                }
+                return lo;
+            };
+            const i1 = firstEndingAfter(R); // items before i1 are wholly read
+            const i2 = firstEndingAfter(R + W); // items between i1 and i2 wholly written, after i2 wholly uncached
+            gain(0, n, 'inclusions', 1);
+            gain(0, n, 'cumulative', fCtx);
+            gain(0, i1, 'cacheRead', fCtx);
+            gain(0, i1, 'cost', (fCtx * pr) / 1_000_000);
+            gain(i1 + 1, i2, 'cacheWrite', fCtx);
+            gain(i1 + 1, i2, 'cost', (fCtx * pw) / 1_000_000);
+            gain(i2 + 1, n, 'uncached', fCtx);
+            gain(i2 + 1, n, 'cost', (fCtx * pi) / 1_000_000);
+            if (i1 < n && context[i1].tokens > 0)
+                split(context[i1], startOf(i1), endOf(i1));
+            if (i2 < n && i2 !== i1 && context[i2].tokens > 0)
+                split(context[i2], startOf(i2), endOf(i2));
+            pos = B + fCtx * ctxTotal;
+        }
+        if (fCtx > 0 && ctxTotal > 0) {
+            for (const [category, tokens] of byCategory) {
+                if (tokens > 0)
+                    composition[category] = (composition[category] ?? 0) + tokens * fCtx;
+            }
+        }
+        if (residualSeg && residualSeg.tokens > 0)
+            place(residualSeg, pos, residualSeg.tokens);
         if (residualSeg)
             items.push(residualSeg);
         lastComposition = composition;
         // Cache rebuild detection: a large share of the prompt re-written after the first request.
-        if (j > 0 && W > 20_000 && W > 0.5 * P) {
+        if (own && j > 0 && W > 20_000 && W > 0.5 * P) {
             const gapMin = prev ? (req.timestamp - prev.timestamp) / 60_000 : 0;
             const ttl = req.usage.cacheWrite1h > req.usage.cacheWrite5m ? 60 : 5;
             let cause = 'unknown — possibly a change to system prompt, tools or instructions';
@@ -259,6 +351,7 @@ function analyseThread(thread) {
         userTurn = false;
         j++;
     }
+    settleContext();
     // Items still pending after the last request (e.g. the final response) are introduced but never sent.
     for (const i of pending)
         items.push(toImpact(i, i.estTokens, false, j));
@@ -269,11 +362,27 @@ function confidenceOf(calibratedShare) {
 }
 export function analyseSession(model, opts = {}) {
     const notes = [];
+    // Responses copied from another session (a fork) were billed there: report them apart.
+    const requests = model.requests.filter((r) => !r.inheritedFrom);
+    const inheritedBy = new Map();
+    for (const r of model.requests) {
+        if (!r.inheritedFrom)
+            continue;
+        const x = inheritedBy.get(r.inheritedFrom) ?? { sessionId: r.inheritedFrom, requests: 0, usage: emptyUsage(), cost: 0 };
+        x.requests++;
+        addUsage(x.usage, r.usage);
+        x.cost += requestCost(r).total;
+        inheritedBy.set(r.inheritedFrom, x);
+    }
+    if (model.skippedFiles)
+        notes.push(`${model.skippedFiles} subagent ${model.skippedFiles === 1 ? 'file' : 'files'} could not be read and ${model.skippedFiles === 1 ? 'was' : 'were'} skipped.`);
+    if (model.implausibleUsage)
+        notes.push(`${model.implausibleUsage} implausible usage ${model.implausibleUsage === 1 ? 'value was' : 'values were'} ignored (negative, fractional or over a billion tokens).`);
     const usage = emptyUsage();
     const cost = emptyCost();
     const unpriced = new Set();
     const byModel = new Map();
-    for (const r of model.requests) {
+    for (const r of requests) {
         addUsage(usage, r.usage);
         const c = requestCost(r);
         addCost(cost, c);
@@ -285,8 +394,6 @@ export function analyseSession(model, opts = {}) {
         m.cost += c.total;
         byModel.set(r.model, m);
     }
-    if (unpriced.size)
-        notes.push(`No pricing for: ${[...unpriced].join(', ')} — their cost is excluded.`);
     const categories = Object.fromEntries(CATEGORY_IDS.map((id) => [id, emptyStats()]));
     const allItems = [];
     const threadSummaries = [];
@@ -315,7 +422,7 @@ export function analyseSession(model, opts = {}) {
             s.cost += it.cost;
             s.items++;
         }
-        const reqs = model.requests.filter((r) => r.thread === thread.id);
+        const reqs = requests.filter((r) => r.thread === thread.id);
         const tu = emptyUsage();
         let tc = 0;
         for (const r of reqs) {
@@ -338,14 +445,14 @@ export function analyseSession(model, opts = {}) {
             categories[k].current = v ?? 0;
     // Output generation cost is not part of input attribution.
     let outputCost = 0;
-    for (const r of model.requests)
+    for (const r of requests)
         outputCost += requestCost(r).output;
     const totalPrompt = promptTokens(usage);
     const nonBaseline = allItems.filter((i) => i.category !== 'system' && i.category !== 'unattributed');
     const introducedNonBase = nonBaseline.reduce((n, i) => n + i.tokens, 0);
     const calibratedShare = introducedNonBase > 0 ? nonBaseline.filter((i) => i.calibrated).reduce((n, i) => n + i.tokens, 0) / introducedNonBase : 0;
     // Main-thread request list for model switches and cache halves.
-    const mainReqs = model.requests.filter((r) => r.thread === 'main');
+    const mainReqs = requests.filter((r) => r.thread === 'main');
     let modelSwitches = 0;
     for (let i = 1; i < mainReqs.length; i++)
         if (mainReqs[i].model !== mainReqs[i - 1].model)
@@ -428,10 +535,14 @@ export function analyseSession(model, opts = {}) {
             confidence: confidenceOf(calib),
         };
     });
-    hotspots.sort((a, b) => b.cost - a.cost || b.cumulativeTokens - a.cumulativeTokens);
+    // Compare at nano-dollar and whole-token precision, then by key, so equal hotspots keep one order
+    // whatever the floating-point summation order.
+    hotspots.sort((a, b) => Math.round(b.cost * 1e9) - Math.round(a.cost * 1e9) ||
+        Math.round(b.cumulativeTokens) - Math.round(a.cumulativeTokens) ||
+        (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
     const repeatedReads = detectRepeatedReads(model, allItems);
     const sessionMs = Math.max(0, model.endTime - model.startTime);
-    const activeMs = activeTime(model.requests.map((r) => r.timestamp).concat(allItems.map((i) => i.timestamp)).filter((t) => t > 0));
+    const activeMs = activeTime(requests.map((r) => r.timestamp).concat(allItems.map((i) => i.timestamp)).filter((t) => t > 0));
     const activeMin = activeMs / 60_000;
     if (shrinkEvents > 0)
         notes.push(`${shrinkEvents} interval(s) where the prompt shrank or grew less than observed content (e.g. thinking or tool-result clearing); estimates were used there.`);
@@ -450,13 +561,13 @@ export function analyseSession(model, opts = {}) {
             end: model.endTime,
             durationMs: sessionMs,
             activeMs,
-            requests: model.requests.length,
+            requests: requests.length,
             mainRequests: mainReqs.length,
             userPrompts: model.userPrompts,
             toolCalls: model.toolCalls,
             toolCallsByName: model.toolCallsByName,
             subagentCalls: model.subagentCalls,
-            subagentRequests: model.requests.length - mainReqs.length,
+            subagentRequests: requests.length - mainReqs.length,
             compactions: model.compactions,
             modelSwitches,
             malformedLines: model.malformedLines,
@@ -466,6 +577,7 @@ export function analyseSession(model, opts = {}) {
         usage,
         cost,
         unpricedModels: [...unpriced],
+        inherited: [...inheritedBy.values()],
         models: [...byModel.values()].sort((a, b) => b.cost - a.cost),
         threads: threadSummaries,
         rates: {

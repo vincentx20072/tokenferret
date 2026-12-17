@@ -1,4 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { analyseSession } from '../src/core/analyze.js';
 import { parseSession, parseUsage } from '../src/adapters/claude-code/parser.js';
 import {
   assistantLine, attachmentLine, cleanupSession, compactBoundaryLine, compactSummaryLine, promptSnapshotLine,
@@ -291,5 +294,106 @@ describe('parser: raw line handling', () => {
     const m = await parseSession(s);
     expect(m.malformedLines).toBe(0);
     expect(m.requests).toHaveLength(0);
+  });
+});
+
+describe('parser: fork marker (forkedFrom)', () => {
+  it('marks only the records carrying forkedFrom as inherited', async () => {
+    const forked = (line: string) => JSON.stringify({ ...JSON.parse(line), forkedFrom: { sessionId: 'parent-session-1234', messageUuid: 'synthetic-message-uuid' } });
+    const s = make({
+      mainLines: [
+        userPromptLine('synthetic prompt before fork', { ts: at(20) }),
+        forked(assistantLine({ messageId: 'msg_fork_1', ts: at(20, 5), usage: { input: 2, cacheRead: 9000, output: 30 } })),
+        forked(assistantLine({ messageId: 'msg_fork_2', ts: at(20, 6), usage: { input: 2, cacheRead: 9100, output: 31 } })),
+        assistantLine({ messageId: 'msg_own_1', ts: at(20, 9), usage: { input: 2, cacheRead: 9200, output: 32 } }),
+      ],
+    });
+    const m = await parseSession(s);
+    const byId = (id: string) => m.requests.find((r) => r.messageId === id)!;
+    expect(byId('msg_fork_1').inheritedFrom).toBe('parent-session-1234');
+    expect(byId('msg_fork_2').inheritedFrom).toBe('parent-session-1234');
+    expect(byId('msg_own_1').inheritedFrom).toBeUndefined();
+  });
+});
+
+describe('parser: unreadable subagent files (L1)', () => {
+  it('skips a subagent path that is a directory, keeps parsing, and notes it in the analysis', async () => {
+    const s = make({
+      mainLines: [
+        userPromptLine('synthetic prompt', { ts: at(21) }),
+        assistantLine({ messageId: 'msg_l1_main', ts: at(21, 5), usage: { input: 1, cacheRead: 100, output: 4 } }),
+      ],
+      subagents: [
+        {
+          agentId: 'good1',
+          lines: [
+            userPromptLine('synthetic subagent task', { ts: at(21, 10), isSidechain: true }),
+            assistantLine({ messageId: 'msg_l1_sub', ts: at(21, 12), isSidechain: true, usage: { input: 1, cacheRead: 200, output: 5 } }),
+          ],
+        },
+      ],
+    });
+    const dirPath = path.join(s.root, s.sessionId, 'subagents', 'agent-broken.jsonl');
+    fs.mkdirSync(dirPath, { recursive: true });
+    s.subagents.push(dirPath);
+    const m = await parseSession(s);
+    expect(m.skippedFiles).toBe(1);
+    expect(m.requests.some((r) => r.messageId === 'msg_l1_main')).toBe(true);
+    const a = analyseSession(m);
+    expect(a.notes.some((n) => n.includes('subagent file') && n.includes('skipped'))).toBe(true);
+  });
+});
+
+describe('parser: implausible usage counts (L9)', () => {
+  it('zeroes negative, fractional and oversized counts and reports each one', () => {
+    let calls = 0;
+    const u = parseUsage({ input_tokens: -5, output_tokens: 1e308, cache_read_input_tokens: 12.5, cache_creation_input_tokens: 100 }, () => calls++);
+    expect(u).toEqual({ input: 0, output: 0, cacheRead: 0, cacheWrite5m: 100, cacheWrite1h: 0 });
+    expect(calls).toBe(3);
+  });
+
+  it('reports nothing for normal integers', () => {
+    let calls = 0;
+    parseUsage({ input_tokens: 10, output_tokens: 0, cache_read_input_tokens: 5000, cache_creation_input_tokens: 0 }, () => calls++);
+    expect(calls).toBe(0);
+  });
+
+  it('reads a missing field as 0 without reporting it', () => {
+    let calls = 0;
+    const u = parseUsage({ input_tokens: 7 }, () => calls++);
+    expect(u.input).toBe(7);
+    expect(u.cacheRead).toBe(0);
+    expect(calls).toBe(0);
+  });
+
+  it('records implausible usage on the model and as an analysis note', async () => {
+    const s = make({
+      mainLines: [
+        userPromptLine('synthetic prompt', { ts: at(22) }),
+        assistantLine({ messageId: 'msg_bad_usage', ts: at(22, 5), usage: { input: -5, output: 1e308, cacheRead: 12.5, cacheWrite5m: 100 } }),
+      ],
+    });
+    const m = await parseSession(s);
+    expect(m.implausibleUsage ?? 0).toBeGreaterThan(0);
+    const a = analyseSession(m);
+    expect(a.notes.some((n) => n.includes('implausible usage'))).toBe(true);
+  });
+});
+
+describe('parser: byte order mark (L5)', () => {
+  it('parses every request in a transcript that starts with a UTF-8 BOM', async () => {
+    const lines = [
+      userPromptLine('synthetic prompt', { ts: at(23) }),
+      assistantLine({ messageId: 'msg_bom_1', ts: at(23, 5), usage: { input: 1, cacheRead: 10, output: 2 } }),
+      assistantLine({ messageId: 'msg_bom_2', ts: at(23, 6), usage: { input: 1, cacheRead: 20, output: 2 } }),
+    ];
+    const plain = make({ mainLines: lines });
+    const bom = make({ mainLines: lines });
+    fs.writeFileSync(bom.main, '\uFEFF' + fs.readFileSync(bom.main, 'utf8'));
+    const mp = await parseSession(plain);
+    const mb = await parseSession(bom);
+    expect(mp.requests).toHaveLength(2);
+    expect(mb.requests).toHaveLength(mp.requests.length);
+    expect(mb.userPrompts).toBe(mp.userPrompts);
   });
 });

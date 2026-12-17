@@ -15,13 +15,28 @@ const toMs = (ts, fallback) => {
     return fallback;
 };
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
-export function parseUsage(u) {
+/** No single response comes near this many tokens of one kind; larger values are corrupt. */
+const MAX_TOKENS = 1e9;
+/**
+ * Token counts from one usage record. A count that is negative, fractional or over a billion is
+ * corrupt (or crafted) and is treated as 0; `onImplausible` is told, so the report can say so.
+ */
+export function parseUsage(u, onImplausible) {
     if (!u)
         return { input: 0, cacheRead: 0, cacheWrite5m: 0, cacheWrite1h: 0, output: 0 };
-    const creation = num(u.cache_creation_input_tokens);
+    const count = (v) => {
+        if (v === undefined || v === null)
+            return 0;
+        if (typeof v !== 'number' || !Number.isInteger(v) || v < 0 || v > MAX_TOKENS) {
+            onImplausible?.();
+            return 0;
+        }
+        return v;
+    };
+    const creation = count(u.cache_creation_input_tokens);
     const cc = u.cache_creation;
-    let w5 = num(cc?.ephemeral_5m_input_tokens);
-    let w1 = num(cc?.ephemeral_1h_input_tokens);
+    let w5 = count(cc?.ephemeral_5m_input_tokens);
+    let w1 = count(cc?.ephemeral_1h_input_tokens);
     // Older logs only have the aggregate: treat it as 5-minute writes (Anthropic default TTL).
     if (w5 + w1 === 0 && creation > 0)
         w5 = creation;
@@ -29,11 +44,11 @@ export function parseUsage(u) {
     if (creation > 0 && w5 + w1 !== creation)
         w5 = Math.max(0, creation - w1);
     return {
-        input: num(u.input_tokens),
-        cacheRead: num(u.cache_read_input_tokens),
+        input: count(u.input_tokens),
+        cacheRead: count(u.cache_read_input_tokens),
         cacheWrite5m: w5,
         cacheWrite1h: w1,
-        output: num(u.output_tokens),
+        output: count(u.output_tokens),
     };
 }
 function textOf(content) {
@@ -248,7 +263,8 @@ export async function parseSession(files) {
                 requestId: typeof o.requestId === 'string' ? o.requestId : undefined,
                 timestamp: ts,
                 model: typeof msg.model === 'string' ? msg.model : 'unknown',
-                usage: parseUsage(u),
+                usage: parseUsage(u, () => (model.implausibleUsage = (model.implausibleUsage ?? 0) + 1)),
+                inheritedFrom: forkedFrom(o) ?? (file === files.main && fork?.ids.has(id) ? fork.parent : undefined),
                 thread: thread.id,
                 serviceTier: u?.service_tier ?? undefined,
                 speed: u?.speed ?? undefined,
@@ -395,10 +411,19 @@ export async function parseSession(files) {
             label = 'instruction files (CLAUDE.md / memory)';
         addItem(thread, { category, label, chars: text.length, estTokens: estimateTokens(text), fingerprint: fingerprint(text), timestamp: ts, meta: { attachment: type } });
     };
+    const fork = await findForkParent(files);
     await processFile(files.main, 'main', false);
     for (const f of files.subagents) {
         const agentId = path.basename(f).replace(/^agent-/, '').replace(/\.jsonl$/, '');
-        await processFile(f, `agent:${agentId}`, true);
+        try {
+            await processFile(f, `agent:${agentId}`, true);
+        }
+        catch {
+            // One unreadable subagent file (a directory, a permissions problem, bad encoding) must not
+            // lose the whole report: leave it out and say so.
+            model.skippedFiles = (model.skippedFiles ?? 0) + 1;
+            continue;
+        }
         const t = threads.get(`agent:${agentId}`);
         if (t) {
             try {
@@ -424,6 +449,98 @@ export async function parseSession(files) {
     if (model.startTime === Infinity)
         model.startTime = 0;
     return model;
+}
+/** The session a copied record came from, as newer Claude Code versions mark it. */
+function forkedFrom(o) {
+    const id = o.forkedFrom?.sessionId;
+    if (typeof id !== 'string')
+        return undefined;
+    const clean = id.replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
+    return clean || undefined;
+}
+const HEAD_BYTES = 64 * 1024;
+/** The complete records in the first 64 KiB of a transcript. */
+async function readHead(file) {
+    const fh = await fs.promises.open(file, 'r');
+    try {
+        const buf = Buffer.alloc(HEAD_BYTES);
+        const { bytesRead } = await fh.read(buf, 0, HEAD_BYTES, 0);
+        const lines = buf.toString('utf8', 0, bytesRead).replace(/^\uFEFF/, '').split('\n');
+        if (bytesRead === HEAD_BYTES)
+            lines.pop(); // possibly cut short
+        const out = [];
+        for (const line of lines) {
+            try {
+                const o = JSON.parse(line);
+                if (o && typeof o === 'object')
+                    out.push(o);
+            }
+            catch {
+                /* skip */
+            }
+        }
+        return out;
+    }
+    finally {
+        await fh.close();
+    }
+}
+/**
+ * Older Claude Code versions copy a forked or resumed session's history into the new transcript
+ * without marking it (newer ones add `forkedFrom` to each copied record). Copies keep their original
+ * uuid and timestamp, so only a transcript whose first records are older than the file itself is
+ * checked: against sibling transcripts that existed before it and were active after those records.
+ * The sibling sharing the most records is the parent, and responses also found there were billed
+ * there. Best effort: anything unusual returns undefined, which counts every response here.
+ */
+async function findForkParent(files) {
+    try {
+        const st = await fs.promises.stat(files.main);
+        if (!st.birthtimeMs)
+            return undefined; // creation time unknown on this file system
+        const head = await readHead(files.main);
+        if (head.some((o) => o.forkedFrom))
+            return undefined;
+        const first = head.map((o) => toMs(o.timestamp, 0)).find((t) => t > 0);
+        if (!first || st.birthtimeMs - first < 60_000)
+            return undefined;
+        const uuids = new Set(head.map((o) => o.uuid).filter((u) => typeof u === 'string'));
+        if (!uuids.size)
+            return undefined;
+        const dir = path.dirname(files.main);
+        let best;
+        for (const name of await fs.promises.readdir(dir)) {
+            const file = path.join(dir, name);
+            if (!name.endsWith('.jsonl') || path.resolve(file) === path.resolve(files.main))
+                continue;
+            const sib = await fs.promises.stat(file).catch(() => undefined);
+            if (!sib?.isFile() || !sib.birthtimeMs || sib.birthtimeMs >= st.birthtimeMs || sib.mtimeMs < first)
+                continue;
+            const shared = (await readHead(file)).filter((o) => typeof o.uuid === 'string' && uuids.has(o.uuid)).length;
+            if (shared > 0 && (!best || shared > best.shared))
+                best = { file, shared };
+        }
+        if (!best)
+            return undefined;
+        const ids = new Set();
+        for await (const line of readLines(best.file)) {
+            if (!line.includes('"assistant"'))
+                continue;
+            try {
+                const o = JSON.parse(line);
+                const id = o.message?.id;
+                if (o.type === 'assistant' && typeof id === 'string')
+                    ids.add(id);
+            }
+            catch {
+                /* skip */
+            }
+        }
+        return ids.size ? { parent: path.basename(best.file).replace(/\.jsonl$/, ''), ids } : undefined;
+    }
+    catch {
+        return undefined;
+    }
 }
 export function compareVersions(a, b) {
     const pa = a.split(/[.-]/).map((x) => parseInt(x, 10) || 0);
