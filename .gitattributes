@@ -2,4 +2,5 @@
 *.jsonl text
 plugin/dist/** linguist-generated=true
 *.png binary
-assets/mascot/*.svg linguist-generated=true
+assets/token-ferret/*.svg linguist-generated=true
+src/mascot/frames.ts linguist-generated=true

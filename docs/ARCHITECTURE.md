@@ -30,8 +30,8 @@ Source is TypeScript under `src/`, compiled to `dist/` by `tsc`. `scripts/copy-p
 | `src/storage/history.ts` | Ingestion (`upsertSession`), incremental detection (`needsIngest`), history queries and trends. |
 | `src/cli.ts` | Argument parsing, command dispatch, the `handleHook` function, the status line command, `setup` and `purge`. |
 | `src/hook.ts` | Fast entry point for the UserPromptSubmit hook. |
-| `src/mascot/poses.ts` | Token Ferret's indexed 80 × 64 key poses and shared palette. |
-| `src/mascot/sprite.ts` | Animation frames, motion and timing for each mascot state. |
+| `src/mascot/frames.ts` | Generated from `assets/token-ferret` by `npm run mascot`: Token Ferret's 72 × 56 indexed terminal frames, palette and timings. |
+| `src/mascot/sprite.ts` | The four mascot states (idle, searching, success, error), their frames, looping and still poses. |
 | `src/mascot/render.ts` | Mascot renderers: terminal half-block pixels (truecolor or 256 colours) and self-contained animated SVG. |
 | `src/mascot/player.ts` | Plays the mascot on an interactive stderr while the CLI works, then erases it; decides when it may appear at all. |
 | `src/command.ts` | The `/analytics` and `/optimise` matcher shared by the hook and the CLI (import-free, so the hook stays cheap). |

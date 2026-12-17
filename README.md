@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/mascot/token-ferret.svg" width="320" alt="Token Ferret, a chocolate-brown ferret in brass goggles and a red neckerchief, carrying a satchel of glowing tokens">
+  <img src="assets/token-ferret/idle.svg" width="432" alt="Token Ferret, a chocolate-brown and cream ferret in brass goggles and a red scarf, carrying a satchel of gold tokens">
 </p>
 
 <h1 align="center">TokenFerret</h1>
@@ -114,7 +114,7 @@ tokenferret [command] [options]
 | `analytics` | Full session report (default) |
 | `optimise` | Evidence-based recommendations (aliases: `optimize`, `opt`) |
 | `purge --yes` | Delete all TokenFerret data (`~/.tokenferret`) |
-| `mascot [state]` | Meet Token Ferret: `idle`, `searching`, `processing`, `discovery`, `success` or `error` |
+| `mascot [state]` | Meet Token Ferret: `idle`, `searching`, `success` or `error` |
 
 | Option | Meaning |
 |---|---|
@@ -145,24 +145,20 @@ The status line never calls a model. It saves the latest usage snapshot and prin
 
 ## Meet Token Ferret
 
-Token Ferret is TokenFerret's mascot: a meticulous little ferret in brass explorer goggles and a rust-red neckerchief, with a satchel of glowing tokens. On an interactive terminal it keeps you company while TokenFerret works, then gets out of the way before the report prints.
+Token Ferret is TokenFerret's mascot: a meticulous little ferret in brass explorer goggles and a red scarf, with a satchel of gold tokens. On an interactive terminal it keeps you company while TokenFerret works, then gets out of the way before the report prints.
 
-[Preview sheet](assets/mascot/preview-sheet.png) in reading order: idle, searching, processing, discovery, success, error.
+| Idle | Searching | Success | Error |
+|:-:|:-:|:-:|:-:|
+| <img src="assets/token-ferret/idle.svg" width="216" alt="Idle: standing with nose raised, breathing and blinking, tail curled"> | <img src="assets/token-ferret/searching.svg" width="216" alt="Searching: nose to the ground, sniffing and walking"> | <img src="assets/token-ferret/success.svg" width="216" alt="Success: spots a token, picks it up, stows it in the satchel and celebrates"> | <img src="assets/token-ferret/error.svg" width="216" alt="Error: a confused head tilt under a floating question mark"> |
 
-| Idle | Searching | Processing |
-|:-:|:-:|:-:|
-| <img src="assets/mascot/idle.svg" width="200" alt="Idle: relaxed on all fours with a curled tail"> | <img src="assets/mascot/searching.svg" width="200" alt="Searching: crouching forward to sniff the ground"> | <img src="assets/mascot/processing.svg" width="200" alt="Processing: seated and inspecting a token between both paws"> |
-| **Discovery** | **Success** | **Error** |
-| <img src="assets/mascot/discovery.svg" width="200" alt="Discovery: ears perked and paws reaching for a glowing token"> | <img src="assets/mascot/success.svg" width="200" alt="Success: eyes closed in a smile, holding a token aloft"> | <img src="assets/mascot/error.svg" width="200" alt="Error: tilted head, crooked goggles and a rust-red question mark"> |
-
-- **Searching** while transcripts are located and read, **processing** while they are analysed.
-- **Discovery** when `/optimise` will have something to tell you; **success** when the session is clean or history is up to date.
+- **Searching** while transcripts are found, read and analysed.
+- **Success** once when the report or history is ready: Token Ferret finds a token and stows it in the satchel. It plays once, then returns to idle.
 - **Error**: a confused head tilt above the error message.
 - `tokenferret mascot [state]` shows the poses. Press Ctrl+C to stop. The command uses a text preview when colour graphics are unavailable.
 
-During analysis, the mascot appears on stderr in an interactive colour terminal when work takes longer than about a third of a second. It stays hidden in Claude Code, in piped reports, with `--json` or `--plain`, under `NO_COLOR` and in CI. Turn it off with `--no-mascot` or `TOKENFERRET_MASCOT=off`. Set `TOKENFERRET_REDUCED_MOTION=1` for still poses. The SVGs above honour your system's reduced-motion setting.
+During analysis, the mascot appears on stderr in an interactive colour terminal when work takes longer than about a third of a second. It stays hidden in Claude Code, in piped reports, with `--json` or `--plain`, under `NO_COLOR` and in CI. Turn it off with `--no-mascot` or `TOKENFERRET_MASCOT=off`. Set `TOKENFERRET_REDUCED_MOTION=1` for still poses. The SVGs above honour your system's reduced-motion setting. (They loop success so you can see it.)
 
-The 80 × 64 pixel key poses are stored in [`src/mascot/poses.ts`](src/mascot/poses.ts) and animated in [`src/mascot/sprite.ts`](src/mascot/sprite.ts). Library users can render the mascot with `renderMascotAnsi` and `renderMascotSvg`. Regenerate the images with `npm run mascot`.
+The artwork lives in [`assets/token-ferret`](assets/token-ferret): one transparent sprite strip per state, with frame sizes, counts and timings in `animations.json`. The same folder has a dependency-free `<token-ferret>` web component (`token-ferret.js`) with pixel-sharp scaling and reduced-motion support. Run `npm run mascot:preview` to see all four states in a browser. Library users can draw the terminal version with `renderMascotAnsi` and `renderMascotSvg`.
 
 ## How it works
 

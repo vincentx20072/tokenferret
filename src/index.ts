@@ -28,12 +28,15 @@ export { renderAnalytics, renderOptimise, renderHistory, toExport, type HistoryD
 export { setColor } from './render/ansi.js';
 export {
   mascotFrames,
+  mascotAnimation,
   MASCOT_STATES,
+  MASCOT_GROUND,
   MASCOT_WIDTH,
   MASCOT_HEIGHT,
   PALETTE as MASCOT_PALETTE,
   type MascotState,
   type MascotFrame,
+  type MascotAnimation,
 } from './mascot/sprite.js';
 export { renderMascotAnsi, renderMascotSvg, type AnsiOptions, type SvgOptions, type ColorDepth } from './mascot/render.js';
 export { VERSION } from './version.js';

@@ -3,10 +3,13 @@
  * animated player, and the CLI entry points that show it. No real terminal is needed: streams are
  * fakes that record what would have been written.
  */
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect, vi, beforeEach, afterEach, beforeAll, afterAll } from 'vitest';
-import { MASCOT_HEIGHT, MASCOT_WIDTH, MASCOT_STATES, PALETTE, mascotFrames, type MascotState } from '../src/mascot/sprite.js';
+import { MASCOT_GROUND, MASCOT_HEIGHT, MASCOT_WIDTH, MASCOT_STATES, PALETTE, mascotAnimation, mascotFrames, type MascotState } from '../src/mascot/sprite.js';
 import { emptyRows, renderMascotAnsi, renderMascotSvg, type ColorDepth } from '../src/mascot/render.js';
-import { MascotPlayer, mascotEnv, mascotStill, type MascotEnv } from '../src/mascot/player.js';
+import { MascotPlayer, mascotDuration, mascotEnv, mascotStill, type MascotEnv } from '../src/mascot/player.js';
+import { readPng } from '../scripts/lib/png.mjs';
 import { writeSession, cleanupSession, type TestSession } from './fixtures.js';
 import { isolated, removeIsolated, runCli, scriptedLines, type Isolated, type Step } from './harness.js';
 
@@ -99,25 +102,49 @@ describe('mascot sprite data', () => {
   });
 
   it('keeps every pose planted on the same ground row', () => {
-    const ground = mascotFrames('idle')[0].pixels.findLastIndex((row) => /[^.]/.test(row));
+    const opaque = (row: string) => row.replace(/\./g, '').length;
     for (const s of MASCOT_STATES) {
-      for (const frame of mascotFrames(s)) {
-        expect(frame.pixels.findLastIndex((row) => /[^.]/.test(row)), s).toBe(ground);
-      }
+      mascotFrames(s).forEach((frame, i) => {
+        expect(opaque(frame.pixels[MASCOT_GROUND]), `${s}[${i}] paws on the ground row`).toBeGreaterThan(0);
+        // Only props (a coin, sniff marks) may sit below the paws, and only a little.
+        const below = frame.pixels.slice(MASCOT_GROUND + 1).reduce((n, row) => n + opaque(row), 0);
+        const all = frame.pixels.reduce((n, row) => n + opaque(row), 0);
+        expect(below / all, `${s}[${i}] below ground`).toBeLessThan(0.03);
+      });
     }
   });
 
+  it('has the four states, with success playing once and handing over to idle', () => {
+    expect([...MASCOT_STATES]).toEqual(['idle', 'searching', 'success', 'error']);
+    for (const s of MASCOT_STATES) {
+      const a = mascotAnimation(s);
+      expect(a.still, s).toBeGreaterThanOrEqual(0);
+      expect(a.still, s).toBeLessThan(a.frames.length);
+      expect(a.loop, s).toBe(s !== 'success');
+    }
+    expect(mascotAnimation('success').next).toBe('idle');
+  });
+
+  it('times each state within its brief', () => {
+    for (const f of mascotFrames('idle')) expect(f.ms).toBeGreaterThanOrEqual(900), expect(f.ms).toBeLessThanOrEqual(1500);
+    for (const f of mascotFrames('searching')) expect(f.ms).toBeGreaterThanOrEqual(120), expect(f.ms).toBeLessThanOrEqual(180);
+    for (const f of mascotFrames('error')) expect(f.ms).toBeGreaterThanOrEqual(400), expect(f.ms).toBeLessThanOrEqual(600);
+    // Success is shown to its end when a command finishes, so it must stay short.
+    expect(mascotDuration('success')).toBeLessThanOrEqual(2000);
+  });
+
   it('every non-transparent character is a PALETTE key', () => {
+    const unknown: string[] = [];
     for (const s of MASCOT_STATES) {
       mascotFrames(s).forEach((f, i) => {
         for (const [y, row] of f.pixels.entries()) {
           for (const [x, ch] of [...row].entries()) {
-            if (ch === '.') continue;
-            expect(Object.hasOwn(PALETTE, ch), `${s}[${i}] (${x},${y}) key ${JSON.stringify(ch)}`).toBe(true);
+            if (ch !== '.' && !Object.hasOwn(PALETTE, ch)) unknown.push(`${s}[${i}] (${x},${y}) key ${JSON.stringify(ch)}`);
           }
         }
       });
     }
+    expect(unknown).toEqual([]);
   });
 
   it('every frame has a positive duration', () => {
@@ -136,6 +163,58 @@ describe('mascot sprite data', () => {
       if (frames.length < 2) continue;
       const distinct = new Set(frames.map((f) => f.pixels.join('\n')));
       expect(distinct.size, s).toBeGreaterThan(1);
+    }
+  });
+});
+
+// ── 1b. Artwork in assets/token-ferret ────────────────────────────────────────────────────────
+
+describe('Token Ferret artwork', () => {
+  const dir = path.join(import.meta.dirname, '..', 'assets', 'token-ferret');
+  const anim = JSON.parse(fs.readFileSync(path.join(dir, 'animations.json'), 'utf8'));
+
+  it('describes the same frames, timings and loops as the terminal sprite', () => {
+    expect(Object.keys(anim.states)).toEqual([...MASCOT_STATES]);
+    for (const s of MASCOT_STATES) {
+      const a = mascotAnimation(s);
+      const meta = anim.states[s];
+      expect(meta.frames, s).toBe(a.frames.length);
+      expect(meta.durations, s).toEqual(a.frames.map((f) => f.ms));
+      expect(meta.loop, s).toBe(a.loop);
+      expect(meta.still, s).toBe(a.still);
+      expect(meta.next, s).toBe(a.next);
+    }
+  });
+
+  it('keeps every strip on one transparent canvas, with no half-transparent fringe', () => {
+    for (const s of MASCOT_STATES) {
+      const meta = anim.states[s];
+      const png = readPng(path.join(dir, meta.image));
+      expect(png.width, s).toBe(anim.frameWidth * meta.frames);
+      expect(png.height, s).toBe(anim.frameHeight);
+      const alpha = new Set<number>();
+      for (let i = 3; i < png.data.length; i += 4) alpha.add(png.data[i]);
+      expect([...alpha].sort(), s).toEqual([0, 255]);
+      // Each frame has a clear border, and paws on the shared ground row.
+      for (let frame = 0; frame < meta.frames; frame++) {
+        const at = (x: number, y: number) => png.data[(y * png.width + frame * anim.frameWidth + x) * 4 + 3];
+        for (let x = 0; x < anim.frameWidth; x++) expect(at(x, 0) + at(x, anim.frameHeight - 1), `${s}[${frame}] x=${x}`).toBe(0);
+        for (let y = 0; y < anim.frameHeight; y++) expect(at(0, y) + at(anim.frameWidth - 1, y), `${s}[${frame}] y=${y}`).toBe(0);
+        let ground = 0;
+        for (let x = 0; x < anim.frameWidth; x++) if (at(x, anim.groundRow)) ground++;
+        expect(ground, `${s}[${frame}] ground`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('has self-contained README SVGs that render pixelated and honour reduced motion', () => {
+    for (const s of MASCOT_STATES) {
+      const svg = fs.readFileSync(path.join(dir, `${s}.svg`), 'utf8');
+      expect(svg).toContain('image-rendering:pixelated');
+      expect(svg).toContain('prefers-reduced-motion');
+      const refs = svg.match(/href="[^"]{0,30}/g) ?? [];
+      expect(refs.length, s).toBe(1);
+      expect(refs[0]).toMatch(/^href="data:image\/png;base64,/);
     }
   });
 });
@@ -313,7 +392,7 @@ describe('MascotPlayer', () => {
     const p = new MascotPlayer(stream, { ...PLAYER_ENV, enabled: false });
     expect(p.enabled).toBe(false);
     p.start('searching');
-    p.set('processing');
+    p.set('success');
     p.stop();
     vi.advanceTimersByTime(2000);
     expect(chunks).toEqual([]);
@@ -365,6 +444,65 @@ describe('MascotPlayer', () => {
     p.stop();
   });
 
+  it('draws each frame in one synchronized write that never blanks a line', () => {
+    const { chunks, stream } = recordingTty();
+    const p = new MascotPlayer(stream, PLAYER_ENV, 0);
+    p.start('searching');
+    vi.advanceTimersByTime(1);
+    vi.advanceTimersByTime(mascotFrames('searching')[0].ms);
+    expect(chunks.length).toBeGreaterThanOrEqual(2);
+    for (const chunk of chunks) {
+      expect(chunk.startsWith(`${ESC}?2026h`)).toBe(true);
+      expect(chunk.endsWith(`${ESC}?2026l`)).toBe(true);
+      expect(chunk).not.toContain(`${ESC}2K`);
+    }
+    p.stop();
+  });
+
+  it('plays success once, then returns to idle', () => {
+    const { chunks, stream } = recordingTty();
+    const p = new MascotPlayer(stream, PLAYER_ENV, 0);
+    p.start('success');
+    vi.advanceTimersByTime(1);
+    const success = mascotFrames('success');
+    for (const f of success) vi.advanceTimersByTime(f.ms);
+    // One draw per success frame, then idle's first frame.
+    expect(chunks).toHaveLength(success.length + 1);
+    const lastFrame = chunks.at(-1) ?? '';
+    const idle = mascotStill('idle', 'truecolor', 0, 1); // same terminal size as the fake stream
+    expect(lastFrame).toContain(idle[Math.floor(idle.length / 2)]);
+    p.stop();
+  });
+
+  it('finish("success") shows the whole success animation, holding its last frame, then erases', async () => {
+    const { chunks, stream } = recordingTty();
+    const p = new MascotPlayer(stream, PLAYER_ENV, 0);
+    p.start('searching');
+    vi.advanceTimersByTime(1);
+    let done = false;
+    const finished = p.finish('success').then(() => (done = true));
+    await vi.advanceTimersByTimeAsync(mascotDuration('success') - 50);
+    expect(done).toBe(false);
+    expect(p.visible).toBe(true);
+    const drawn = chunks.length;
+    await vi.advanceTimersByTimeAsync(100);
+    await finished;
+    expect(p.visible).toBe(false);
+    // Nothing but the erase was written after the last success frame: no idle frame flashes first.
+    expect(chunks.length).toBe(drawn + 1);
+    expect(chunks.at(-1)).toContain(`${ESC}?25h`);
+  });
+
+  it('with reduced motion shows the state\'s still pose', () => {
+    const { chunks, stream } = recordingTty();
+    const p = new MascotPlayer(stream, { ...PLAYER_ENV, reducedMotion: true }, 0);
+    p.start('error');
+    vi.advanceTimersByTime(1);
+    const still = mascotStill('error', 'truecolor', undefined, 1);
+    expect(chunks.join('')).toContain(still[Math.floor(still.length / 2)]);
+    p.stop();
+  });
+
   it('finish() without a visible mascot resolves at once and writes nothing', async () => {
     vi.useRealTimers();
     const { chunks, stream } = recordingTty();
@@ -410,7 +548,8 @@ describe('cli: mascot', () => {
     expect(r.status).toBe(0);
     expect(r.stdout).toContain('needs an interactive colour terminal');
     expect(r.stdout).toContain('Sniffing');
-    expect(r.stdout).toContain('Raising a token');
+    expect(r.stdout).toContain('into the satchel');
+    expect(r.stdout).toContain('Puzzled');
     expect(r.stdout).not.toContain(ESC);
   });
 

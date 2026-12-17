@@ -18,8 +18,8 @@ import {
 import { duration, usd } from './render/format.js';
 import { matchCommand } from './command.js';
 import type { EnvironmentInfo } from './types.js';
-import { MascotPlayer, mascotEnv, mascotStill, mascotText } from './mascot/player.js';
-import { MASCOT_STATES, type MascotState } from './mascot/sprite.js';
+import { MascotPlayer, mascotDuration, mascotEnv, mascotStill, mascotText } from './mascot/player.js';
+import { MASCOT_STATES, mascotAnimation, type MascotState } from './mascot/sprite.js';
 import { VERSION, PARSER_VERSION } from './version.js';
 
 interface Opts {
@@ -58,7 +58,7 @@ ${c.bold('Commands')}
   statusline           Status line command for Claude Code (reads JSON on stdin)
   hook                 Claude Code UserPromptSubmit hook (used by the plugin)
   purge                Delete all TokenFerret data (~/.tokenferret)
-  mascot [state]       Meet Token Ferret: idle, searching, processing, discovery, success, error
+  mascot [state]       Meet Token Ferret: idle, searching, success, error
 
 ${c.bold('Options')}
   -s, --session <id>   Session id (prefix allowed). Default: latest for this directory
@@ -142,8 +142,8 @@ const NO_REQUESTS = 'No model requests recorded in this session yet — nothing 
 async function load(o: Opts): Promise<Loaded> {
   const ferret = mascotFor(o).start('searching');
   try {
-    const loaded = await loadSession(o, ferret);
-    await ferret.finish(loaded.recs.length ? 'discovery' : 'success');
+    const loaded = await loadSession(o);
+    await ferret.finish('success');
     return loaded;
   } catch (e) {
     ferret.stop();
@@ -156,7 +156,7 @@ function mascotFor(o: Opts): MascotPlayer {
   return new MascotPlayer(process.stderr, mascotEnv(process.stderr, o.mascot && !o.plain && !o.json));
 }
 
-async function loadSession(o: Opts, ferret: MascotPlayer): Promise<Loaded> {
+async function loadSession(o: Opts): Promise<Loaded> {
   const ref = adapter.resolveSession({ sessionId: o.session, transcriptPath: o.transcript, cwd: o.cwd });
   if (!ref && o.transcript) throw new Error(fs.existsSync(o.transcript) ? NO_REQUESTS : `Transcript not found: ${o.transcript}`);
   if (!ref) {
@@ -168,7 +168,6 @@ async function loadSession(o: Opts, ferret: MascotPlayer): Promise<Loaded> {
   }
   const model = await adapter.parse(ref);
   if (model.requests.length === 0) throw new Error(NO_REQUESTS);
-  ferret.set('processing'); // analysis is synchronous: show the inspecting pose before it starts
   const snapshot = readSessionSnapshot(ref.sessionId);
   const a = analyseSession(model, { contextWindowHint: snapshot?.contextWindowSize });
   const recs = recommendFor(a, model.cwd ?? o.cwd);
@@ -232,7 +231,6 @@ async function cmdHistory(o: Opts) {
         skipped++;
         continue;
       }
-      ferret.set('processing');
       ferret.setCaption(c.gray(`Ingesting ${i + 1}/${sessions.length}…`));
       if (tty) process.stderr.write(`\r ${c.gray(`Ingesting ${i + 1}/${sessions.length}…`)}`);
       try {
@@ -404,24 +402,29 @@ async function cmdMascot(o: Opts) {
   }
   process.stdout.write(c.gray(' Token Ferret · No token left unturned.') + '\n');
   if (env.reducedMotion) {
-    for (const s of states) process.stdout.write(mascotStill(s, env.depth, 0, 1, process.stdout).join('\n') + `\n ${c.bold(s)}\n`);
+    for (const s of states) process.stdout.write(mascotStill(s, env.depth, undefined, 1, process.stdout).join('\n') + `\n ${c.bold(s)}\n`);
     return;
   }
   process.stdout.write(c.gray(' Ctrl+C to stop') + '\n');
   const player = new MascotPlayer(process.stdout, env, 0);
   let i = 0;
+  let next: NodeJS.Timeout | undefined;
   const show = () => {
     const s = states[i++ % states.length];
     player.stop();
     player.start(s);
     player.setCaption(c.bold(s));
+    // Whole loops of at least 3 s; success plays once and then rests in idle for a moment.
+    const pass = mascotDuration(s);
+    if (states.length > 1) next = setTimeout(show, mascotAnimation(s).loop ? Math.ceil(3000 / pass) * pass : pass + 1500);
   };
   show();
   // A referenced timer keeps the process alive (the player's own timers are unref'd).
-  const cycle = setInterval(() => states.length > 1 && show(), 3600);
+  const keepAlive = setInterval(() => {}, 60_000);
   await new Promise<void>((resolve) =>
     process.once('SIGINT', () => {
-      clearInterval(cycle);
+      clearTimeout(next);
+      clearInterval(keepAlive);
       player.stop();
       resolve();
     }),
@@ -482,7 +485,7 @@ async function main() {
   } catch (e) {
     // A confused head tilt above the error, on interactive terminals only.
     const env = mascotEnv(process.stderr, o.mascot && !o.plain && !o.json);
-    if (env.enabled) process.stderr.write(mascotStill('error', env.depth, 1, 1, process.stderr).join('\n') + '\n');
+    if (env.enabled) process.stderr.write(mascotStill('error', env.depth, undefined, 1, process.stderr).join('\n') + '\n');
     throw e;
   }
 }
@@ -493,7 +496,7 @@ async function run(o: Opts) {
   switch (cmd) {
     case 'help': {
       const env = mascotEnv(process.stdout, o.mascot && !o.plain);
-      if (env.enabled) process.stdout.write('\n' + mascotStill('idle', env.depth, 0, 1, process.stdout).join('\n') + '\n');
+      if (env.enabled) process.stdout.write('\n' + mascotStill('idle', env.depth, undefined, 1, process.stdout).join('\n') + '\n');
       process.stdout.write(HELP + '\n');
       return;
     }

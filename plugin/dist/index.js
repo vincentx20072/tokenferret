@@ -8,6 +8,6 @@ export { estimateTokens } from './core/tokens.js';
 export { redact, safeLabel } from './core/redact.js';
 export { renderAnalytics, renderOptimise, renderHistory, toExport } from './render/reports.js';
 export { setColor } from './render/ansi.js';
-export { mascotFrames, MASCOT_STATES, MASCOT_WIDTH, MASCOT_HEIGHT, PALETTE as MASCOT_PALETTE, } from './mascot/sprite.js';
+export { mascotFrames, mascotAnimation, MASCOT_STATES, MASCOT_GROUND, MASCOT_WIDTH, MASCOT_HEIGHT, PALETTE as MASCOT_PALETTE, } from './mascot/sprite.js';
 export { renderMascotAnsi, renderMascotSvg } from './mascot/render.js';
 export { VERSION } from './version.js';

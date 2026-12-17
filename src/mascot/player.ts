@@ -3,7 +3,7 @@
  * reports and piped output are never affected. Off for non-TTY streams, `--plain`, NO_COLOR, CI,
  * TERM=dumb and TOKENFERRET_MASCOT=off. With TOKENFERRET_REDUCED_MOTION=1 it shows still poses only.
  */
-import { MASCOT_HEIGHT, MASCOT_STATES, MASCOT_WIDTH, mascotFrames, type MascotState } from './sprite.js';
+import { MASCOT_HEIGHT, MASCOT_STATES, MASCOT_WIDTH, mascotAnimation, mascotFrames, type MascotState } from './sprite.js';
 import { emptyRows, renderMascotAnsi, type AnsiOptions, type ColorDepth } from './render.js';
 
 const truthy = (v: string | undefined) => !!v && !/^(0|false|no|off)$/i.test(v);
@@ -40,20 +40,23 @@ function terminalOptions(stream: NodeJS.WriteStream | undefined, depth: ColorDep
   return { depth, indent, trim, pixelStep: 4 };
 }
 
-/** The lines of one pose, for printing once (help, errors, `tokenferret mascot`). */
-export function mascotStill(state: MascotState, depth: ColorDepth, frame = 0, indent = 1, stream?: NodeJS.WriteStream): string[] {
-  const frames = mascotFrames(state);
-  return renderMascotAnsi(frames[Math.min(frame, frames.length - 1)], terminalOptions(stream, depth, indent));
+/** The lines of one pose, for printing once (help, errors, `tokenferret mascot`). Defaults to the state's still pose. */
+export function mascotStill(state: MascotState, depth: ColorDepth, frame?: number, indent = 1, stream?: NodeJS.WriteStream): string[] {
+  const { frames, still } = mascotAnimation(state);
+  return renderMascotAnsi(frames[Math.min(frame ?? still, frames.length - 1)], terminalOptions(stream, depth, indent));
+}
+
+/** Total playing time of one pass through a state's frames. */
+export function mascotDuration(state: MascotState): number {
+  return mascotFrames(state).reduce((ms, f) => ms + f.ms, 0);
 }
 
 /** Readable when block glyphs or terminal colours are unavailable. */
 export const mascotText: Readonly<Record<MascotState, string>> = {
-  idle: '~-(____)o.o   Resting',
-  searching: '~-(____)._o   Sniffing',
-  processing: '~-(  )o.o *  Studying a token',
-  discovery: '~-(  )o.O *  Found a token',
-  success: '~-(  )^.^ *  Raising a token',
-  error: '~-(____)o.O?  Puzzled',
+  idle: '~-(____)o.o    Resting',
+  searching: '~-(____)._o ,, Sniffing out tokens',
+  success: '~-(____)^.^ *  Found a token, into the satchel',
+  error: '~-(____)o.O ?  Puzzled',
 };
 
 let cursorHidden = false;
@@ -71,6 +74,8 @@ export class MascotPlayer {
   private drawnLines = 0;
   private caption = '';
   private running = false;
+  /** Set by finish(): a play-once state then holds its last frame instead of handing over. */
+  private closing = false;
 
   constructor(
     private readonly stream: NodeJS.WriteStream,
@@ -112,11 +117,16 @@ export class MascotPlayer {
     if (this.visible && this.env.reducedMotion) this.draw();
   }
 
-  /** Optionally show a closing state for a moment (only if already visible), then erase everything. */
+  /**
+   * Optionally show a closing state (only if already visible), then erase everything. A state that
+   * plays once, such as success, is shown to its end; a looping one for `holdMs`.
+   */
   async finish(closing?: MascotState, holdMs = 700): Promise<void> {
     if (closing && this.visible && !this.env.reducedMotion) {
+      this.closing = true;
       this.set(closing);
-      await new Promise((r) => setTimeout(r, holdMs));
+      const ms = mascotAnimation(closing).loop ? holdMs : mascotDuration(closing);
+      await new Promise((r) => setTimeout(r, ms));
     }
     this.stop();
   }
@@ -125,6 +135,7 @@ export class MascotPlayer {
     clearTimeout(this.delay);
     clearTimeout(this.timer);
     this.running = false;
+    this.closing = false;
     if (!this.visible) return;
     const n = this.drawnLines;
     let out = `\x1b[${n}A`;
@@ -139,28 +150,41 @@ export class MascotPlayer {
     clearTimeout(this.timer);
     this.draw();
     if (this.env.reducedMotion) return; // a still pose per state; set() redraws
-    const frames = mascotFrames(this.state);
+    const { frames, loop, next } = mascotAnimation(this.state);
     const ms = frames[this.frame % frames.length].ms;
     this.frame++;
-    this.timer = setTimeout(() => this.tick(), ms);
+    this.timer = setTimeout(() => {
+      // A state that plays once hands over to its next state (success → idle) after its last frame,
+      // or holds that frame while the player is closing.
+      if (!loop && this.frame >= frames.length) {
+        if (!next || this.closing) return;
+        this.state = next;
+        this.frame = 0;
+      }
+      this.tick();
+    }, ms);
     this.timer.unref();
   }
 
   private draw(): void {
-    const frames = mascotFrames(this.state);
-    const i = this.env.reducedMotion ? 0 : this.frame % frames.length;
+    const { frames, still } = mascotAnimation(this.state);
+    const i = this.env.reducedMotion ? still : this.frame % frames.length;
     const lines = [
       ...renderMascotAnsi(frames[i], terminalOptions(this.stream, this.env.depth, 1)),
       ' ' + this.caption,
     ];
-    let out = '';
+    // One write per frame, inside a synchronized update (terminals without it ignore the markers).
+    // Each line is overwritten in place and only its leftover tail cleared, so no line is ever
+    // blank between frames.
+    let out = '\x1b[?2026h';
     if (this.drawnLines === 0) {
       restoreCursorOnExit(this.stream);
       out += '\x1b[?25l';
     } else {
       out += `\x1b[${this.drawnLines}A`;
     }
-    for (const l of lines) out += `\r\x1b[2K${l}\n`;
+    for (const l of lines) out += `\r${l}\x1b[K\n`;
+    out += '\x1b[?2026l';
     this.stream.write(out);
     this.drawnLines = lines.length;
   }

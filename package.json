@@ -56,7 +56,9 @@
     "test": "vitest run",
     "check": "npm run typecheck && npm test",
     "prepare": "npm run build",
-    "mascot": "npm run build --silent && node scripts/make-mascot.mjs"
+    "mascot": "node scripts/make-mascot.mjs",
+    "mascot:extract": "node scripts/extract-ferret.mjs && node scripts/make-mascot.mjs",
+    "mascot:preview": "node scripts/preview-mascot.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

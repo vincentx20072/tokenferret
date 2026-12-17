@@ -2,7 +2,7 @@
  * Renderers for the Token Ferret sprite: terminal (half-block pixels) and SVG (crisp, transparent,
  * self-contained, with reduced-motion support). No dependencies and no I/O.
  */
-import { MASCOT_HEIGHT, MASCOT_WIDTH, PALETTE, mascotFrames, type MascotFrame, type MascotState } from './sprite.js';
+import { MASCOT_HEIGHT, MASCOT_WIDTH, PALETTE, mascotAnimation, type MascotFrame, type MascotState } from './sprite.js';
 
 export type ColorDepth = 'truecolor' | '256';
 
@@ -131,15 +131,16 @@ const esc = (s: string) => s.replace(/[<>&"]/g, (ch) => `&#${ch.charCodeAt(0)};`
 
 /**
  * Render a state (or explicit frames) as a standalone SVG: transparent background, crisp pixel edges,
- * CSS-stepped animation that stops on the first frame under prefers-reduced-motion.
+ * CSS-stepped animation that stops on the state's still pose (the first of explicit frames) under
+ * prefers-reduced-motion. Loops, including states that play once in the terminal.
  */
 export function renderMascotSvg(source: MascotState | readonly MascotFrame[], opts: SvgOptions = {}): string {
-  const frames = typeof source === 'string' ? mascotFrames(source) : source;
+  const { frames, still } = typeof source === 'string' ? mascotAnimation(source) : { frames: source, still: 0 };
   const scale = opts.scale ?? 8;
   const title = opts.title ?? `Token Ferret${typeof source === 'string' ? ` (${source})` : ''}`;
   const animate = (opts.animate ?? true) && frames.length > 1;
   const total = frames.reduce((n, f) => n + f.ms, 0);
-  const css: string[] = ['.f{opacity:0}.f0{opacity:1}'];
+  const css: string[] = [`.f{opacity:0}.f${still}{opacity:1}`];
   if (animate) {
     let t = 0;
     frames.forEach((f, i) => {
@@ -151,7 +152,8 @@ export function renderMascotSvg(source: MascotState | readonly MascotFrame[], op
     });
     css.push('@media (prefers-reduced-motion:reduce){.f{animation:none!important}}');
   }
-  const body = (animate ? frames : frames.slice(0, 1)).map((f, i) => `<g class="f f${i}">${framePaths(f.pixels)}</g>`).join('');
+  const shown = animate ? frames.map((f, i) => [f, i] as const) : [[frames[still], still] as const];
+  const body = shown.map(([f, i]) => `<g class="f f${i}">${framePaths(f.pixels)}</g>`).join('');
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${MASCOT_WIDTH * scale}" height="${MASCOT_HEIGHT * scale}" ` +
     `viewBox="0 0 ${MASCOT_WIDTH} ${MASCOT_HEIGHT}" shape-rendering="crispEdges" role="img" aria-label="${esc(title)}">` +

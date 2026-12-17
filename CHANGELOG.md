@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- Token Ferret is redrawn from the approved character sheet (`assets/token-ferret/reference.png`), with four states: idle, searching, success and error. `processing` and `discovery` are gone: analysis shows searching, and success plays once (finding a token and stowing it in the satchel) before returning to idle. `mascotAnimation` and `MASCOT_GROUND` are new in the library API.
+- Terminal frames are drawn in one synchronized write per frame, so lines never blank between frames.
+
+### Added
+
+- Transparent sprite strips and `animations.json` in `assets/token-ferret`, a dependency-free `<token-ferret>` web component, and a development preview (`npm run mascot:preview`).
+
 ## [0.1.0] - 2026-12-17
 
 ### Added
