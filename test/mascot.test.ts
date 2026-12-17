@@ -80,8 +80,13 @@ const hexOf = (key: string): string | null => (key === '.' ? null : PALETTE[key]
 // ── 1. Sprite data ───────────────────────────────────────────────────────────────────────────
 
 describe('mascot sprite data', () => {
-  it('every state has at least one frame', () => {
-    for (const s of MASCOT_STATES) expect(mascotFrames(s).length, s).toBeGreaterThan(0);
+  it('uses four to eight frames per state on a native canvas of at least 64×48', () => {
+    expect(MASCOT_WIDTH).toBeGreaterThanOrEqual(64);
+    expect(MASCOT_HEIGHT).toBeGreaterThanOrEqual(48);
+    for (const s of MASCOT_STATES) {
+      expect(mascotFrames(s).length, s).toBeGreaterThanOrEqual(4);
+      expect(mascotFrames(s).length, s).toBeLessThanOrEqual(8);
+    }
   });
 
   it('every frame is exactly MASCOT_HEIGHT rows of MASCOT_WIDTH characters', () => {
@@ -90,6 +95,15 @@ describe('mascot sprite data', () => {
         expect(f.pixels, `${s}[${i}] rows`).toHaveLength(MASCOT_HEIGHT);
         f.pixels.forEach((row, y) => expect(row.length, `${s}[${i}] row ${y}`).toBe(MASCOT_WIDTH));
       });
+    }
+  });
+
+  it('keeps every pose planted on the same ground row', () => {
+    const ground = mascotFrames('idle')[0].pixels.findLastIndex((row) => /[^.]/.test(row));
+    for (const s of MASCOT_STATES) {
+      for (const frame of mascotFrames(s)) {
+        expect(frame.pixels.findLastIndex((row) => /[^.]/.test(row)), s).toBe(ground);
+      }
     }
   });
 
@@ -149,8 +163,23 @@ describe('renderMascotAnsi', () => {
     expect(mismatches).toEqual([]);
   });
 
-  it('returns 12 lines for a full 24-row frame when not trimmed', () => {
-    expect(renderMascotAnsi(idle0)).toHaveLength(12);
+  it('returns one terminal line per pair of native rows when not trimmed', () => {
+    expect(renderMascotAnsi(idle0)).toHaveLength(MASCOT_HEIGHT / 2);
+  });
+
+  it('uses nearest-neighbour samples in compact terminal modes', () => {
+    for (const step of [2, 4] as const) {
+      const lines = renderMascotAnsi(idle0, { pixelStep: step });
+      expect(lines).toHaveLength(MASCOT_HEIGHT / (2 * step));
+      for (const [y, line] of lines.entries()) {
+        const cells = decodeAnsiLine(line);
+        expect(cells).toHaveLength(MASCOT_WIDTH / step);
+        for (const [x, cell] of cells.entries()) {
+          expect(cell.top).toBe(hexOf(idle0.pixels[y * 2 * step][x * step]));
+          expect(cell.bottom).toBe(hexOf(idle0.pixels[(y * 2 + 1) * step][x * step]));
+        }
+      }
+    }
   });
 
   it('ends every line with a reset', () => {
@@ -174,8 +203,8 @@ describe('renderMascotAnsi', () => {
     const lines = renderMascotAnsi(idle0, { trim });
     // Rows are rounded down to whole terminal lines (two pixel rows each).
     expect(lines.length).toBe(MASCOT_HEIGHT / 2 - Math.floor(trim.top / 2) - Math.floor(trim.bottom / 2));
-    expect(renderMascotAnsi(idle0, { trim: { top: 2, bottom: 2 } })).toHaveLength(10);
-    expect(renderMascotAnsi(idle0, { trim: { top: 4, bottom: 6 } })).toHaveLength(7);
+    expect(renderMascotAnsi(idle0, { trim: { top: 2, bottom: 2 } })).toHaveLength(MASCOT_HEIGHT / 2 - 2);
+    expect(renderMascotAnsi(idle0, { trim: { top: 4, bottom: 6 } })).toHaveLength(MASCOT_HEIGHT / 2 - 5);
   });
 });
 
@@ -219,7 +248,7 @@ describe('renderMascotSvg', () => {
     expect(still).not.toContain('@keyframes');
   });
 
-  it('sizes itself as 40x24 sprite pixels at the chosen scale', () => {
+  it('sizes itself in native sprite pixels at the chosen scale', () => {
     for (const scale of [8, 3]) {
       const tag = renderMascotSvg('idle', { scale }).match(/<svg[^>]*>/)?.[0] ?? '';
       expect(tag).toContain(`width="${MASCOT_WIDTH * scale}"`);
@@ -376,10 +405,12 @@ describe('cli: mascot', () => {
     removeIsolated(iso);
   });
 
-  it('`mascot` on a non-terminal exits 0 and explains it needs a colour terminal, with no escapes', () => {
+  it('`mascot` on a non-terminal prints a text preview without escape sequences', () => {
     const r = runCli(['mascot'], iso);
     expect(r.status).toBe(0);
     expect(r.stdout).toContain('needs an interactive colour terminal');
+    expect(r.stdout).toContain('Sniffing');
+    expect(r.stdout).toContain('Raising a token');
     expect(r.stdout).not.toContain(ESC);
   });
 

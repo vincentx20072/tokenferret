@@ -44,10 +44,12 @@ export function renderMascotAnsi(frame, opts = {}) {
     const px = pixelsOf(frame);
     const depth = opts.depth ?? 'truecolor';
     const pad = ' '.repeat(opts.indent ?? 0);
-    const start = Math.floor((opts.trim?.top ?? 0) / 2) * 2;
-    const end = MASCOT_HEIGHT - Math.floor((opts.trim?.bottom ?? 0) / 2) * 2;
+    const step = opts.pixelStep ?? 1;
+    const lineHeight = step * 2;
+    const start = Math.floor((opts.trim?.top ?? 0) / lineHeight) * lineHeight;
+    const end = MASCOT_HEIGHT - Math.floor((opts.trim?.bottom ?? 0) / lineHeight) * lineHeight;
     const lines = [];
-    for (let y = start; y < end; y += 2) {
+    for (let y = start; y < end; y += lineHeight) {
         let line = pad;
         let fg = '';
         let bg = '';
@@ -59,9 +61,9 @@ export function renderMascotAnsi(frame, opts = {}) {
             fg = f;
             bg = b;
         };
-        for (let x = 0; x < MASCOT_WIDTH; x++) {
+        for (let x = 0; x < MASCOT_WIDTH; x += step) {
             const top = px[y]?.[x] ?? '.';
-            const bot = px[y + 1]?.[x] ?? '.';
+            const bot = px[y + step]?.[x] ?? '.';
             if (top === '.' && bot === '.') {
                 set(fg, '');
                 line += ' ';

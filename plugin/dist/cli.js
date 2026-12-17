@@ -11,7 +11,7 @@ import { setColor, c } from './render/ansi.js';
 import { renderAnalytics, renderHistory, renderOptimise, renderSessions, toExport, } from './render/reports.js';
 import { duration, usd } from './render/format.js';
 import { matchCommand } from './command.js';
-import { MascotPlayer, mascotEnv, mascotStill } from './mascot/player.js';
+import { MascotPlayer, mascotEnv, mascotStill, mascotText } from './mascot/player.js';
 import { MASCOT_STATES } from './mascot/sprite.js';
 import { VERSION, PARSER_VERSION } from './version.js';
 const HELP = `
@@ -408,13 +408,15 @@ async function cmdMascot(o) {
     const states = requested ? [requested] : [...MASCOT_STATES];
     const env = mascotEnv(process.stdout, o.mascot && !o.plain);
     if (!env.enabled) {
-        process.stdout.write('Token Ferret needs an interactive colour terminal. The artwork is in assets/mascot/.\n');
+        process.stdout.write('Animated Token Ferret needs an interactive colour terminal.\n');
+        for (const s of states)
+            process.stdout.write(mascotText[s] + '\n');
         return;
     }
     process.stdout.write(c.gray(' Token Ferret · No token left unturned.') + '\n');
     if (env.reducedMotion) {
         for (const s of states)
-            process.stdout.write(mascotStill(s, env.depth).join('\n') + `\n ${c.bold(s)}\n`);
+            process.stdout.write(mascotStill(s, env.depth, 0, 1, process.stdout).join('\n') + `\n ${c.bold(s)}\n`);
         return;
     }
     process.stdout.write(c.gray(' Ctrl+C to stop') + '\n');
@@ -492,7 +494,7 @@ async function main() {
         // A confused head tilt above the error, on interactive terminals only.
         const env = mascotEnv(process.stderr, o.mascot && !o.plain && !o.json);
         if (env.enabled)
-            process.stderr.write(mascotStill('error', env.depth, 1).join('\n') + '\n');
+            process.stderr.write(mascotStill('error', env.depth, 1, 1, process.stderr).join('\n') + '\n');
         throw e;
     }
 }
@@ -503,7 +505,7 @@ async function run(o) {
         case 'help': {
             const env = mascotEnv(process.stdout, o.mascot && !o.plain);
             if (env.enabled)
-                process.stdout.write('\n' + mascotStill('idle', env.depth).join('\n') + '\n');
+                process.stdout.write('\n' + mascotStill('idle', env.depth, 0, 1, process.stdout).join('\n') + '\n');
             process.stdout.write(HELP + '\n');
             return;
         }

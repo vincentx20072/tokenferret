@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/mascot/token-ferret.svg" width="320" alt="Token Ferret, a pixel-art ferret in brass goggles and a red neckerchief, carrying a satchel of glowing tokens">
+  <img src="assets/mascot/token-ferret.svg" width="320" alt="Token Ferret, a chocolate-brown ferret in brass goggles and a red neckerchief, carrying a satchel of glowing tokens">
 </p>
 
 <h1 align="center">TokenFerret</h1>
@@ -101,7 +101,6 @@ Then run it in a project directory you've used Claude Code in:
 ```sh
 tokenferret               # analytics for the latest session in this directory
 tokenferret optimise      # recommendations
-tokenferret history       # trends across all your sessions
 ```
 
 ## Command-line reference
@@ -114,14 +113,8 @@ tokenferret [command] [options]
 |---|---|
 | `analytics` | Full session report (default) |
 | `optimise` | Evidence-based recommendations (aliases: `optimize`, `opt`) |
-| `history` | Daily, weekly or monthly usage across sessions, by project and model, with recurring findings. Stored locally in SQLite |
-| `export` | Export the analysis as JSON or CSV |
-| `sessions` | List recent sessions |
-| `setup` | Print installation instructions. Changes nothing |
-| `statusline` | Status line command for Claude Code (reads JSON on stdin) |
 | `purge --yes` | Delete all TokenFerret data (`~/.tokenferret`) |
 | `mascot [state]` | Meet Token Ferret: `idle`, `searching`, `processing`, `discovery`, `success` or `error` |
-| `hook` | `UserPromptSubmit` hook entry point used by the plugin (reads JSON on stdin) |
 
 | Option | Meaning |
 |---|---|
@@ -129,13 +122,8 @@ tokenferret [command] [options]
 | `--transcript <path>` | Analyse a specific transcript file |
 | `--cwd <dir>` | Directory whose sessions to analyse |
 | `--json` | Machine-readable output |
-| `--period day\|week\|month` | `history` grouping (default `day`) |
-| `--project <name>` | Filter `history` by project |
-| `--limit <n>` | Rows to show |
-| `--format json\|csv`, `--items`, `-o <file>` | `export` format, per-item detail (labels only), output file |
 | `--plain`, `--no-color` | Disable colours (and the mascot) |
 | `--no-mascot` | Keep Token Ferret out of the terminal |
-| `--wrap <command>` | `statusline`: run your existing status line and append TokenFerret's segment |
 
 The same analysis is available as a library: `import { analyseSession, recommend } from 'tokenferret'` (types included).
 
@@ -159,20 +147,22 @@ The status line never calls a model. It saves the latest usage snapshot and prin
 
 Token Ferret is TokenFerret's mascot: a meticulous little ferret in brass explorer goggles and a rust-red neckerchief, with a satchel of glowing tokens. On an interactive terminal it keeps you company while TokenFerret works, then gets out of the way before the report prints.
 
+[Preview sheet](assets/mascot/preview-sheet.png) in reading order: idle, searching, processing, discovery, success, error.
+
 | Idle | Searching | Processing |
 |:-:|:-:|:-:|
-| <img src="assets/mascot/idle.svg" width="200" alt="Idle: breathing, blinking, tail flick"> | <img src="assets/mascot/searching.svg" width="200" alt="Searching: sniffing the ground, looking around"> | <img src="assets/mascot/processing.svg" width="200" alt="Processing: goggles down, inspecting a token"> |
+| <img src="assets/mascot/idle.svg" width="200" alt="Idle: relaxed on all fours with a curled tail"> | <img src="assets/mascot/searching.svg" width="200" alt="Searching: crouching forward to sniff the ground"> | <img src="assets/mascot/processing.svg" width="200" alt="Processing: seated and inspecting a token between both paws"> |
 | **Discovery** | **Success** | **Error** |
-| <img src="assets/mascot/discovery.svg" width="200" alt="Discovery: a glowing token found"> | <img src="assets/mascot/success.svg" width="200" alt="Success: the token goes into the satchel"> | <img src="assets/mascot/error.svg" width="200" alt="Error: a confused head tilt"> |
+| <img src="assets/mascot/discovery.svg" width="200" alt="Discovery: ears perked and paws reaching for a glowing token"> | <img src="assets/mascot/success.svg" width="200" alt="Success: eyes closed in a smile, holding a token aloft"> | <img src="assets/mascot/error.svg" width="200" alt="Error: tilted head, crooked goggles and a rust-red question mark"> |
 
 - **Searching** while transcripts are located and read, **processing** while they are analysed.
 - **Discovery** when `/optimise` will have something to tell you; **success** when the session is clean or history is up to date.
 - **Error**: a confused head tilt above the error message.
-- `tokenferret mascot [state]` shows the poses; Ctrl+C to stop.
+- `tokenferret mascot [state]` shows the poses. Press Ctrl+C to stop. The command uses a text preview when colour graphics are unavailable.
 
-The mascot only appears on an interactive colour terminal, on stderr, and only when work takes longer than about a third of a second. It never appears in Claude Code, in piped output, with `--json` or `--plain`, under `NO_COLOR` or in CI. Turn it off with `--no-mascot` or `TOKENFERRET_MASCOT=off`. Set `TOKENFERRET_REDUCED_MOTION=1` for still poses instead of animation; the SVGs above honour your system's reduced-motion setting.
+During analysis, the mascot appears on stderr in an interactive colour terminal when work takes longer than about a third of a second. It stays hidden in Claude Code, in piped reports, with `--json` or `--plain`, under `NO_COLOR` and in CI. Turn it off with `--no-mascot` or `TOKENFERRET_MASCOT=off`. Set `TOKENFERRET_REDUCED_MOTION=1` for still poses. The SVGs above honour your system's reduced-motion setting.
 
-The artwork is original, drawn as data in [`src/mascot/sprite.ts`](src/mascot/sprite.ts), and available to library users through `renderMascotAnsi` and `renderMascotSvg`. Regenerate the images with `npm run mascot`.
+The 80 × 64 pixel key poses are stored in [`src/mascot/poses.ts`](src/mascot/poses.ts) and animated in [`src/mascot/sprite.ts`](src/mascot/sprite.ts). Library users can render the mascot with `renderMascotAnsi` and `renderMascotSvg`. Regenerate the images with `npm run mascot`.
 
 ## How it works
 

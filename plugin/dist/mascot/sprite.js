@@ -1,341 +1,126 @@
 /**
- * Token Ferret — TokenFerret's original pixel-art mascot: a meticulous little ferret in brass explorer
- * goggles and a rust-red neckerchief, carrying a satchel of glowing tokens. No token left unturned.
- *
- * Pure data and composition only (no I/O), so any renderer can use it: see render.ts for the terminal
- * and SVG renderers. A frame is a grid of palette keys; '.' is transparent.
+ * Native indexed art and animation for Token Ferret. All poses use the same
+ * ground row and palette. Transparent pixels are represented by dots.
  */
-export const MASCOT_WIDTH = 40;
-export const MASCOT_HEIGHT = 24;
-/** Palette keys → colours. Chosen to read on both light and dark backgrounds. */
-export const PALETTE = {
-    o: '#2e1d12', // outline
-    B: '#7b4a2b', // chocolate fur
-    b: '#4a2c1a', // dark fur: mask, paws, tail tip
-    C: '#f4e4c1', // cream fur
-    c: '#dcc59b', // cream shadow
-    P: '#f19bb0', // pink nose and inner ears
-    K: '#1b1210', // eyes
-    W: '#ffffff', // eye highlight
-    G: '#d9ad4f', // brass
-    g: '#8e6a23', // brass shadow
-    L: '#8fd8e8', // goggle lens
-    H: '#e8fbff', // lens glint
-    R: '#c0472b', // neckerchief
-    r: '#85301b', // neckerchief fold
-    S: '#9a6532', // satchel leather
-    s: '#5f3c18', // satchel leather, dark
-    Y: '#ffd54a', // token gold
-    y: '#d9a12a', // token gold, dark
-    h: '#fff3a6', // token glow
-};
+import { KEY_POSES } from './poses.js';
+export { PALETTE } from './poses.js';
+export const MASCOT_WIDTH = 80;
+export const MASCOT_HEIGHT = 64;
+const GROUND = 60;
 export const MASCOT_STATES = ['idle', 'searching', 'processing', 'discovery', 'success', 'error'];
-const grid = (s) => s.trim().split('\n').map((r) => r.trim());
-// ── Layers ────────────────────────────────────────────────────────────────────────────────────
-const TAIL = grid(`
-..ooooo...
-.oBBBBBo..
-oBBbooBBo.
-obbo..oBBo
-obo...oBBo
-.o....oBBo
-......oBBBo
-......oBBBB
-......oBBBB`);
-const TAIL_FLICK = grid(`
-...ooooo..
-..oBBBBBo.
-.oBBbooBBo
-.obbo.oBBo
-..obo.oBBo
-...o..oBBo
-......oBBBo
-......oBBBB
-......oBBBB`);
-const BODY = grid(`
-...ooooooooooooooooo......
-..oBBBBBBBBBBBBBBBBBBo....
-.oBBBBBBBBBBBBBBBBBBBCCo..
-.oBBBBBBBBBBBBBBBBBBBCCCo.
-.oBBBBBBBBBBBBBBBBBBBCCCo.
-.oBBBBBBBBBBBBBBBBBBCCCCo.
-.oBBBcccccccccccccBBCCCo..
-..ooooooooooooooooooooo...`);
-/** Inhale: the back rises by one pixel. */
-const BODY_BREATH = grid(`
-........oooooooo..........
-...oooooBBBBBBBBooooo.....
-..oBBBBBBBBBBBBBBBBBBo....
-.oBBBBBBBBBBBBBBBBBBBCCo..
-.oBBBBBBBBBBBBBBBBBBBCCCo.
-.oBBBBBBBBBBBBBBBBBBBCCCo.
-.oBBBBBBBBBBBBBBBBBBCCCCo.
-.oBBBcccccccccccccBBCCCo..
-..ooooooooooooooooooooo...`);
-const LEGS = grid(`
-.......obbo.obbo.......obbo.obbo
-.......obbo.obbo.......obbo.obbo
-.......oooo.oooo.......oooo.oooo`);
-const LEGS_STEP = grid(`
-.......obbo.obbo.......obbo.obbo
-.......oooo.obbo.......obbo.oooo
-............oooo.......oooo.....`);
-const STRAP = grid(`
-...s
-..s.
-.s..`);
-const SATCHEL = grid(`
-...ohho.
-..oYYYYo
-osssssso
-oSSSGSSo
-oSSSSSSo
-osssssso`);
-/** After a token goes in: brimming and glowing. */
-const SATCHEL_FULL = grid(`
-.h...h..
-...ohho.
-.hoYYYYo
-osssssso
-oSSSGSSo
-oSSSSSSo
-osssssso`);
-const SCARF = grid(`
-oRRRRRRRRRo
-.orRRRRRRo.
-..oRRrRRo..
-...oRRRo...
-....oro....`);
-const SCARF_FLUTTER = grid(`
-oRRRRRRRRRo
-.orRRRRRRo.
-..oRRrRRo..
-...oRRRo...
-...oro.....`);
-/** Front-facing head; the goggles rest on the forehead. Eyes are 2×2 at (4,7) and (9,7). */
-const HEAD = grid(`
-....ooooooo....
-.oooBBBBBBBooo.
-oPCoBBBBBBBoCPo
-oCCGGGGGGGGGCCo
-oBGgLLgGgLLgGBo
-oBGgLHgGgLHgGBo
-oBBGggGBGggGBBo
-obbbKWbCbKWbbbo
-oCbbKKbCbKKbbCo
-.oCCCCPPPCCCCo.
-..oCCCoPoCCCo..
-...ooCCoCCoo...
-.....ooooo.....`);
-/** Goggles pulled down over the eyes for close inspection. */
-const HEAD_GOGGLES_DOWN = grid(`
-....ooooooo....
-.oooBBBBBBBooo.
-oPCoBBBBBBBoCPo
-oCCBBBBBBBBBCCo
-oBBBBBBBBBBBBBo
-oGGgggGGGgggGGo
-oGgLLLgGgLLLgGo
-obgLHLgCgLHLgbo
-oCbgggbCbgggbCo
-.oCCCCPPPCCCCo.
-..oCCCoPoCCCo..
-...ooCCoCCoo...
-.....ooooo.....`);
-const TOKEN = grid(`
-.oo.
-oYho
-oYyo
-.oo.`);
-/** A token held up in both paws. */
-const TOKEN_HELD = grid(`
-..oooo..
-.oYYhYo.
-obYYYYbo
-obyYYybo
-..oooo..`);
-const RAYS_A = grid(`
-h......h
-........
-........
-........
-........
-h......h`);
-const RAYS_B = grid(`
-...hh...
-........
-h......h
-h......h
-........
-...hh...`);
-const EXCLAIM = grid(`
-ooo
-oYo
-oYo
-oYo
-ooo
-oYo
-ooo`);
-const QUESTION = grid(`
-.oooo.
-oRRRRo
-oRooRo
-.ooRRo
-.oRRo.
-.oooo.
-.oRRo.
-.oooo.`);
-const DOT = grid(`
-ooo
-oGo
-ooo`);
-const PUFF_A = grid(`
-h...
-....
-..h.`);
-const PUFF_B = grid(`
-..h.
-h...
-....`);
-const eyes = (left, right = left) => [
-    [4, 7, left[0][0]], [5, 7, left[0][1]], [4, 8, left[1][0]], [5, 8, left[1][1]],
-    [9, 7, right[0][0]], [10, 7, right[0][1]], [9, 8, right[1][0]], [10, 8, right[1][1]],
-];
-const EYES = {
-    open: eyes(['KW', 'KK']),
-    blink: eyes(['bb', 'KK']),
-    squint: eyes(['KK', 'bb']),
-    lookLeft: eyes(['WK', 'Kb']),
-    lookRight: eyes(['KW', 'bK']),
-    sparkle: eyes(['KW', 'WK']),
-    confused: eyes(['KW', 'KK'], ['bb', 'KK']),
-    happy: [
-        [3, 8, 'K'], [4, 7, 'K'], [5, 7, 'K'], [6, 8, 'K'], [4, 8, 'b'], [5, 8, 'b'],
-        [8, 8, 'K'], [9, 7, 'K'], [10, 7, 'K'], [11, 8, 'K'], [9, 8, 'b'], [10, 8, 'b'],
+const timing = {
+    idle: [
+        { ms: 780 }, { ms: 320, lift: 1, tail: 1 }, { ms: 330, lift: 2, tail: 2 },
+        { ms: 260, lift: 1, tail: 1 }, { ms: 105, blink: true }, { ms: 440, tail: -1 },
+    ],
+    searching: [
+        { ms: 230, lift: 1 }, { ms: 145, lean: 1, tail: 1, effect: 1 },
+        { ms: 170, lift: 1, lean: 1, tail: 2, effect: 2 }, { ms: 145, lift: 2, tail: 1, effect: 3 },
+        { ms: 280, lift: 1, lean: -1, tail: -1 },
+    ],
+    processing: [
+        { ms: 410 }, { ms: 220, lift: -1, effect: 1 }, { ms: 230, lift: -2, tail: 1, effect: 2 },
+        { ms: 260, lift: -1, tail: 1, effect: 3 }, { ms: 340, tail: -1, effect: 4 },
+    ],
+    discovery: [
+        { ms: 210 }, { ms: 145, lift: 1, tail: 1, effect: 1 }, { ms: 165, lift: 2, lean: -1, tail: 2, effect: 2 },
+        { ms: 190, lift: 1, tail: 1, effect: 3 }, { ms: 390, effect: 4 },
+    ],
+    success: [
+        { ms: 360 }, { ms: 165, lift: 1, tail: 1, effect: 1 }, { ms: 165, lift: 2, lean: -1, tail: 2, effect: 2 },
+        { ms: 210, lift: 1, tail: 1, effect: 3 }, { ms: 400, tail: -1, effect: 4 },
+    ],
+    error: [
+        { ms: 470 }, { ms: 220, lift: 1, lean: -1, tail: 1, effect: 1 },
+        { ms: 310, lift: 1, lean: -3, tail: 2, effect: 2 }, { ms: 240, lean: -2, tail: 1, effect: 1 },
+        { ms: 410, lean: 1, tail: -1 },
     ],
 };
-/** Lens glint moves across the lowered goggles while inspecting. */
-const GLINT = [
-    [[3, 7, 'H'], [4, 7, 'L'], [5, 7, 'L'], [9, 7, 'H'], [10, 7, 'L'], [11, 7, 'L']],
-    [[3, 7, 'L'], [4, 7, 'H'], [5, 7, 'L'], [9, 7, 'L'], [10, 7, 'H'], [11, 7, 'L']],
-    [[3, 7, 'L'], [4, 7, 'L'], [5, 7, 'H'], [9, 7, 'L'], [10, 7, 'L'], [11, 7, 'H']],
-];
-function patch(g, p) {
-    const rows = g.map((r) => [...r]);
-    for (const [x, y, k] of p)
-        if (rows[y]?.[x] !== undefined)
-            rows[y][x] = k;
-    return rows.map((r) => r.join(''));
+// These anchors follow the anatomy in each key pose.
+const head = {
+    idle: [47, 20, 41], searching: [53, 42, 59], processing: [37, 12, 35],
+    discovery: [30, 5, 29], success: [27, 3, 30], error: [40, 11, 36],
+};
+const clamp = (n) => Math.max(0, Math.min(1, n));
+/** Move pixels with nearest-neighbour sampling. The paws stay fixed as the torso and tail move. */
+function deform(base, state, motion) {
+    const [left, crown, neck] = head[state];
+    return base.map((row, y) => [...row].map((_, x) => {
+        const headWeight = clamp((x - left + 4) / 9) * clamp((neck - y) / (neck - crown));
+        const bodyWeight = clamp((x - 23) / 16) * clamp((GROUND - y - 2) / 19);
+        const tailWeight = clamp((25 - x) / 16) * clamp((GROUND - y) / 11);
+        const sx = x - Math.round((motion.lean ?? 0) * headWeight + (motion.tail ?? 0) * tailWeight);
+        const lift = (motion.lift ?? 0) * (state === 'searching' ? clamp((x - 58) / 9) : bodyWeight);
+        const sy = y + Math.round(lift + (motion.tail ?? 0) * tailWeight * 0.6);
+        return base[sy]?.[sx] ?? '.';
+    }));
 }
-/** Rotate a sprite by `rad` around its centre, nearest-neighbour (used for the confused head tilt). */
-function rotate(g, rad) {
-    const h = g.length;
-    const w = g[0].length;
-    const cx = (w - 1) / 2;
-    const cy = (h - 1) / 2;
-    const cos = Math.cos(rad);
-    const sin = Math.sin(rad);
-    const out = [];
-    for (let y = 0; y < h; y++) {
-        let row = '';
-        for (let x = 0; x < w; x++) {
-            const sx = Math.round(cos * (x - cx) + sin * (y - cy) + cx);
-            const sy = Math.round(-sin * (x - cx) + cos * (y - cy) + cy);
-            row += g[sy]?.[sx] ?? '.';
-        }
-        out.push(row);
-    }
-    return out;
+function mark(canvas, points) {
+    for (const [x, y, pixel] of points)
+        canvas[y][x] = pixel;
 }
-// ── Composition ──────────────────────────────────────────────────────────────────────────────
-const at = (g, x, y) => ({ g, x, y });
-function compose(parts) {
-    const out = Array.from({ length: MASCOT_HEIGHT }, () => Array(MASCOT_WIDTH).fill('.'));
-    for (const p of parts) {
-        if (!p)
-            continue;
-        p.g.forEach((row, dy) => {
-            for (let dx = 0; dx < row.length; dx++) {
-                const k = row[dx];
-                const X = p.x + dx;
-                const Y = p.y + dy;
-                if (k !== '.' && Y >= 0 && Y < MASCOT_HEIGHT && X >= 0 && X < MASCOT_WIDTH)
-                    out[Y][X] = k;
+function sparkle(canvas, x, y, full) {
+    mark(canvas, [[x, y, 'H'], [x, y - 1, 'h'], [x, y + 1, 'h'], [x - 1, y, 'Y'], [x + 1, y, 'Y']]);
+    if (full)
+        mark(canvas, [[x, y - 2, 'Y'], [x, y + 2, 'y'], [x - 2, y, 'y'], [x + 2, y, 'Y']]);
+}
+function animateDetails(canvas, state, motion) {
+    const phase = motion.effect ?? 0;
+    switch (state) {
+        case 'idle':
+            if (motion.blink) {
+                mark(canvas, [
+                    [60, 28, 's'], [61, 28, 's'], [62, 28, 'd'], [63, 28, 'd'], [64, 28, 's'],
+                    [61, 29, 'd'], [62, 29, 'o'], [63, 29, 'k'], [64, 29, 'k'], [65, 29, 'd'],
+                    [62, 30, 'b'], [63, 30, 's'], [64, 30, 's'],
+                ]);
             }
-        });
+            break;
+        case 'searching':
+            if (phase) {
+                const x = 73 + phase;
+                mark(canvas, [[x, 55 - phase, 'C'], [x + 1, 54 - phase, 'c'], [x + 1, 58 - phase, 'c']]);
+            }
+            break;
+        case 'processing':
+            mark(canvas, [[67, 29 - phase, 'h'], [71 - phase, 24 - phase, 'Y']]);
+            if (phase === 2 || phase === 3)
+                mark(canvas, [[72, 30 - phase, 'y'], [62, 33, 'H']]);
+            break;
+        case 'discovery':
+            sparkle(canvas, 68, 6 - (phase % 3), phase === 2);
+            mark(canvas, [[56, 10 + phase, 'h'], [61, 14 - (phase % 2), 'y']]);
+            break;
+        case 'success':
+            sparkle(canvas, 65 + (phase % 2), 5 - (phase % 3), phase === 0 || phase === 2);
+            if (phase === 2 || phase === 3)
+                mark(canvas, [[68, 9, 'h'], [60, 2, 'Y']]);
+            break;
+        case 'error': {
+            const x = 64 - phase;
+            const y = 5 - phase;
+            mark(canvas, [
+                [x, y, 'F'], [x + 1, y, 'F'], [x + 2, y, 'R'], [x - 1, y + 1, 'R'],
+                [x + 2, y + 1, 'F'], [x + 2, y + 2, 'F'], [x + 1, y + 3, 'R'],
+                [x, y + 4, 'F'], [x, y + 6, 'R'],
+            ]);
+            break;
+        }
     }
-    return out.map((r) => r.join(''));
 }
-/** Base positions: the ferret faces the viewer, body to the left, with room on the right for props. */
-function pose(p = {}) {
-    const head = patch(p.head ?? HEAD, p.eyes ?? EYES.open);
-    return compose([
-        at(p.tail === 'flick' ? TAIL_FLICK : TAIL, 0, 4),
-        p.body === 'breath' ? at(BODY_BREATH, 5, 10) : at(BODY, 5, 11),
-        at(p.legs === 'step' ? LEGS_STEP : LEGS, 0, 19),
-        at(STRAP, 17, 11),
-        p.satchel === 'full' ? at(SATCHEL_FULL, 10, 11) : at(SATCHEL, 10, 12),
-        at(p.scarf === 'flutter' ? SCARF_FLUTTER : SCARF, 21, 14),
-        at(head, 20 + (p.headDx ?? 0), 2 + (p.headDy ?? 0)),
-        ...(p.extras ?? []),
-    ]);
-}
-const TILTED_HEAD = rotate(patch(HEAD, EYES.confused), 0.26);
-const f = (pixels, ms) => ({ pixels, ms });
-function build() {
-    return {
-        // Gentle breathing, an occasional blink and tail flick.
-        idle: [
-            f(pose(), 600),
-            f(pose({ body: 'breath', headDy: -1 }), 600),
-            f(pose(), 600),
-            f(pose({ body: 'breath', headDy: -1 }), 600),
-            f(pose({ eyes: EYES.blink }), 140),
-            f(pose(), 500),
-            f(pose({ body: 'breath', headDy: -1, tail: 'flick' }), 450),
-            f(pose({ tail: 'flick', scarf: 'flutter' }), 350),
-        ],
-        // Nose to the ground, sniffing; then a careful look around.
-        searching: [
-            f(pose({ headDx: 1, headDy: 5, legs: 'step', extras: [at(PUFF_A, 35, 19)] }), 220),
-            f(pose({ headDx: 1, headDy: 5, extras: [at(PUFF_B, 35, 19)] }), 220),
-            f(pose({ headDx: 1, headDy: 5, legs: 'step', extras: [at(PUFF_A, 35, 19)] }), 220),
-            f(pose({ headDx: 1, headDy: 5, extras: [at(PUFF_B, 35, 19)] }), 220),
-            f(pose({ eyes: EYES.lookLeft, scarf: 'flutter' }), 450),
-            f(pose({ eyes: EYES.lookRight }), 450),
-        ],
-        // Goggles down, token held close, glint sweeping across the lenses.
-        processing: GLINT.map((glint, i) => f(pose({
-            head: patch(HEAD_GOGGLES_DOWN, glint),
-            eyes: [],
-            extras: [at(TOKEN_HELD, 24, 13), ...[0, 1, 2].slice(0, i + 1).map((d) => at(DOT, 35 + d, 11 - d * 4))],
-        }), 320)),
-        // A glowing token on the ground: wide eyes and an exclamation mark.
-        discovery: [
-            f(pose({ eyes: EYES.sparkle, headDy: -1, body: 'breath', extras: [at(EXCLAIM, 36, 2), at(TOKEN, 35, 18), at(RAYS_A, 33, 17)] }), 260),
-            f(pose({ eyes: EYES.sparkle, extras: [at(EXCLAIM, 36, 3), at(TOKEN, 35, 18), at(RAYS_B, 33, 17)] }), 260),
-        ],
-        // The token arcs into the satchel, which glows; a happy wag.
-        success: [
-            f(pose({ eyes: EYES.happy, extras: [at(TOKEN, 31, 6)] }), 180),
-            f(pose({ eyes: EYES.happy, extras: [at(TOKEN, 22, 0)] }), 180),
-            f(pose({ eyes: EYES.happy, extras: [at(TOKEN, 14, 3)] }), 180),
-            f(pose({ eyes: EYES.happy, extras: [at(TOKEN, 12, 8)] }), 160),
-            f(pose({ eyes: EYES.happy, satchel: 'full', tail: 'flick' }), 450),
-            f(pose({ eyes: EYES.happy, satchel: 'full', body: 'breath', headDy: -1 }), 450),
-        ],
-        // A cute, confused head tilt.
-        error: [
-            f(pose({ eyes: EYES.confused }), 450),
-            f(pose({ head: TILTED_HEAD, eyes: [], extras: [at(QUESTION, 34, 0)] }), 900),
-            f(pose({ head: rotate(patch(HEAD, EYES.blink), 0.26), eyes: [], extras: [at(QUESTION, 34, 0)] }), 160),
-            f(pose({ head: TILTED_HEAD, eyes: [], extras: [at(QUESTION, 34, 1)] }), 900),
-        ],
-    };
-}
-let cache;
-/** All frames of a state, in order. The first frame is the still pose used when motion is reduced. */
+const cache = new Map();
+/** All frames in playback order. The first frame is also the reduced-motion pose. */
 export function mascotFrames(state) {
-    cache ??= build();
-    return cache[state];
+    const cached = cache.get(state);
+    if (cached)
+        return cached;
+    const art = KEY_POSES[state].trim().split(/\r?\n/);
+    const base = Array.from({ length: MASCOT_HEIGHT }, (_, y) => (art[y] ?? '').padEnd(MASCOT_WIDTH, '.'));
+    const frames = timing[state].map((motion) => {
+        const canvas = deform(base, state, motion);
+        animateDetails(canvas, state, motion);
+        return { pixels: canvas.map((row) => row.join('')), ms: motion.ms };
+    });
+    cache.set(state, frames);
+    return frames;
 }

@@ -54,7 +54,7 @@ CI fails if `plugin/dist/` does not match a fresh build.
 
 ## Changing the mascot
 
-Token Ferret is drawn as data in `src/mascot/sprite.ts`: a palette, layered parts and the frames of each state. After changing it, run `npm run mascot` to regenerate `assets/mascot/` and commit the result (CI checks the SVGs). Keep it original: no artwork, characters or likenesses from other works. Preview it in a terminal with `node dist/cli.js mascot`.
+Token Ferret's indexed key poses and palette live in `src/mascot/poses.ts`. Animation timing and motion live in `src/mascot/sprite.ts`. Keep the poses on the shared ground row and use original characters and artwork. Run `npm run mascot` to regenerate the artwork and six-state preview sheet in `assets/mascot/`, then commit the results. Preview the motion in a terminal with `node dist/cli.js mascot`.
 
 ## Adding a pricing entry
 

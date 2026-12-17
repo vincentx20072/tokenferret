@@ -3,23 +3,46 @@
  * reports and piped output are never affected. Off for non-TTY streams, `--plain`, NO_COLOR, CI,
  * TERM=dumb and TOKENFERRET_MASCOT=off. With TOKENFERRET_REDUCED_MOTION=1 it shows still poses only.
  */
-import { MASCOT_STATES, mascotFrames } from './sprite.js';
+import { MASCOT_HEIGHT, MASCOT_STATES, MASCOT_WIDTH, mascotFrames } from './sprite.js';
 import { emptyRows, renderMascotAnsi } from './render.js';
 const truthy = (v) => !!v && !/^(0|false|no|off)$/i.test(v);
 /** Decide whether and how to draw the mascot on `stream`. `colour` is false under --plain/--no-color. */
 export function mascotEnv(stream, colour, env = process.env) {
     const setting = env.TOKENFERRET_MASCOT;
-    const enabled = colour && !!stream.isTTY && !env.NO_COLOR && !truthy(env.CI) && env.TERM !== 'dumb' && !(setting !== undefined && !truthy(setting));
+    const enabled = colour && !!stream.isTTY && (stream.columns ?? 80) >= 22 && (stream.rows ?? 24) >= 10 &&
+        !env.NO_COLOR && !truthy(env.CI) && env.TERM !== 'dumb' && !(setting !== undefined && !truthy(setting));
     const truecolor = /truecolor|24bit/i.test(env.COLORTERM ?? '') || !!env.WT_SESSION || /^(iTerm\.app|vscode|WezTerm|ghostty)$/.test(env.TERM_PROGRAM ?? '');
     return { enabled, reducedMotion: truthy(env.TOKENFERRET_REDUCED_MOTION) || truthy(env.REDUCED_MOTION), depth: truecolor ? 'truecolor' : '256' };
 }
-// Trim the same rows for every state so the animation never changes height.
-const TRIM = emptyRows(MASCOT_STATES.flatMap((s) => [...mascotFrames(s)]));
-/** The lines of one pose, for printing once (help, errors, `tokenferret mascot`). */
-export function mascotStill(state, depth, frame = 0, indent = 1) {
-    const frames = mascotFrames(state);
-    return renderMascotAnsi(frames[Math.min(frame, frames.length - 1)], { depth, indent, trim: TRIM });
+// Compute a shared trim only when drawing for a terminal. Piped commands skip the artwork.
+let trim;
+function terminalOptions(stream, depth, indent) {
+    trim ??= emptyRows(MASCOT_STATES.flatMap((s) => mascotFrames(s)));
+    const columns = stream?.columns ?? 80;
+    const rows = stream?.rows ?? 24;
+    for (const step of [1, 2]) {
+        const lineHeight = step * 2;
+        const height = MASCOT_HEIGHT / lineHeight - Math.floor(trim.top / lineHeight) - Math.floor(trim.bottom / lineHeight);
+        // Leave room for the caption and input line, and one column to avoid wrapping.
+        if (MASCOT_WIDTH / step + indent < columns && height + 2 < rows)
+            return { depth, indent, trim, pixelStep: step };
+    }
+    return { depth, indent, trim, pixelStep: 4 };
 }
+/** The lines of one pose, for printing once (help, errors, `tokenferret mascot`). */
+export function mascotStill(state, depth, frame = 0, indent = 1, stream) {
+    const frames = mascotFrames(state);
+    return renderMascotAnsi(frames[Math.min(frame, frames.length - 1)], terminalOptions(stream, depth, indent));
+}
+/** Readable when block glyphs or terminal colours are unavailable. */
+export const mascotText = {
+    idle: '~-(____)o.o   Resting',
+    searching: '~-(____)._o   Sniffing',
+    processing: '~-(  )o.o *  Studying a token',
+    discovery: '~-(  )o.O *  Found a token',
+    success: '~-(  )^.^ *  Raising a token',
+    error: '~-(____)o.O?  Puzzled',
+};
 let cursorHidden = false;
 function restoreCursorOnExit(stream) {
     if (cursorHidden)
@@ -115,7 +138,10 @@ export class MascotPlayer {
     draw() {
         const frames = mascotFrames(this.state);
         const i = this.env.reducedMotion ? 0 : this.frame % frames.length;
-        const lines = [...renderMascotAnsi(frames[i], { depth: this.env.depth, indent: 1, trim: TRIM }), ' ' + this.caption];
+        const lines = [
+            ...renderMascotAnsi(frames[i], terminalOptions(this.stream, this.env.depth, 1)),
+            ' ' + this.caption,
+        ];
         let out = '';
         if (this.drawnLines === 0) {
             restoreCursorOnExit(this.stream);
