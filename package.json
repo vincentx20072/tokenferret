@@ -1,0 +1,65 @@
+{
+  "name": "tokentr",
+  "version": "0.1.0",
+  "description": "A local-first token profiler for Claude Code: see where every token goes, what it cost, and how to use fewer.",
+  "keywords": [
+    "claude-code",
+    "claude",
+    "tokens",
+    "profiler",
+    "analytics",
+    "cost",
+    "prompt-caching",
+    "context-window",
+    "llm",
+    "cli"
+  ],
+  "license": "MIT",
+  "author": "tokentr contributors",
+  "homepage": "https://github.com/vincentx20072/tokentr#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vincentx20072/tokentr.git"
+  },
+  "bugs": {
+    "url": "https://github.com/vincentx20072/tokentr/issues"
+  },
+  "type": "module",
+  "bin": {
+    "tokentr": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "plugin",
+    "docs",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-plugin.mjs",
+    "dev": "tsc -p tsconfig.json --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "pretest": "npm run build --silent",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test",
+    "prepare": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.2.0"
+  }
+}

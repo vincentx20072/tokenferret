@@ -1,0 +1,78 @@
+name: Bug report
+description: Something tokentr got wrong or failed to do
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Privacy first.** Never paste transcripts, prompts, code, tool output or API keys into this issue.
+        Describe the problem in your own words. If you must share `tokentr export` output, review every line first and remove anything that looks like content.
+
+  - type: input
+    id: tokentr-version
+    attributes:
+      label: tokentr version
+      description: Output of `tokentr --version` or the version in package.json
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: claude-code-version
+    attributes:
+      label: Claude Code version
+      description: Output of `claude --version`
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - macOS
+        - Linux
+        - Windows
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: node-version
+    attributes:
+      label: Node.js version
+      description: Output of `node --version` (must be 22.13 or later)
+      placeholder: v22.13.0
+    validations:
+      required: true
+
+  - type: input
+    id: command
+    attributes:
+      label: Command run
+      description: The exact command, for example `/analytics`, `tokentr optimise` or `tokentr history`
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw. Include error messages, with any paths or content redacted.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I have not included transcripts, prompts, code, tool output or API keys in this issue.
+          required: true

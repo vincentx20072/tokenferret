@@ -1,0 +1,328 @@
+import path from 'node:path';
+import { bucket } from '../core/analyze.js';
+import { CATEGORIES, categoryName, rollup } from '../core/categories.js';
+import { displayModel, PRICING_VERSION } from '../core/pricing.js';
+import { cacheWrite, promptTokens } from '../types.js';
+import { bar, c, sparkline, table, visible } from './ansi.js';
+import { dateTime, duration, int, pct, tok, usd } from './format.js';
+/**
+ * Two reports: ANALYTICS (one complete view of the session) and OPTIMISE (recommendations).
+ * Plus history/sessions listings for the standalone CLI. Presentation only — no calculations.
+ */
+const WIDTH = 58;
+const rule = () => ' ' + c.gray('─'.repeat(WIDTH - 2));
+const header = (title) => [' ' + c.bold(c.cyan('TOKENTR')) + c.gray(' / ') + c.bold(title), rule(), ''];
+const section = (title, tag) => ['', ' ' + c.bold(title) + (tag ? '  ' + c.gray(tag) : ''), ''];
+// Right-align short (numeric) values; left-align when any value is long text.
+const kv = (rows) => table(rows.map(([k, v]) => [c.dim(k), v]), { indent: 1, gap: 4, leftCols: rows.some(([, v]) => visible(v).length > 18) ? 2 : 1 });
+const footer = (extra = []) => ['', ...extra, rule()];
+const LEGEND = c.gray(' ≈ estimated · n/a unavailable · cost = API-equivalent at list price');
+const trunc = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+function projectName(a) {
+    return a.session.cwd ? path.basename(a.session.cwd) : prettyProject(a.session.project);
+}
+function modelsLine(a) {
+    const ms = a.models.filter((m) => m.requests > 0); // sorted by cost
+    if (ms.length === 0)
+        return 'n/a';
+    return ms.slice(0, 3).map((m) => m.displayName).join(', ') + (ms.length > 3 ? ` +${ms.length - 3}` : '');
+}
+function usageLines(usage, rate) {
+    if (!usage || (!usage.fiveHour && !usage.sevenDay)) {
+        return [
+            c.dim(' Unavailable. Claude Code exposes plan limits only to status'),
+            c.dim(' line commands; run `tokentr setup` to enable capture, or'),
+            c.dim(' use /usage in Claude Code.'),
+        ];
+    }
+    const rows = [];
+    if (usage.fiveHour)
+        rows.push(['Current 5h window', `${pct(usage.fiveHour.usedPct / 100)} used  ${bar(usage.fiveHour.usedPct / 100, 12, usage.fiveHour.usedPct > 80 ? c.red : c.cyan)}`]);
+    if (usage.sevenDay)
+        rows.push(['Weekly allowance', `${pct(usage.sevenDay.usedPct / 100)} used  ${bar(usage.sevenDay.usedPct / 100, 12, usage.sevenDay.usedPct > 80 ? c.red : c.cyan)}`]);
+    if (usage.fiveHour?.resetsAt)
+        rows.push(['Time until reset', duration(usage.fiveHour.resetsAt - Date.now())]);
+    if (rate) {
+        rows.push(['Consumption rate', `≈${rate.pctPerHour.toFixed(1)}%/hour`]);
+        if (rate.etaMs !== null && usage.fiveHour?.resetsAt && rate.etaMs < usage.fiveHour.resetsAt - Date.now())
+            rows.push(['Limit reached in', `≈${duration(rate.etaMs)}`]);
+    }
+    return [...kv(rows), c.gray(` Reported by Claude Code ${duration(Date.now() - usage.capturedAt)} ago. Plan usage is not`), c.gray(' derived from token counts or cost.')];
+}
+/** Category table: top-level groups, with sub-categories expanded where they matter (≥ 2%). */
+function breakdownTable(a) {
+    const cats = a.attribution.categories;
+    const values = {};
+    for (const [id, s] of Object.entries(cats))
+        values[id] = s.cumulative;
+    const groups = rollup(values);
+    const total = groups.reduce((x, g) => x + g.value, 0);
+    if (total <= 0)
+        return [c.dim(' No attributable input.')];
+    const rows = [[c.dim('Category'), c.dim('Share'), '', c.dim('Now'), c.dim('Cost')]];
+    for (const g of groups) {
+        const ids = g.children.length ? g.children.map((ch) => ch.id) : [g.id];
+        const now = ids.reduce((x, id) => x + cats[id].current, 0);
+        const cost = ids.reduce((x, id) => x + cats[id].cost, 0);
+        rows.push([g.name, pct(g.value / total), bar(g.value / total, 14), tok(now), usd(cost)]);
+        if (g.children.length > 1) {
+            for (const ch of g.children.sort((x, y) => y.value - x.value)) {
+                if (ch.value / total < 0.02)
+                    continue;
+                rows.push(['  ' + c.dim(ch.name), c.dim(pct(ch.value / total)), '', c.dim(tok(cats[ch.id].current)), c.dim(usd(cats[ch.id].cost))]);
+            }
+        }
+    }
+    rows.push([c.dim('Output generation'), '', '', '', usd(a.attribution.outputCost)]);
+    return table(rows, { indent: 1, leftCols: 1 });
+}
+/**
+ * ANALYTICS: the whole session on one page — overview, tokens, cost, context, attribution,
+ * hotspots, cache, subscription usage and a summary of optimisation opportunities.
+ */
+export function renderAnalytics(a, recs, usage, rate) {
+    const u = a.usage;
+    const out = [...header('ANALYTICS')];
+    out.push(' ' + c.bold('SESSION OVERVIEW'), '');
+    out.push(...kv([
+        ['Project', projectName(a) + (a.session.gitBranch ? c.gray(` (${a.session.gitBranch})`) : '')],
+        ['Session', a.session.id.slice(0, 8) + c.gray(`  ${dateTime(a.session.start)}`)],
+        ['Duration', `${duration(a.session.durationMs)}${c.gray(` (active ${duration(a.session.activeMs)})`)}`],
+        ['Model', modelsLine(a) + (a.session.modelSwitches ? c.gray(` (${a.session.modelSwitches} switches)`) : '')],
+        ['API requests', `${int(a.session.requests)}${a.session.subagentRequests ? c.gray(` (${int(a.session.subagentRequests)} in subagents)`) : ''}`],
+        ['User prompts', int(a.session.userPrompts)],
+        ['Tool calls', int(a.session.toolCalls)],
+        ['Subagents', int(a.threads.filter((t) => t.isSubagent).length)],
+        ['Compactions', int(a.session.compactions)],
+    ]));
+    out.push(...section('TOKEN CONSUMPTION', 'measured'));
+    out.push(...kv([
+        ['Total processed', int(promptTokens(u) + u.output)],
+        ['Uncached input', int(u.input)],
+        ['Cache reads', int(u.cacheRead)],
+        ['Cache writes', int(cacheWrite(u)) + (u.cacheWrite1h && u.cacheWrite5m ? c.gray(` (${tok(u.cacheWrite5m)} 5m, ${tok(u.cacheWrite1h)} 1h)`) : u.cacheWrite1h ? c.gray(' (1h TTL)') : '')],
+        ['Output', int(u.output)],
+    ]));
+    out.push(...section('COST', 'API-equivalent'));
+    const costRows = [
+        ['API-equivalent cost', c.bold(usd(a.cost.total))],
+        ['Cost per active minute', usd(a.rates.costPerMinute)],
+        ['Cost per prompt', usd(a.rates.costPerPrompt)],
+    ];
+    const subCost = a.threads.filter((t) => t.isSubagent).reduce((x, t) => x + t.cost, 0);
+    if (subCost > 0)
+        costRows.push(['Spent in subagents', `${usd(subCost)} ${c.gray(`(${pct(subCost / (a.cost.total || 1))})`)}`]);
+    if (a.models.length > 1)
+        for (const m of a.models.slice(0, 3))
+            costRows.push([`  ${m.displayName}`, usd(m.cost)]);
+    out.push(...kv(costRows));
+    if (a.unpricedModels.length)
+        out.push(c.yellow(` Unpriced models excluded: ${a.unpricedModels.join(', ')}`));
+    out.push(c.gray(' Subscription plans: this is not an additional bill.'));
+    const cx = a.context;
+    const frac = cx.windowSize ? cx.current / cx.windowSize : 0;
+    out.push(...section('CONTEXT WINDOW', 'measured at last request'));
+    out.push(...kv([['Used', `${pct(frac)}  ${c.gray(`${tok(cx.current)} / ${tok(cx.windowSize)}`)}`]]));
+    out.push(' ' + bar(frac, 25, frac > 0.8 ? c.red : frac > 0.6 ? c.yellow : c.cyan));
+    const ctxRows = [
+        ['Remaining', pct(1 - frac)],
+        ['Peak', `${tok(cx.peak)} ${c.gray(`(${pct(cx.peak / (cx.windowSize || 1))})`)}`],
+    ];
+    if (cx.growthPerRequest !== null)
+        ctxRows.push(['Growth / request', `${cx.growthPerRequest >= 0 ? '+' : ''}${tok(cx.growthPerRequest)}`]);
+    const mainCompactions = cx.compactions.filter((x) => x.thread === 'main');
+    if (mainCompactions.length) {
+        const last = mainCompactions[mainCompactions.length - 1];
+        ctxRows.push(['Last compaction', last.preTokens && last.postTokens ? `${tok(last.preTokens)} → ${tok(last.postTokens)}` : dateTime(last.timestamp)]);
+    }
+    out.push(...kv(ctxRows));
+    if (cx.series.length > 1)
+        out.push(' ' + c.cyan(sparkline(bucket(cx.series, 40, 'max'), 0)) + c.gray('  growth over the session'));
+    out.push(...section('INPUT TOKEN BREAKDOWN', '≈ share of processed input'));
+    out.push(...breakdownTable(a));
+    out.push(c.gray(` Now = in context at the last request. ${pct(a.attribution.calibratedShare)} of added tokens`), c.gray(' calibrated against measured prompt growth.'));
+    const hs = a.hotspots.slice(0, 5);
+    if (hs.length) {
+        out.push(...section('TOP TOKEN HOTSPOTS', '≈'));
+        out.push(...table(hs.map((h, i) => [`${i + 1}. ${trunc(h.name, 28)}`, `${tok(h.cumulativeTokens)}`, c.gray(`${h.amplification.toFixed(0)}×`), usd(h.cost)]), { indent: 1 }));
+        out.push(c.gray(' Cumulative tokens · amplification (times re-processed) · cost'));
+        const rr = a.repeatedReads.filter((r) => r.unchangedReads > 0);
+        if (rr.length) {
+            const n = rr.reduce((x, r) => x + r.unchangedReads, 0);
+            out.push('', ` Repeated reads: ${rr.length} file(s) re-read ${n}× unchanged ${c.gray(`(≈${usd(rr.reduce((x, r) => x + r.redundantCost, 0))})`)}`);
+        }
+    }
+    out.push(...section('CACHE PERFORMANCE', 'measured'));
+    const k = a.cache;
+    const cacheRows = [
+        ['Cache hit ratio', pct(k.hitRatio, 1)],
+        ['Saved by caching', usd(k.savings)],
+        ['Cache rebuilds', String(k.rebuilds.length)],
+    ];
+    if (k.rebuilds.length) {
+        const causes = new Map();
+        for (const r of k.rebuilds) {
+            const key = r.likelyCause.split(' ')[0] === 'cache' ? 'idle cache expiry' : r.likelyCause.split(/[ —(]/)[0] === 'unknown' ? 'unknown cause' : r.likelyCause.replace(/\s*\(.*$/, '');
+            causes.set(key, (causes.get(key) ?? 0) + 1);
+        }
+        const top = [...causes.entries()].sort((x, y) => y[1] - x[1])[0];
+        cacheRows.push(['Most common cause', `${top[0]} ${c.gray(`(${top[1]})`)}`]);
+    }
+    out.push(...kv(cacheRows));
+    if (k.hitSeries.length > 1)
+        out.push(' ' + c.cyan(sparkline(k.hitSeries, 0, 1)) + c.gray('  hit ratio over the session'));
+    out.push(...section('SUBSCRIPTION USAGE'));
+    out.push(...usageLines(usage, rate));
+    out.push(...section('OPTIMISATION SUMMARY'));
+    if (!recs.length)
+        out.push(' No significant optimisation opportunities detected.');
+    else {
+        out.push(` ${c.bold(String(recs.length))} potential optimisation ${recs.length === 1 ? 'opportunity' : 'opportunities'} found:`, '');
+        const pc = (p) => (p === 'high' ? c.red(p) : p === 'medium' ? c.yellow(p) : c.gray(p));
+        out.push(...table(recs.map((r) => [`· ${r.title}`, pc(r.priority)]), { indent: 1 }));
+        out.push('', ` Run ${c.cyan('/optimise')} for recommendations.`);
+    }
+    if (a.notes.length)
+        out.push('', ...a.notes.map((n) => c.gray(' • ' + n)));
+    out.push(...footer([LEGEND]));
+    return out.join('\n');
+}
+/** OPTIMISE: every recommendation with its evidence, actions, savings, trade-offs and links. */
+export function renderOptimise(a, recs) {
+    const out = [...header('OPTIMISE'), c.gray(` ${projectName(a)} · session ${a.session.id.slice(0, 8)} · ${int(a.session.requests)} requests · ${usd(a.cost.total)}`), ''];
+    if (!recs.length) {
+        out.push(' No optimisation opportunities met the evidence thresholds', ' for this session. Nice work.');
+        out.push(...footer());
+        return out.join('\n');
+    }
+    out.push(` ${c.bold(String(recs.length))} optimisation ${recs.length === 1 ? 'opportunity' : 'opportunities'} detected.`, '');
+    const pc = (p) => (p === 'high' ? c.red(cap(p)) : p === 'medium' ? c.yellow(cap(p)) : c.gray(cap(p)));
+    recs.forEach((r, i) => {
+        out.push(` ${c.cyan(String(i + 1).padStart(2, '0'))}  ${c.bold(r.title.toUpperCase())}`);
+        out.push(`     Priority: ${pc(r.priority)}`, '');
+        out.push(...wrapText(r.detected, 52).map((l) => '     ' + l));
+        if (r.evidence.length) {
+            out.push('');
+            for (const e of r.evidence.slice(0, 4))
+                out.push(...wrapText(e, 50).map((l, j) => (j === 0 ? '     ' + c.gray('· ') : '       ') + c.gray(l)));
+        }
+        out.push('', ...wrapText('Why it matters: ' + r.why, 52).map((l) => '     ' + c.dim(l)));
+        out.push('', '     Recommended actions:');
+        for (const act of r.actions)
+            out.push(...wrapText(act, 50).map((l, j) => (j === 0 ? '     - ' : '       ') + l));
+        if (r.savings)
+            out.push('', ...wrapText('Potential savings: ' + r.savings, 52).map((l) => '     ' + c.green(l)));
+        out.push('', ...wrapText('Trade-offs: ' + r.tradeoffs, 52).map((l) => '     ' + c.dim(l)));
+        out.push('', `     Potential impact: ${cap(r.impact)}`, `     Confidence: ${cap(r.confidence)}`);
+        if (r.links.length)
+            out.push(...r.links.slice(0, 2).map((l) => '     ' + c.gray(`↗ ${l.label}: ${l.url}`)));
+        out.push('');
+    });
+    out.push(c.gray(' Savings estimates overlap — do not add them together.'));
+    out.push(...footer());
+    return out.join('\n');
+}
+export function wrapText(s, width) {
+    const words = s.split(/\s+/);
+    const lines = [];
+    let cur = '';
+    for (const w of words) {
+        if (cur && (cur + ' ' + w).length > width) {
+            lines.push(cur);
+            cur = w;
+        }
+        else
+            cur = cur ? cur + ' ' + w : w;
+    }
+    if (cur)
+        lines.push(cur);
+    return lines;
+}
+export function renderHistory(h) {
+    const out = [...header('HISTORY')];
+    out.push(c.gray(` Ingested ${h.ingested} changed session(s); ${h.skipped} unchanged.`));
+    out.push(...section(`${h.periodKind.toUpperCase()} USAGE`, 'measured tokens · API-equivalent cost'));
+    if (!h.periods.length)
+        out.push(c.dim(' No sessions recorded yet.'));
+    else {
+        const maxCost = Math.max(...h.periods.map((p) => p.cost), 0.0001);
+        out.push(...table([[c.dim('Period'), c.dim('Sessions'), c.dim('Tokens'), c.dim('Cost'), ''], ...h.periods.map((p) => [p.period, String(p.sessions), tok(p.input + p.cacheRead + p.cacheWrite + p.output), usd(p.cost), bar(p.cost / maxCost, 14)])], { indent: 1 }));
+    }
+    if (h.trend.length >= 2) {
+        out.push(...section('TREND', 'descriptive, not a controlled comparison'));
+        out.push(...table([[c.dim('Period'), c.dim('Sessions'), c.dim('Avg cost'), c.dim('Avg tokens'), c.dim('Cache hit')], ...h.trend.map((t) => [t.period, String(t.sessions), usd(t.avgCost), tok(t.avgTokens), pct(t.cacheHitRatio, 1)])], { indent: 1 }));
+    }
+    if (h.projects.length) {
+        out.push(...section('BY PROJECT'));
+        out.push(...table(h.projects.slice(0, 8).map((p) => [trunc(prettyProject(p.project), 34), `${p.sessions} sess`, usd(p.cost)]), { indent: 1 }));
+    }
+    if (h.models.length) {
+        out.push(...section('BY MODEL'));
+        out.push(...table(h.models.slice(0, 8).map((m) => [displayModel(m.model), `${int(m.requests)} req`, usd(m.cost)]), { indent: 1 }));
+    }
+    if (h.top.length) {
+        out.push(...section('MOST EXPENSIVE SESSIONS'));
+        out.push(...table(h.top.slice(0, 5).map((s) => [s.session_id.slice(0, 8), trunc(prettyProject(s.project), 22), dateTime(s.start_ms).slice(0, 10), usd(s.cost_usd)]), { indent: 1, leftCols: 3 }));
+    }
+    if (h.categories.length) {
+        out.push(...section('MOST EXPENSIVE CATEGORIES', '≈ attributed'));
+        const tot = h.categories.reduce((x, k) => x + k.cost, 0) || 1;
+        out.push(...table(h.categories.slice(0, 6).map((k) => [categoryName(k.category), usd(k.cost), pct(k.cost / tot)]), { indent: 1 }));
+    }
+    if (h.recurring.length) {
+        out.push(...section('RECURRING OPPORTUNITIES'));
+        out.push(...table(h.recurring.slice(0, 6).map((r) => [r.title, `${r.sessions} sessions`]), { indent: 1 }));
+    }
+    out.push('', c.gray(' Sessions differ in task, model and length; comparisons are'), c.gray(' descriptive only.'));
+    out.push(...footer());
+    return out.join('\n');
+}
+function prettyProject(p) {
+    // Encoded cwd (C--Users-me-proj) → last segment.
+    const parts = p.split('-').filter(Boolean);
+    return parts.length ? parts[parts.length - 1] : p;
+}
+export function renderSessions(list) {
+    const out = [...header('SESSIONS')];
+    out.push(...table([[c.dim('Session'), c.dim('Project'), c.dim('Last active'), c.dim('Size')], ...list.map((s) => [s.sessionId.slice(0, 8), trunc(prettyProject(s.project), 26), dateTime(s.mtimeMs), `${(s.size / 1e6).toFixed(1)} MB`])], { indent: 1, leftCols: 3 }));
+    out.push('', c.gray(' Use --session <id> (prefix is fine) with analytics or optimise.'));
+    out.push(...footer());
+    return out.join('\n');
+}
+/**
+ * Structured export: everything except per-item detail (opt-in) and raw content (never stored).
+ * Exports are made to be shared, so absolute paths, the working directory and raw grouping keys
+ * are left out: only redacted labels, project-relative paths and numbers remain.
+ */
+export function toExport(a, recs, opts) {
+    return {
+        tokentr: opts.version,
+        pricingVersion: PRICING_VERSION,
+        generatedAt: new Date(a.generatedAt).toISOString(),
+        quality: {
+            measured: ['usage', 'cost (calculated from measured tokens)', 'context.series', 'context.current', 'cache', 'subscription (when captured)'],
+            estimated: ['attribution', 'hotspots', 'repeatedReads.redundantCost', 'context.composition', 'subscription.rate'],
+            unavailableWhenMissing: ['subscription usage (requires status line capture)'],
+        },
+        session: { ...a.session, cwd: undefined, project: projectName(a) },
+        usage: a.usage,
+        cost: a.cost,
+        unpricedModels: a.unpricedModels,
+        models: a.models,
+        threads: a.threads,
+        rates: a.rates,
+        attribution: {
+            ...a.attribution,
+            categories: Object.fromEntries(Object.entries(a.attribution.categories).filter(([, s]) => s.items > 0 || s.cumulative > 0).map(([k, s]) => [k, { name: CATEGORIES[k].name, ...s }])),
+        },
+        hotspots: a.hotspots.slice(0, 25).map(({ key: _key, ...h }) => h), // keys hold raw paths
+        repeatedReads: a.repeatedReads.map(({ path: _path, ...r }) => r),
+        context: { ...a.context, seriesTimes: undefined },
+        cache: a.cache,
+        subscription: { available: !!(opts.usage?.fiveHour || opts.usage?.sevenDay), snapshot: opts.usage ?? null, rate: opts.rate ?? null },
+        recommendations: recs.map(({ score, ...r }) => r),
+        notes: a.notes,
+        ...(opts.items ? { items: a.items.map(({ fingerprint: _f, filePath: _p, groupKey: _k, ...i }) => i) } : {}),
+    };
+}

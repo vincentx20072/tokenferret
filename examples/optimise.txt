@@ -1,0 +1,147 @@
+ TOKENTR / OPTIMISE
+ ────────────────────────────────────────────────────────
+
+ demo-app · session 0d3m0000 · 45 requests · $0.883
+
+ 4 optimisation opportunities detected.
+
+ 01  EXCESSIVE TERMINAL OUTPUT
+     Priority: High
+
+     Terminal output accounts for 33% of attributed input
+     cost.
+
+     · 12 command outputs, 34k tokens introduced, 435k
+       tokens processed across later requests ($0.245).
+     · npm test commands: 24k tokens over 4 runs, 297k
+       cumulative ($0.173)
+     · git diff commands: 8.7k tokens over 2 runs, 128k
+       cumulative ($0.067)
+     · npm run build: 294 tokens, 5.3k cumulative
+       ($0.0025)
+
+     Why it matters: Every token of output stays in
+     context and is re-processed (mostly as cache reads)
+     by each subsequent request until compaction.
+
+     Recommended actions:
+     - Pipe long commands through filters (e.g. `| tail
+       -n 50`, `| grep -E "error|FAIL"`).
+     - Prefer quiet or summary flags (`--quiet`, `-q`,
+       `--silent`, `--stat`).
+     - Ask Claude to report only the relevant part of
+       long outputs.
+     - Consider RTK, which rewrites common commands to
+       return filtered output.
+     - Consider Context Mode for very large outputs that
+       need searching rather than reading.
+
+     Potential savings: ≤ 297k processed tokens / ≤
+     $0.167 this session if each output had been capped
+     at 2k tokens (upper bound).
+
+     Trade-offs: Over-filtering can hide the line Claude
+     needs, causing an extra command run.
+
+     Potential impact: High
+     Confidence: High
+     ↗ RTK (filters command output): https://github.com/rtk-ai/rtk
+     ↗ Context Mode (indexes large outputs): https://github.com/mksglu/context-mode
+
+ 02  VERBOSE TEST AND BUILD LOGS
+     Priority: High
+
+     Test and build output: 25k tokens introduced, 24% of
+     attributed input cost.
+
+     · 7 runs; largest single output 6.1k tokens.
+     · npm test commands: 24k tokens over 4 runs, 297k
+       cumulative ($0.173)
+     · npm run build: 294 tokens, 5.3k cumulative
+       ($0.0025)
+     · npm run typecheck: 207 tokens, 1.4k cumulative
+       ($0.0013)
+
+     Why it matters: Passing-test listings and full build
+     logs are rarely needed after the first read, yet
+     they persist in context.
+
+     Recommended actions:
+     - Use concise reporters (`vitest --reporter=dot`,
+       `pytest -q`, `jest --silent`, `cargo test -q`).
+     - Run the failing test file only, not the whole
+       suite, while iterating.
+     - Return failures and the summary line instead of
+       the complete log.
+
+     Potential savings: ≤ $0.130 this session if each log
+     had been capped at 1.5k tokens (upper bound;
+     overlaps "Excessive terminal output").
+
+     Trade-offs: Quiet modes can omit warnings that
+     matter; keep full output for the final verification
+     run.
+
+     Potential impact: High
+     Confidence: High
+     ↗ RTK (filters command output): https://github.com/rtk-ai/rtk
+
+ 03  REDUNDANT FILE READS
+     Priority: Medium
+
+     1 file(s) re-read 1 times without any detectable
+     change.
+
+     · src/sync/engine.ts: 2 reads, 1 unchanged (9.6k
+       tokens, $0.087)
+     · Re-reads after compaction are excluded as
+       legitimate.
+
+     Why it matters: An unchanged file is already in
+     context; reading it again adds a second copy that is
+     re-processed on every later request.
+
+     Recommended actions:
+     - Reference earlier reads instead of re-reading.
+     - Use offset/limit to read only the needed range.
+     - Use Grep to locate symbols before reading.
+
+     Potential savings: ≈ $0.087 and 202k processed
+     tokens attributed to redundant reads this session.
+
+     Trade-offs: Re-reading is reasonable when unsure
+     whether a tool or the user changed the file.
+
+     Potential impact: Medium
+     Confidence: High
+     ↗ Managing costs in Claude Code: https://code.claude.com/docs/en/costs
+
+ 04  LARGE GIT DIFFS
+     Priority: Low
+
+     Git diffs introduced 8.7k tokens (9% of attributed
+     input cost).
+
+     · 2 diff outputs; largest 8.5k tokens.
+     · git diff commands: 8.7k tokens over 2 runs, 128k
+       cumulative ($0.067)
+
+     Why it matters: Whole-repository diffs include
+     generated files and unrelated changes.
+
+     Recommended actions:
+     - Start with `git diff --stat`, then diff specific
+       files.
+     - Exclude lockfiles and generated code (`git diff --
+       . ":(exclude)package-lock.json"`).
+
+     Trade-offs: Reviewing file by file takes more tool
+     calls.
+
+     Potential impact: Low
+     Confidence: High
+     ↗ Managing costs in Claude Code: https://code.claude.com/docs/en/costs
+
+ Savings estimates overlap — do not add them together.
+
+ ────────────────────────────────────────────────────────

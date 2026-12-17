@@ -1,0 +1,101 @@
+ TOKENTR / ANALYTICS
+ ────────────────────────────────────────────────────────
+
+ SESSION OVERVIEW
+
+ Project         demo-app (main)
+ Session         0d3m0000  2026-06-01 10:00
+ Duration        29m 59s (active 29m 59s)
+ Model           Claude Opus 5.5, Claude Haiku 5.5
+ API requests    45 (5 in subagents)
+ User prompts    1
+ Tool calls      43
+ Subagents       1
+ Compactions     1
+
+ TOKEN CONSUMPTION  measured
+
+ Total processed    1,559,598
+ Uncached input           125
+ Cache reads        1,452,645
+ Cache writes          98,587
+ Output                 8,241
+
+ COST  API-equivalent
+
+ API-equivalent cost             $0.883
+ Cost per active minute          $0.029
+ Cost per prompt                 $0.883
+ Spent in subagents        $0.0018 (0%)
+   Claude Opus 5.5               $0.882
+   Claude Haiku 5.5             $0.0018
+ Subscription plans: this is not an additional bill.
+
+ CONTEXT WINDOW  measured at last request
+
+ Used    2%  20k / 1.00M
+ █░░░░░░░░░░░░░░░░░░░░░░░░
+ Remaining                 98%
+ Peak                 71k (7%)
+ Growth / request         +853
+ Last compaction     71k → 11k
+ ▂▂▂▂▃▄▄▅▅▅▅▅▅▆▆▇▇▇▇▇▇▇▇▇▇███▂▃▃▃▃▃▃▃▃▃▃▃  growth over the session
+
+ INPUT TOKEN BREAKDOWN  ≈ share of processed input
+
+ Category                          Share                   Now     Cost
+ Tool results                        32%  ████░░░░░░░░░░  1.4k   $0.229
+   Source files & file reads         30%                  1.4k   $0.209
+ Terminal output                     28%  ████░░░░░░░░░░  5.6k   $0.245
+   Test logs                         19%                  5.6k   $0.173
+   Git diffs                          8%                     0   $0.067
+ System prompt & tool definitions    28%  ████░░░░░░░░░░  9.9k   $0.176
+ Project instructions & memory        7%  █░░░░░░░░░░░░░     0   $0.043
+ Assistant responses                  3%  ░░░░░░░░░░░░░░  1.2k   $0.027
+   Retained thinking                  2%                   973   $0.022
+ Compaction summaries                 1%  ░░░░░░░░░░░░░░  1.5k   $0.010
+ Unattributed                         1%  ░░░░░░░░░░░░░░   353  $0.0097
+ User prompts                         0%  ░░░░░░░░░░░░░░     0  $0.0003
+ Output generation                                               $0.144
+ Now = in context at the last request. 92% of added tokens
+ calibrated against measured prompt growth.
+
+ TOP TOKEN HOTSPOTS  ≈
+
+ 1. src/sync/engine.ts         435k  23×  $0.180
+ 2. npm test                   297k  12×  $0.173
+ 3. System prompt              262k  40×  $0.115
+ 4. git diff                   128k  15×  $0.067
+ 5. Built-in tool definitions   98k  40×  $0.043
+ Cumulative tokens · amplification (times re-processed) · cost
+
+ Repeated reads: 1 file(s) re-read 1× unchanged (≈$0.087)
+
+ CACHE PERFORMANCE  measured
+
+ Cache hit ratio     93.6%
+ Saved by caching    $5.33
+ Cache rebuilds          0
+ ▁███▅▇█▆█████▇█▇█████████▇██▁▅██████████  hit ratio over the session
+
+ SUBSCRIPTION USAGE
+
+ Unavailable. Claude Code exposes plan limits only to status
+ line commands; run `tokentr setup` to enable capture, or
+ use /usage in Claude Code.
+
+ OPTIMISATION SUMMARY
+
+ 4 potential optimisation opportunities found:
+
+ · Excessive terminal output      high
+ · Verbose test and build logs    high
+ · Redundant file reads         medium
+ · Large Git diffs                 low
+
+ Run /optimise for recommendations.
+
+ • 1 interval(s) where the prompt shrank or grew less than observed content (e.g. thinking or tool-result clearing); estimates were used there.
+
+ ≈ estimated · n/a unavailable · cost = API-equivalent at list price
+ ────────────────────────────────────────────────────────

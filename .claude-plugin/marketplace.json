@@ -1,0 +1,11 @@
+{
+  "name": "tokentr",
+  "owner": { "name": "tokentr contributors" },
+  "plugins": [
+    {
+      "name": "tokentr",
+      "source": "./plugin",
+      "description": "Token profiler for Claude Code: /analytics and /optimise, answered locally without model requests."
+    }
+  ]
+}

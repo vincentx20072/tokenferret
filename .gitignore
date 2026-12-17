@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules/
+/dist/
+coverage/
+*.tsbuildinfo
+
+# plugin/dist IS committed: the Claude Code plugin is installed straight from the
+# repository and must run without a build step. CI checks it matches src/.
+
+# Local data and logs
+.tokentr/
+*.log
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local Claude Code settings and private notes
+.claude/settings.local.json
+.private/

@@ -1,0 +1,43 @@
+name: Feature request
+description: Suggest a metric, rule, command or improvement
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        tokentr stores only labels and numbers, never raw content. Please keep proposals within that rule.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to learn or do?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: What should tokentr measure, show or recommend?
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence or method
+      description: For new optimisation rules or measurements, how would the signal be derived and how confident can it be?
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: This feature does not require storing or printing raw prompts, file contents, tool output or secrets.
+          required: true
