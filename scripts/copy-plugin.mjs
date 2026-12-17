@@ -11,4 +11,5 @@ fs.rmSync(dest, { recursive: true, force: true });
 // Runtime JavaScript only: type declarations are for library users of the npm package.
 fs.cpSync(src, dest, { recursive: true, filter: (p) => !p.endsWith('.d.ts') });
 fs.writeFileSync(path.join(dest, 'package.json'), JSON.stringify({ type: 'module' }) + '\n');
-console.log(`Copied ${src} -> ${dest}`);
+// stderr, so tools that read npm's stdout (npm pack --json) are not disturbed.
+console.error(`Copied ${src} -> ${dest}`);
