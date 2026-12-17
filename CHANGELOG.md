@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Token Ferret is redrawn from the approved character sheet (`assets/token-ferret/reference.png`), with four states: idle, searching, success and error. `processing` and `discovery` are gone: analysis shows searching, and success plays once (finding a token and stowing it in the satchel) before returning to idle. `mascotAnimation` and `MASCOT_GROUND` are new in the library API.
 - Terminal frames are drawn in one synchronized write per frame, so lines never blank between frames.
+- Token Ferret's frames are cut out more cleanly: the dark legs are no longer eaten into, the soft halo and coin glow no longer leave brown patches beside the ferret, and the success animation shows a pixel-art "!" instead of burst lines.
 
 ### Added
 

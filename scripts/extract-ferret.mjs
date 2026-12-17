@@ -5,7 +5,9 @@
 //
 // The sheet's pixels are copied 1:1: no scaling, smoothing or recolouring. The background is
 // removed by flooding outward-connected pixels that match the sheet's background gradient (the
-// ferret has a dark outline, so the flood stops at it). Labels, frame numbers and divider lines lie
+// ferret has a dark outline, so the flood stops at it), then peeling the light halo around the
+// ferret and the glow around coins. The one deliberate change: in the success animation, the burst
+// lines beside the ferret's head are replaced by a pixel-art exclamation mark (see EXCLAIM). Labels, frame numbers and divider lines lie
 // outside the art rows and are never copied. Frames are found as connected pieces of art rather
 // than from the sheet's labels, then aligned: feet on one ground row, and bodies lined up across
 // frames so the ferret doesn't slide. Deterministic: run it again to get the same bytes.
@@ -40,7 +42,12 @@ const PLAYBACK = {
   error: { loop: true, still: 1, ms: [500, 600, 550, 450] },
 };
 
+// Success frames (0-based) whose yellow burst lines are removed, and those that get a "!" in their place.
+const EXCLAIM = { success: { remove: [0, 2, 4], mark: [0, 4] } };
+
 const BACKGROUND_TOLERANCE = 20; // RGB distance from the local background that still counts as background
+const WARM_LIMIT = 12; // red-over-blue beyond the background's: the dark brown legs, which the flood must not enter
+const GLOW_REACH = 18; // pixels: orange glow only surrounds coins and sparkles, so it is peeled only this close to them
 const MIN_BODY = 2500; // pixels: anything this big is a ferret; smaller pieces are props and effects
 const MIN_PIECE = 6; // pixels: smaller detached specks are noise
 const MAX_REACH = 40; // pixels: pieces farther than this from every ferret are left out (faint ghosts on the sheet)
@@ -120,6 +127,31 @@ const isGlow = (x, y) => {
   const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
   return dr >= 4 && db <= 6 && dg >= 0.2 * dr && dg <= 0.8 * dr && lum <= 120;
 };
+/**
+ * The soft light halo around the ferret: the background lifted towards a warm grey, with green
+ * rising nearly as fast as red. The dark brown legs and tail are much warmer (green rises less than
+ * half as fast as red), and fur is far too bright, so the halo can be peeled without touching them.
+ */
+const isHalo = (x, y) => {
+  const i = (y * W + x) * 4;
+  const [r, g, b] = background(x, y);
+  const dr = data[i] - r;
+  const dg = data[i + 1] - g;
+  const db = data[i + 2] - b;
+  const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+  const bgLum = 0.299 * r + 0.587 * g + 0.114 * b;
+  return dr >= 3 && dg >= 0.65 * dr && dg <= 1.15 * dr + 3 && db >= -3 && db <= 0.75 * dr + 3 && lum <= bgLum + 50;
+};
+/** Red-over-blue compared with the background's own: high for the ferret's browns, near 0 for the backdrop. */
+const warmth = (x, y) => {
+  const i = (y * W + x) * 4;
+  const [r, , b] = background(x, y);
+  return data[i] - data[i + 2] - (r - b);
+};
+const isYellow = (x, y) => {
+  const i = (y * W + x) * 4;
+  return data[i] > 180 && data[i + 1] > 120 && data[i + 2] < 120 && data[i] - data[i + 2] > 100;
+};
 const backgroundDistance = (x, y) => {
   const i = (y * W + x) * 4;
   const [r, g, b] = background(x, y);
@@ -159,7 +191,26 @@ function framesInRow({ top, bottom, left, right }) {
   const w = right - left;
   const h = bottom - top;
   const isBackground = new Uint8Array(w * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) isBackground[y * w + x] = backgroundDistance(left + x, top + y) < BACKGROUND_TOLERANCE ? 1 : 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      isBackground[y * w + x] = backgroundDistance(left + x, top + y) < BACKGROUND_TOLERANCE && warmth(left + x, top + y) < WARM_LIMIT ? 1 : 0;
+    }
+  }
+  // Distance (up to GLOW_REACH) from the nearest coin or sparkle pixel.
+  const nearYellow = new Uint8Array(w * h);
+  const yellowFront = [];
+  for (let k = 0; k < w * h; k++) if (isYellow(left + (k % w), top + Math.floor(k / w))) (nearYellow[k] = 1, yellowFront.push(k));
+  for (let n = 0, d = 1; d <= GLOW_REACH; d++) {
+    const end = yellowFront.length;
+    for (; n < end; n++) {
+      const x = yellowFront[n] % w;
+      const y = Math.floor(yellowFront[n] / w);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nk = (y + dy) * w + x + dx;
+        if (x + dx >= 0 && x + dx < w && y + dy >= 0 && y + dy < h && !nearYellow[nk]) (nearYellow[nk] = 1, yellowFront.push(nk));
+      }
+    }
+  }
 
   // Background is whatever background-coloured region touches the edge of the row.
   const art = new Uint8Array(w * h).fill(1);
@@ -187,8 +238,13 @@ function framesInRow({ top, bottom, left, right }) {
   for (let y = 0; y < h; y++) (open(0, y), open(w - 1, y));
   flood();
 
-  // Then peel off glow that touches the background, working inward until the outlines stop it.
-  passable = (k) => isGlow(left + (k % w), top + Math.floor(k / w));
+  // Then peel off the halo, and the glow around coins and sparkles, that touch the background,
+  // working inward until the outlines stop it.
+  passable = (k) => {
+    const x = left + (k % w);
+    const y = top + Math.floor(k / w);
+    return isHalo(x, y) || (nearYellow[k] === 1 && isGlow(x, y));
+  };
   for (let k = 0; k < w * h; k++) if (!art[k]) queue.push(k);
   flood();
 
@@ -196,7 +252,7 @@ function framesInRow({ top, bottom, left, right }) {
   for (const pocket of pieces(w, h, (k) => art[k] && isBackground[k])) {
     let sum = 0;
     for (const k of pocket) sum += backgroundDistance(left + (k % w), top + Math.floor(k / w));
-    if (pocket.length >= 12 && sum / pocket.length < 12) for (const k of pocket) art[k] = 0;
+    if (pocket.length >= 12 && sum / pocket.length < 16) for (const k of pocket) art[k] = 0;
   }
 
   const all = pieces(w, h, (k) => art[k]).filter((p) => p.length >= MIN_PIECE);
@@ -255,6 +311,85 @@ function framesInRow({ top, bottom, left, right }) {
     const bodyPoints = body.map((k) => [left + (k % w) - origin, top + Math.floor(k / w)]);
     return { points, origin, bodyPoints, ground: bodyPoints.reduce((m, [, y]) => Math.max(m, y), 0) };
   });
+}
+
+/**
+ * Replace the yellow burst lines in one frame of a strip with a pixel-art "!". Burst lines are small
+ * detached yellow pieces that are long and thin; coins are too big and sparkles too round to match.
+ * The mark is drawn on the art's own 3-pixel grid, in the coins' yellows with the ferret's outline
+ * colour, so it stays crisp when the terminal renderer samples every third pixel.
+ */
+function exclaim(strip, stripWidth, frameWidth, frameHeight, frame, mark) {
+  const at = (x, y) => (y * stripWidth + frame * frameWidth + x) * 4;
+  const opaque = (k) => strip[at(k % frameWidth, Math.floor(k / frameWidth)) + 3] > 0;
+  const yellow = (k) => {
+    const i = at(k % frameWidth, Math.floor(k / frameWidth));
+    return strip[i] > 170 && strip[i + 1] > 110 && strip[i + 2] < 120;
+  };
+  const lines = pieces(frameWidth, frameHeight, opaque).filter((p) => {
+    if (p.length > 200 || p.filter(yellow).length < 0.6 * p.length) return false;
+    // Elongation from the spread of the piece's pixels along its main axis versus across it.
+    const xs = p.map((k) => k % frameWidth);
+    const ys = p.map((k) => Math.floor(k / frameWidth));
+    const mx = xs.reduce((a, b) => a + b, 0) / p.length;
+    const my = ys.reduce((a, b) => a + b, 0) / p.length;
+    let sxx = 0;
+    let syy = 0;
+    let sxy = 0;
+    for (let n = 0; n < p.length; n++) {
+      sxx += (xs[n] - mx) ** 2;
+      syy += (ys[n] - my) ** 2;
+      sxy += (xs[n] - mx) * (ys[n] - my);
+    }
+    const tr = (sxx + syy) / p.length;
+    const det = (sxx * syy - sxy * sxy) / p.length ** 2;
+    const gap = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+    return tr / 2 - gap <= 0 || (tr / 2 + gap) / (tr / 2 - gap) >= 3;
+  });
+  if (!lines.length) return 0;
+  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const k of lines.flat()) {
+    const x = k % frameWidth;
+    const y = Math.floor(k / frameWidth);
+    strip.fill(0, at(x, y), at(x, y) + 4);
+    [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)];
+  }
+  if (!mark) return lines.length;
+  // Cells of 3 px: o outline, h highlight, y yellow, s shade, . transparent. Lit from the top left.
+  const GLYPH = [
+    '.oo.',
+    'ohyo',
+    'ohyo',
+    'oyso',
+    'oyso',
+    'oyso',
+    '.oo.',
+    '....',
+    '.oo.',
+    'oyso',
+    'oyso',
+    '.oo.',
+  ];
+  const COLOURS = { o: [52, 22, 22], h: [255, 236, 140], y: [252, 196, 44], s: [222, 136, 28] };
+  const CELL = 3;
+  const cx = Math.round((x0 + x1) / 2 / CELL) * CELL - 2 * CELL;
+  const cy = Math.max(PAD, Math.round((y0 + y1) / 2 / CELL) * CELL - 6 * CELL);
+  GLYPH.forEach((row, gy) => {
+    [...row].forEach((ch, gx) => {
+      if (ch === '.') return;
+      for (let dy = 0; dy < CELL; dy++) {
+        for (let dx = 0; dx < CELL; dx++) {
+          const x = cx + gx * CELL + dx;
+          const y = cy + gy * CELL + dy;
+          if (x < PAD || y < PAD || x >= frameWidth - PAD || y >= frameHeight - PAD) continue;
+          const i = at(x, y);
+          [strip[i], strip[i + 1], strip[i + 2]] = COLOURS[ch];
+          strip[i + 3] = 255;
+        }
+      }
+    });
+  });
+  return lines.length;
 }
 
 /** Lower body (legs, satchel, tail base) relative to the ground, for lining frames up. */
@@ -338,6 +473,11 @@ for (const s of states) {
       strip[to + 3] = 255;
     }
   });
+  const ex = EXCLAIM[s];
+  for (const i of ex?.remove ?? []) {
+    const n = exclaim(strip, stripWidth, frameWidth, frameHeight, i, ex.mark.includes(i));
+    if (!n) throw new Error(`${s} frame ${i + 1}: no burst lines found to replace`);
+  }
   fs.writeFileSync(path.join(dir, `${s}.png`), encodePng(stripWidth, frameHeight, strip));
   const { loop, next, still, ms } = PLAYBACK[s];
   animations.states[s] = { image: `${s}.png`, frames: frames.length, loop, ...(next ? { next } : {}), still, durations: ms };

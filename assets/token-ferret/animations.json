@@ -2,7 +2,7 @@
   "name": "Token Ferret",
   "tagline": "No token left unturned.",
   "source": "reference.png",
-  "frameWidth": 216,
+  "frameWidth": 214,
   "frameHeight": 154,
   "groundRow": 142,
   "states": {

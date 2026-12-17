@@ -3,66 +3,66 @@
 // Token Ferret at one third of the artwork's size for terminals. Each character is a pixel; dots are
 // transparent, and trailing transparent pixels are left off.
 export const PALETTE = {
-    a: '#1e1116',
-    b: '#31191a',
-    c: '#401f1f',
-    d: '#46282a',
-    e: '#53241d',
-    f: '#463135',
-    g: '#592d29',
-    h: '#573134',
-    i: '#6c2d1e',
-    j: '#5e363a',
-    k: '#802d2b',
-    l: '#6b382d',
-    m: '#673a3e',
-    n: '#53484e',
-    o: '#6f3f3f',
-    p: '#963531',
-    q: '#87421c',
-    r: '#7e4231',
-    s: '#794643',
-    t: '#834c46',
-    u: '#5c5a69',
-    v: '#aa3d36',
-    w: '#924c32',
-    x: '#90514c',
-    y: '#a45532',
-    z: '#a5591e',
-    A: '#895e4c',
-    B: '#bf463a',
-    C: '#9b5850',
-    D: '#ab5a3c',
-    E: '#a15d54',
-    F: '#d25441',
-    G: '#aa6556',
-    H: '#946f5d',
-    I: '#b76739',
-    J: '#767a88',
-    K: '#bd7225',
-    L: '#b36e5b',
-    M: '#bc7762',
-    N: '#e26f5b',
-    O: '#ad8773',
-    P: '#d98325',
-    Q: '#c88269',
-    R: '#ca903d',
-    S: '#eb8c12',
-    T: '#d29175',
-    U: '#f1a120',
-    V: '#d59f82',
-    W: '#e6a83e',
-    X: '#e8ab89',
-    Y: '#f5b92f',
-    Z: '#dcb397',
-    '0': '#eeb693',
-    '1': '#f7c644',
-    '2': '#f2c29f',
-    '3': '#f8d568',
-    '4': '#f7cca7',
-    '5': '#fad4ae',
-    '6': '#fbdab7',
-    '7': '#fae0c2',
+    a: '#1f1116',
+    b: '#32191b',
+    c: '#451e1b',
+    d: '#3e2326',
+    e: '#4f2724',
+    f: '#4a2d32',
+    g: '#632a1c',
+    h: '#5b302c',
+    i: '#762b28',
+    j: '#5d3539',
+    k: '#6c382c',
+    l: '#673a3e',
+    m: '#8e312e',
+    n: '#703f3d',
+    o: '#4d4c5e',
+    p: '#863e18',
+    q: '#80422f',
+    r: '#784443',
+    s: '#a33a34',
+    t: '#834b46',
+    u: '#934c31',
+    v: '#765c51',
+    w: '#8e514b',
+    x: '#b84339',
+    y: '#a3551e',
+    z: '#a55635',
+    A: '#98574f',
+    B: '#a05c53',
+    C: '#c94d3e',
+    D: '#906754',
+    E: '#707281',
+    F: '#b66138',
+    G: '#a96355',
+    H: '#ae6f2a',
+    I: '#ac6b5b',
+    J: '#db5f47',
+    K: '#c97424',
+    L: '#ba725d',
+    M: '#a67d6a',
+    N: '#c67b65',
+    O: '#c98b37',
+    P: '#e38617',
+    Q: '#cc876e',
+    R: '#b9947f',
+    S: '#e6992d',
+    T: '#da977a',
+    U: '#f39e19',
+    V: '#e3aa43',
+    W: '#dda587',
+    X: '#f5b82f',
+    Y: '#eab08d',
+    Z: '#ecb997',
+    '0': '#f7c84a',
+    '1': '#f3c39e',
+    '2': '#f6cba7',
+    '3': '#f8d870',
+    '4': '#fad2ac',
+    '5': '#fbd7b3',
+    '6': '#fbdcbb',
+    '7': '#fae2c6',
 };
 export const SPRITE_WIDTH = 72;
 export const SPRITE_HEIGHT = 56;
@@ -80,52 +80,52 @@ export const ANIMATIONS = {
 
 
 
-
-...................................................KWWq........KR
-............................................c.....z3AfuHKq.....YYK...U
-...........................................eRRqlKqzizROuyU.....YW...Y1Y
-...............e..b.......................eWInJJaWqieqqIP.b....IW..R11
-.............ALGttMQC.....................RPnJJuHUqcbbbabb.....I...Y1
-...........CCQQQQMLMQQEr.................sRWdnnARzcjA0420AdsO.....U
-..........GLMMQMMMLLLQQMr...............CliKPPWKqct27665455ch
-........tGMMLGLEEEEEEGLQME.............dgjaezzwicM74XQX5556ZMTl.....lYY
-........CLMGELECCCtoxCELMM...........O577EeeccbcQ72ldlEGT57sLFko...DIUY
-.......GGGGEEECxxssoxttCGMs.........i664Xxelwbt054taOasL2662MD2L
-......sEGGCCEEssooooooosCEC.........47XQDbldccX55TsababX65555V75
-.....jxEECCCCtoommmjhmomsCx........T77TNBcrlbt554GxaaaA55565TZQ4..jHt
-.....mEEEEECCtommh....bmoxx........V76TNFcrrbL55TGLLGx55564T777V....u
-.....xCEEEECsjjjf......hot.........V76NNkdgghQ66XTLGE4665VT7667V
-.....CEEEECsjjj.........f..........g660Ncggdl076VLQMX666656654Vc
-....tCEEECtmmjj.....................M65XtggbQ2777XQ0555566552Qdf
-....sCCCExommmh......................A54HddH5566664655555400Tdff
-....tECCECsmmm.................ikk...bjThdm2544566555440XXVsdfff
-....tEttCCommj...............krBBvpbcertddbA252554520XXXXMjhjff
-....sxomxCtomh.......ew27Q..kBBvpikebkcdcddxVV22200XXXXXOdjjfff
-.....xomsttsohb.ffHV2444566OcvBvpiebekpgcdlxxxO000XXXXXXdhhfff
-....dxommosssmf..VZ25544454HgegkkkcappkplahtxA2400XXX00Ocffff
-....bssmmmosmmjcO45557642VArwwlcbajbrpppvvllmZ55500XXXXapcff
-.....bsmmmmmmmhZ6446654VHgglwwgbcbglavvvpvBBBmtZ540XXXjcvaff
-......mmmmmmmjA2246665OegrKRRicbbtMtbbpBBBvBBBvgg20XHgiBBcf
-......ommmmmmt4424566OlrR1USUWKewQQbccbpBBvvvvBBBkgekBBBF
-.......jommmhX6002254elRUS11YUYKDQokqgaclBBBvkvBBBBBBBBFc
-........oooos240X000Vcd1UUU53US3qAgrwldgceBBBBppvBBBBBFkb
-.........oojA54TLTXXHbbzUUS6SUU1icrlwbhsmdgBBFFBppvFNFib
-..........am40VxMCVXgDIlewzWU13zclllecoxxxMllBFFFFFFBpBa
-............20ECEEETgyyIIIwiecrbaegichxCEQXVQdiFFBBvvFN
-...........l0VGGEECsgyyDDDIIIIyrcecwbjxCM65XVTliFFBBFNe
-...........Z0GECCxtlryDzPPKyDIIIwbKebmxx45552VTacIFFFq
-...........OTECCCxmbDwyUSYPKyDyIc..bbsCV44444XAdgcNNPb
-...........HTCCCCxmbIwwWUSPYwDDI...bcsEX55544XdhjgaPc
-...........jZCCCCtoaIwyPUKSqwyDI...bdmxTVX555Mdhj..b
-...........aZCCCxomawyrlWWzryDDr...hhmEQGGZ5Zbhh
-............sxtsomjdbDyDrlryDyy...amdmEGGEEZZ
-............xsommmjhb.d..wyDyId...GsdhxxEECTaaa..h
-...........csoommjhhbaa....cg....bMTecmtxCCs.....h
-............jmmjhdbaa...........hGTXLbhjmtto..d.hj
-.............hjjfca.............faaAbafjmool..ddhlrb
-.............bmsxsoo...................hmsxtra..omwlc
-..............btxd......................oCxxt...hdla
-................a........................hcaa
+....................................................bd
+..................................................gVVHp.......HU
+...............................................H..VOhoDMp.....XXH...K
+..........................................gHVpkyVgpyOREjVc....XX...S0X
+..............eI.aa......................cKVfEEfHScggpHSHp.....V..H00V
+...........a.wLtlLNGq....................gXdEREnSyccbbaabeb....X..0X
+..........kINNQNNLLLQGtd................rg0qoovOKgbDT21ZQhnM.....X
+.........wLLLNNLNILLNNLw...............wtcySKSKyekT7664445rbD
+........ALNIGIGBBBBBGGQQD............ebejabyyuqct17WYQ24452LTk....kkXX
+.......tINIGIGBAAwntwBILLf..........hW77WbeccbaD46LejwGL16tIJmn...tHHX
+......rGIGBBBBwwrtnrwrAGLw..........1621LbkqheZ25QaDfhG1651TAT1
+.....bBBGABBBwrrllnnrnrwBGb........R62TJehccaI45YBabaaD55444W66W
+.....rBBBBAAwrlllljjjllnwBb.......k57TNCkkqefW55QBaaaf15555ZZRZ...vR
+....bBBBBBBBwrlljd...blltw........d77TQJhqqej14YLBLIIT5566QZ774g
+....nBBBBBBtljjfd......lrd........d76TQxehheG55ZQGIGW565TT6666W
+....wBBBBBtljjf........fd..........W61TzdhhdQ662IILT5666555421d
+...dBBBBBwnlljd....................k441Gdhbn1776ZLN444555542We
+...cBBBBArlllf......................r22Zdfd455666555444441YRn
+...cBBtBBrlllj................gixd...fvvefZ424455544421YYYrd
+...eBArBAtlll...............eqsxxsedbiAaebeR4152442ZYWWYYk
+...ewrlwAtrll......cdu114ehdxxxmiiibbmfbedtRT111ZZYYYWWWe
+....tnlntwtrjb...fD1242456ZjmxsmihccimibddwwwIZZZYYYYYWv
+....ttllnrrrnj..MZ42514244RtechmihagmmmsadtwAW21ZYYYYYRcc
+....htllllrlljbrQ54466411vkzukebadhqmmmsxinlI5541YYYYYlgi
+....brllllllllM62145541DkbkuuqcdbhraixsssxxClvQ421YYYIbsi
+.....jnlllllljZ115666TkhqHVOpcbbeNAebhxCCxxCxxihM1YQhgsxi
+.....anllllllW512266ZkqFVXPSXKgkNQjccbexCxsssxxCsheixCxJc
+......jlllllR62YZ124MhuXPS00XUSuNMhqgbakxxxxmmxCCCxxxCJi
+.......fnnnlR51WZZZYnhHXUU33XU3OthqquchdduxxxsmsCxCCxJib
+........fllj22YLWWYTbbcXUU5UUU0ybqkkkbnneemCCCCsmsCJJubb
+.........bfW1WBGITYLgFuckyVSX0OkekkqalwwwNwexCJCJJJCmxa
+..........bI1QABBBTkzzFFKzkebqdacghcdtABIWTQjgxJCxxsCJ
+..........hRYGIBBBAcFzzzFFFFzzqeebuafwAB26ZWTDeCJCxCJg
+..........I4NBBAAwrczzzKOKzzFFFubgpahwwT4442WTebsJJJJa
+..........b1IBAAArbzuuSPXPPuFFFg..balAN24444ZIfjdzJSb
+..........aYBAAAArbFuuSKXKXuFzF...adnAN444422tfjjbyy
+..........aRAABBtrazuzKSPPKqzzF...adjtZWY4552bjjfbbb
+...........vBABwnlaqFukH0yqzzFq...dflwNIGM45vffdb
+...........dArtrllfarzzzkkzzzFb...ldjwIGGBN2d.d
+...........rtnnlljjdadh.uzFzFh...cwedtwBBBBDaabdf
+..........brnnlljjfdaa..b.bub....wTralrwAABb..ddh
+...........fnlljjd.a...........hwNWQjdjlrrA...ffjc
+............dljjfdd.............aaqha.jllnt...ffjqk
+............ajntrnkd..................fjrwttbadjnuid
+.............atwjhcd...................hwArtq..bdfda
+...............aa.......................haaab
 
 
 
@@ -139,51 +139,109 @@ export const ANIMATIONS = {
 
 
 
-......................................................K
-...............................................Iw...K1rKOe
-............................................iRRRRRiKzPynnAq
-...........................................K1guJfq1iiqzWHR1b
-.................sd........................YlJJuuIUcleeeeiii
-..............blEGxGQQxb.................Ae1HfnfRPzbcstAsgbchg
-.............LLMTQQTMQQQL...............sxeqWTTPKqeoT45565VOlL
-...........oGMMMQMLMMQGLMM............HHHmbcqzzqqiV65226666MctM...H
-..........tEGLMLLEECEEEGMMG..........L5772ahbaccA72VxGLV455VTFc..nn
-..........CLLGGMECCxtxGEGMQ.........r750QtbdmamM75CcndCGV5ZvBBG.nbbO
-........ssEGGEEECxtoosCsxEGG........270NvbgecbV57XbanawX6674MM5VfAAHH
-........sCEECCCCstmmmmmmmoEGb......x67TNGbllbt55XGcaaat77777ZT5V.un
-.......gtCCCCCxmmmmmmdhjjjoCc......A66TNFelldX44QEEjbs57666VXVXO..uO
-.......CECCCCxtsjjjh...bhjmxb......A76TNgelbl055QTQLE26665T0554H...n
-......cEEECCCxoj.........jm.........674NcggbM575MLQE4667VX77662c
-......jEEECCtmmj....................s750dgdlZ6762LL25566777744sf
-......tECCCxsmjm.....................V40hdc045666445555666440Af
-......tCCtCxmjmj................FB....bobcV444566666655520XTdf
-......tCxsCxommm..............pvFFpi.blsccaV42556565500XXXodff
-......tCosCxsomc.......soLMs.pBBppkickkbechxT00200000000Xfffff
-......mCmotxtsmb...bQ6477466civvpkecckpicbsxACQXXXXXX000Afjfff
-......mtmmmssomd..Q2X556667OocbgkeebeppBpcottE02XXXXXXXOcffff
-......bsjmmmooojbHZ5566552HdwwldaaadivppvBkdxX5520XXXXVek.ff
-......bommmmmoojZ6246674OtcgwwredadtbrvvpvBBeLV6520XXXLbpc
-........omjjjjjl200255ZsiqKTWrecdjMMdavBBvBFFBplM20XQAgpvc
-........omjjhhAZ20225ZlwP1USSYRixMQjcdcvBBvBvBBFplAslwvvv
-........cmmjjhT422044HlzYKU1YUYYwQClrlbcvBBvppBFFFFFBBBF
-..........oomO6202000heIWSS4YYU3iCirrlcgceBBvvkvBFFFFFFw
-...........ooV40TVXXQbeiWUU5SUU1icrrrbhtogdvBFpkkpBFFFyb
-............l50MCLTXHlwlbqPKUW3KcglllftCCxtgwFFFvBBBFkq
-............s2TCxxETdqryIDwiierbbcgibmxCEV0TggFFFFFFpBD
-............O0QCCxCCbDwyyIIIIyDiegelctCET66XVQdvFFvvFNe
-...........a6VCEECCtlDDIRRKIyyyDlawactEM57650XLbpFFFNp
-...........m5QCCCCtcywyWRWPRyywD..bbcxE256655XscbpPPyc
-...........m4GxxxxsbrwrWPYPUwDyD...hjxL445555ZcjlezPe
-............OLCCCxsawwrKUSPIwyIe...hmxM2T0445ohmlbbe
-............AOxCxtscwyriiUzryDI...adjxLXMGX5Vbddl
-............axstsoohbwwyyllDDDI...bmdsHGCCC0Od
-............htmmmmmj.aa.e.yIDy...cHtcotxxxCVh...dd
-............oommmjjhbaa....cla...gTTH.osxtxx...ddh
-.............mmjhhf.............hDMVQhjmtoto...dhh
-.............hmjhdba.............laGs..mooooa..dhlrt
-..............hoxtto...................mosxwwaadhlrr
-..............bmEoA.....................jxxrgraaaddca
-.........................................aaaa
+.....................................................Ok
+..............................................Hu...H0kHRe
+...........................................gOOOOOgOyPzooDq
+..........................................K0eoEfp0gppHVHO0b
+................rd.d.....................cXkEEEEDSdkcccgggg
+.............dkBGwGQQwb.................kc0DfofOPybdrtwthbdje
+............IINTQQQLNQQIb..............rAeyVTQKKpenT24564WMlL
+..........nwLNNQNINLNGLLNc...........eMMlbcpyyppgW54125666Mbte
+.........tBIINILGBABBBGLNG..........I5671ajbaddD6ZTwGLW245TTJd..vn
+........rAILGGLBBAwtwGGGLNI........n75ZQwbenalM74BdrdBGW5YsxxGcvbbM
+.......jrBGGBBBAwwnnrArwBGGe.......Z7ZLxbhebbT47WbaoazY6662LL4MfvvMD
+.......rABBBAAArtlllllllnBGb......w67TNGakkbt45YGdaaat76666WQ4W.v
+......htAAAAAwllllllffjjjnBb......w66TNJekkeW44QBBjbr47656TWWYM...R
+......ABBBAAAtrjjjd...bdjlwh......w66TJhehbkZ44QQNIB26655TY442I
+.....dBBBBBAwnjffb......jlf........672QdhhbM465LIQB2566TW66651
+.....jBBBBBtlljf...................r65ZehekZ6661LL14456667724e
+.....tBBAAwrljl....................dv2ZfebZ4556622444555522Yj
+.....tBAtAwlllf................CCf.d.bnbcR22445655555441YYTd
+.....tAwrAwnllf.............cssJCmhdbkncdaW414454545YZYWYn
+.....tAnrAwrnld.......rnLMr.sCCmmigbiibedhATYZ1ZZZYZZZYWd
+.....fAlntwtrlb...bQ6266265hixssigccimgdbtwwAQYYYYYYYZZA
+.....ltlllrrnld..W1W445656MncbgmgebgmmxmcntwDY1YYYYYYYMc
+.....brllllnnnjbIY4456541DeuqkeaaaeismmsxkewW441ZYYYYWcm
+.....brllllllnjY6146664MtchuuqedadtbmsxmxCCcIW641ZWYYIbmc
+......fnljlljjh1ZZ145YrgpKTVqebejLLeasxCsxCCCqkM1YYQDhssc
+.......lljjjjDYZZ114ZkuO0UPPXVgwNNjbedsCCsxxCCCskttkussm
+.......blljjhR211Z22DkyXKU0XSXXuQAkqkbdsxxxmsxCCCCCCxxJc
+........fnllM51ZZZZZheOXPP4XXU3iAgqqkdhcgxxxsmsCCCCCCJu
+.........jnnT2ZQTWYQbekXUU4UUU0gcqqqahtnhdsCCsmkmCJJCzb
+...........k4ZLAIQWDhukbpKHUV3KchkkkftAAwwhuJJCsxxCCipb
+...........v1TAwwBTeqqzFFuggcqbbcggblwAGTYTeeCJJJJCmxF
+...........RZQAAwAAbzuzzFFFFzzkehgkdtABT66YTNesJJxxJJg
+...........5WABBAAtkzzFSSKFzzzzkauadtBL4664ZWIbsJJJJs
+...........4QBAAAtczuzSSVPVzzuz..abdwB155544WrdbmJPyc
+...........2GAAAArbquqVSXKSuzzz...hjwI244444ZdjkeySc
+...........MIAAAwrauqqHUPPFuzFc...flwN1TY244nflkbbg
+...........vMAAwtrduzkipUyqzFF...afjwIYNGW4Rbfdd
+...........awrwrrnjbuuzzkkzFFJ...blelDGBABZRdd.a
+...........htllllljfadec.zFzz...cItbftwwAATf..ddf
+...........jnlllljhdaa.bb.bka...hTTtdnrwtwr...fff
+...........flljjjdd............hzLTQjjltntn...ffh
+............jllfdba.............kaGv..lnnnna..ffknh
+.............jnwtthb..................lnrAuqbadhkqkh
+.............blBnAec...................lwwqhqaaaeeca
+...............dbb......................aaaaa
+
+
+
+
+` },
+            { ms: 900, art: `
+
+
+
+
+
+
+....................................................b
+...............................................deHSHyzg
+..........................................eVHOHdOpSufoHy
+........................................e0OtofqOgggHVHqPc
+.......................................ePOfEEohXhqeccgppp
+.......................................d0HoEfkVybbbbbcebedl
+......................................rhpSSVOHuccBY7761YnnDk
+...............rBIrwGww..............jjebpyFypbeY5755442YlkA....M
+............dwtNNINQQLwwh..........D771edbcbccM1YQNNW1246TRB...R
+...........nALNNNLNNQNLQLw........A652ZdqkueA17YBBAAGQW6MNQGD.M.av
+..........hGLLLIIGGBBGGINNn......I24TLkbhcbk176LGBBwBY667TCL2cbEnvv
+.........lALLGBIBBBwttBBGIIh.....G7YJCkekhbQ21QtntncN55666R44M.v
+........bABGBAAAAwtrnrtntBIA.....26WJJikkdkY4YGthcrN55555QQQYR..R
+.......aABIBBAAwlnlllllljnBId....55YNCieebI24TLNQQT66661T1552r...R
+.......nBBBBBAwnjjjjjfjllltI.....W71QCbeebT461TQQQ2666WZ6555Z
+.......wBBBBAAttljfdd..bjlnj.....b141CbeenW565YIL15556566665D
+......btBBBAAwnljfd.....bll.......dZ2ZfhdZ66555T4445555554ZM
+......dAAAAAAnllj........f.........dvZehM42245555555441ZYWe
+......nAAAAAnlljb.................ddrdeehZ22226454541ZYYMd
+......tAAwAwljjj.............bsxmkddhfeejMT122111YZZZZZD
+.....brwtlAtljjd.......hhh.dqCssmmeciaebtABQYYYYYYYYZZM
+......hAtnwrljjb...fjDI274DeCxsmgcbcmmedqAAATYYYYYYYYWh
+......eAtnttrlld.bMYZ255675vcismccammmmshdnI5551YYYYYMic
+......bwrnnrrrlfarQ2Z44444wcqcbaadbimmisxxgnY67621YYQbiq
+......bwnnnlrllnQ6245442MnguuqkcbajbixsmsxCCCmt651ZMfgsm
+.......nrlllllfn1Z26551qebDqypbbdDMkaisxxsxCCCxxihimxCJg
+.......brlllllw4ZZ1454qqpVPPS0FgzNMedbexCxxmsxxCCCCCCCJb
+.......bjlllllW411Z22QhuSUUSUU0KzNwqkdbesxxxsmmxxCCxCJc
+........dnljjR51ZZZZZDkLXUX30UP3pIquubhhdexCCxmmmxJCCcb
+.........jnlfY1YQWWYWccpUXU7UUP0gcqqubrtkdeuCCCxxCJxiub
+..........dlD1ZNGLTWNkugcpUVPX0HcehkbhAAAAGhgxCCxmmsCi
+............r1NAwwITcquzFFkgqbpcbbdpatABL2WTrbgCCxsCJg
+............RWILAAAQczuzzFFFFzqgcbcgfrAGY52YWQakzCCJub
+...........aZTBBBBBwhzzFKOKyzzzFgaedhtAQ4442ZWdjhJJJc
+...........bZNBAAAtlqzzOUSPKuzuFb.belwA222224MdlfbKc
+...........bYBAAAwnduzqVPXKVuzzp.hajnBQ222222Dfhhbe
+............MAwwwtndzuuOUUPFuuza..alntY1RY442dfhfba
+............vBwwtrrdzuqqOVyqzzqc..bjltTTILZ6Dffd
+............bAttrrnjdwuzqkuzFFq...bjfnIBGGN5lf...b
+............ntrnnnljd....zFFzFb..bDrdnwABBGRaabdf
+...........drnllljjfda...c.bb....fQTfllAwAAbadddb
+...........alnljfff.............kLQWnflrrww..dfjb
+............jnljdb....d.........fdfI..lllnna.fjrld
+............bltwtlb...................ajlwtqb.nktqa
+.............dABhhj....................jtwkqnadbha
+..............dd.b......................aaaaaa
 
 
 
@@ -197,108 +255,50 @@ export const ANIMATIONS = {
 
 
 
-.................................................KUKqy
-..........................................KWKRKcPqUwfuIz
-........................................e3RwnfrRiiiKWIrSe
-........................................PRfJJngYgrecciiqi
-.......................................c1KnuflWzbbbcbcebecm
-......................................xlqWRWPKqccCZ7762XmoG
-...............sCGsGGLA.............ajhebqzzzqbeZ6765554ZmlM....J
-.............EtQQLQQQMtxl..........A772dcbcbccM2XTQMX2456TTE..jOn
-...........rGLMMQLMQQQMQME........A6540crlwex27XCECCETX7OQQGA.O.nu
-..........gGLLMGGEGEEEGGMQo.......25VNlcgcbl276LEEExE0677VBL4efHnuA
-.........sCLLEEGEEExttECGLL......G7XNBldlgbQ42TsotocQ66676T55T
-.........CCGCCCCCxtsostosEGC.....47XNFlllclX40GtgcsM65556QQOZVfuu
-.......bxELECCCxmommmmmjjoEL.....660NFkegbL45TLQTTT67662V2554sfffn
-.......oEEECCCxojjjjjhjmmmtL.....L72NFbddbV562TTQQ4677X266652
-.......xEECCCCttmjhcc..bjmot.....b252FbgdrX676XLL26666676666H
-......btCCCCCxomjdc......mm........Z40dgcZ66666V55555555550Odf
-......dCCCCCxommm..................bAZggO544556666655522XVddff
-......tCCCCxommjc...................Hdddg2444465656520XXOddff
-......tCxtCxmjjh.............bpBk..bgfeelOV244222000000Hdff
-.....bsxtmCtmjjc............eFvpkigckacbtxEQXXXXXX0000Ldjfff
-......gCtoxsmjjb...b2HG475AeBBvpecbcppgcrCCCV00XXXXXXXgjjff
-......lCtottsmmc.cOZ2456776AekvpecakkkpvgdoL56620XXXXOkcfff
-......bxsoossomdasQ4255555AercbbacbipkkpvBeoZ676420XTbirff
-......bxooomsmmoO6455554OoiwwrlcbahbkvvkvBBBFpt6520Hfivka
-........smmmomdo2046652rebArzqbbcAOlaivBBvBBBBBvkgipvFFi
-.......jsmmmmot5202555rrqWSSW1IeDQMdcceBBBBpvvBBBBFFFFFb
-.......bhmmjmmV522044OgqWUUUUU1KyMArlcbdpBBBvkpBBBBBBFc
-........domjjO6202000AlIYUW31SS3qLrwychgcgvBBvpkpBFFBeb
-..........omdZ2XQVX0VcciUUU7SSS1icrrwbstlcewBFFvBFFBkwb
-...........mH20MGLTXQlwibqSWSY1IcgilbgCCxCGhiBFFBkpvBk
-............s2MCxxLTcrwyIIiiqbqcbbcqatCEL4VTsbiFBBvBF
-............VXGMCCCTeDwyyyIIIDricbegdsCEZ640VOalDFFFw
-...........b0TEEECCxgyyIPRPyyyDDiaechsCQ55540VcjgFNPc
-...........b0QCCCCtmryyRUPSKwywIb.bdmxC444444OdmgbK
-...........bXExCCxocwyrWSYKWwyyq.gahoET444444Adhgbea
-............OxxxxtocywwPUUPIwyya..bmotX2T0454chhdba
-............AExxtsscywrrRWzqyDrc..bjmtTTGMZ6Adhcb
-............bCstsoohcDDyrlwDDIw...bhdoGEEGM6jdcc
-............mtoooomh.....DDIyDb..bHscoxCCEEOaabc
-............soommjhdda.....bc....gTThmmCxCCbabcdb
-...........aoomjjhf.............lLQVodmosttabddj
-............hooj................ddgL..jmoomacdjsrc
-............botxxmb...................ajmxwrbdoltra
-.............cCCo......................jtxlroacbha
-.................a......................aaaaaa
 
 
-
-
-` },
-            { ms: 900, art: `
-
-
-
-
-
-
-
-
-
-.................................................KWzKz
-..........................................eWRWKeqz3AguAK
-.........................................YKfdfzPqiiKRRtKq
-........................................1znJunlUereciillqa
-.................QC.dGh................g3qnufrWqacghgggbbbs
-..............gGMCLQQMAl.............lCcP1RRRKqcLT45660VegMe
-.............EGMMMQQMMMMLL..........roreiqqqricV05555665Zbgs....n
-...........oCLLGLCEEEGGGMMt.......lM67VggeeeegV50QLT24555QLg...Hj
-..........jCGECGECCECCEGGLGt......Z742Valrgct24VQMLGGV25GNNw..fcfn
-.........dCEECCCCCCtssCtCELt.....A74TDccbcaE572LGLCEG455ZQFVT.HHnOO
-.........xCGCCCCxsommmmmmsEGg....07TNBcggceX55Tsdabr255556M65..n
-........tCCCCCCsmmjjjjjjjmCLo....77TNFcllbL55XxodhmQ65555QVT5X.HO
-.......gCCCCCCCtmjhddbb.jmoGb....77NNBeggdV66QMMQMT6665XT4542....H
-.......lCCCCCxxmmjdb.....joo.....T5XNlegccX77XQQMQ566VT05544Z
-......axCCCCxsmmm.........j......x45XhggcL4662MGQ45566666554l
-......gxCCCCtmmjf.................H56Ohgg676555T4455566652Vff
-......sCCxxxmjjj....................ZohsZ555565555555450XThff
-......tCCoxxmhhf..............bc....scheA254554545420XXVscff
-......tCxsxtoh.........oj...ekvBpk..rchaTV04220200000XXdjjff
-......txsoxtsmh.....HAM54HZeFFpkkicpgbgcttxQXXXXXXX000Ajjfff
-......htsmottomhb.lV2566676ovBvpeebkprcgtxxQ20XXXXXX0Vbjjff
-.......tmmmoosojoOZ4555566lhceppebekkpvvetC5774XXXXXXdldff
-.......tommmmoot66445542VllrrlgbabbkpkkvBvjZ27740XXXOapaff
-.......osmmmmmmx5426654oeerrqlgggmrbkvppvvBBklT52XXObkveff
-........ommmmmG7426565grqWYSP1qglMEbcvBBpvvBBBkkijjipBv.f
-........jmjjjjZ624455Olz1SUUSS1qxLseebvBBvpvBBFFFFFFvvk
-.........hjjjo5222444jrR1SU63USYgxewlbbpBBBBppvBFFFFFya
-..........jmo440XT020gbzWUS2SSUYabrwrcmcgvBFBpkkpBBFFa
-............t50QGCX0Olwcbz1YSY1KbglrcjtsogiBFFBvwFFvib
-............42TECCLTtrwIIyecwyqbaceratxCOTLgvFFFFFvpB
-...........j4XMMEEEGbDwyyyIIIwibcblchsxL22VTreFBBpvFi
-...........h4XLEECCsbIyDRWPyIIINra.bgsxV52XVVgbFFBFPb
-...........OXGCCCxxheyyWUUPRyDyIc..dgtL444452ddgpPPi
-...........f2Cxxxtodyww1SWKPqyDI..agdsG00445AfhgczKa
-...........aXxxxxsohwywKUSSzwDDe..bddsLVEV44oddcbie
-...........aCsxttood.DrrzzqwyDDc..bjhsECCG25bdcb
-...........stssommmj..ryyIwIDDD...hscjxxxCQAdbb
-...........toommmmhh.a...lDIDw...aLMdhmxxCCbbbcdd
-...........hmjjjhh..............bDQVOdmoxsCbbdddj
-...........cjjhdba..............baaQl.mmmmlaaddhrr
-...........ajottjl.....................jmswrebdmrwla
-.............txdo.....................acoCgrraabfjb
+.................................................pVHHy
+..........................................ySQVHcpy0weoDH
+........................................gXHfddHPpigKOOvHp
+........................................0HoEEokUcqecggkkpa
+................cNttehc...............eh3qoofqVyadhhhhhbbbh
+..............hGNAINQLwnb............kAcK0VOOKpcIQ2555ZWehLe
+............fBGLLLNNNNNLLA..........nnqegpppqgcRZ4444555Ybht....v
+...........nALIGLBBGGGGILLt.......jL67WhhegcchW4YQLT12444NLg...D
+..........jBIGBIBABBAAGGGLIt.....nZ741Takqhbt12TNLGGGTZ4GNJuh.fbo
+.........fABBAABAAAtrrAtAGLt.....w74QzdbbcaB461LGLBGG244YQCWRbDvvMR
+........fwBGAAAAwrnllllllrBGh...cZ7TJxdhhccY44Qrdaaq144445L54n
+.......dlAAAAAArlljjjjjjjlAIn...c77TNCckkbI44YwnfflQ55444QTQ4W..R
+.......hAAAAAAAtljjffbb.jlnIb....76QNxeheeT55NLNNNT6665WQ2421r...v
+.......kAAAAAwwlljda.....jnl.....T5YJnehcdY67WQQLN566WQZ4444Y
+......dAAAAAwrlllf.......jj......w25WjhhdL255ZLGQ24555666442h
+......hAAAAAtlljf.................D45Mhhh565444T2244556551Tk
+......nAAwAwljjj....................ZnhrZ45555544444444YYQh
+......rBAnwwljjf..............bc.df.rbheD14244452421YYWWta
+......tBwrAtnjfd.......nl...emxxmgbeqdhaQTZ211Z1ZZYYYYWe
+......rwrnwwrjjd....vDM42IYeCCmimibshbhdttwNYYYYYYYYYYw
+......jtrlnttnljb.lW1556666nsxxsecbimqdhtwwN1ZYYYYYYYRb
+......btlllllrnjnRZ2444556khcemsgbcmimssctA4762YYYYYWfke
+.......trllllnnt66224441WkkqqkhbabbmsmmsxsjYZ762ZYYYQamb
+.......erllllllA4216552negqqpkheelnbmxssxxxxikR41YWMbisb
+........nlllllI6215455eqpVXPO0yhkMGbcxxxmsxxxCmiijjisxsb
+........jljjjjZ614255Mky0PUUPU0pAIreebxCxxssxCCCCCCCxxm
+.........jjjjn4111242jqO0US53UPXhweukbamxxxxmsxCCCCCJza
+.........bjln22YYQY1ZhbyVUU1PUUXabqukdlchsxCxsimmCCCCa
+...........jj5ZQIAYYMkucby0XPX0KbgkqdjtrneiCCCCsuCCsib
+............21TBABIQtkqFFzgcqzpbaceqatwBMQIhsCCJJCsmyd
+...........j2WLLBBBGbzuzzzKFFugccbkcjrwL11TTncJCxmsJg
+...........f2WIBBAArbFzFOVKzFFFLqa.ahrwT41YWTebJJCJKb
+...........MWGBAAwwjezzSSUPOzFzFc..dftL242241dehmJPg
+...........f1Awwwtnfzuu0PVKPpzFF..afdtGYZ224DfhhcyKa
+...........aYwwwwrrfqzuHUPPyuzFg..aferITGT22ndfd.ge
+...........aArwttnnfkzqkyypuzzFc..bjhrBBAG14bdd
+...........fwtrnlllj.fqzzFuFzFF...jrbjAwABNvd
+...........rnnlllljf.aa..kuFFu...aLNdhnwwAAb...ff
+...........jljjjjfd.............bAQTNflnwrA...dfj
+...........djjjfba....d.........baaQj.llllka.ffjqke
+...........afnttjh....b................jlruqe.flquka
+.............twenh....................adrAhqqaabfjb
 .............aaaaa.....................aaabaa
 
 
@@ -313,51 +313,51 @@ export const ANIMATIONS = {
 
 
 
-..................................................ca
-............................................ab...PWRzy
-...........................................RWRWclKRAfuKl
-.........................................KWlcaqWriiKPAA1
-........................................PYmJJugWelgeeiiqi
-........................................1ynJnnWzcacegggbbo
-.......................................lqPrHWKIemQ06664VAdGc
-.....................................ajdbqzzqiet266266670oxb...fH
-................bLrgoox.............G77oaeggcbx42GEGT257ZX0k..An
-..............ssMLMQQMGlb..........4764Hlrlbo06TgfgxGQ67CvNQmdcff
-............gGLMQQMQMQQQMr........H72TGbcbegX77EanagG46662G7ZbOHbVH
-...........CELLLMLEGGGGMMQs.......25NFkaggcA77XEaaaaV66664L04mHH
-..........CEMEEEGEEExxGLLMQr.....g74NNDblgbZ65LCtabE66672X4C4...O
-.........xCGEEEECCCtsoCtxEGLa....g74TNkggcG452LTMLQ5666X2776V....O
-.........EEGECCCtoommmoootCLE....e77XNgggbt56XELLG4776T46665H
-........tEEEECxsmmmmmmmjjmtEG.....Z74QaddcT776XLM6666666652L
-........CCCCEECtmjjc....jmsGE.....bZ60MdbV6777706556666600Tc
-.......aCCCCCCsomhb......oss........A2jgA555666566555522XHcf
-.......sCCCCxooomb.......jm.........bHbdmA5254656452XXXVsfjf
-......cxCCEEtmmm....................oodgbAX200202000XXXdfff
-......cCCtCCsmmj..............evvkbbkcdgdtEtQX00XX0XXXHcff
-.......xxsCCtoom...fffbb.A...wvvkkibkkccgsttO220XXXXXXbcff
-.......ttotxxsom...aHc26X6ZorFFpkecgkpvkggoC57620XXXXoiiff
-.......otmosxtsm..fG2565666ZbikvkickkkkpvpkiHZ7622XXTdkkff
-.......otmmmssss.H66555555VgwlgbbbbbippkpvBBBsgZ40XMevvidf
-........tmmmmjosL5456554jjclrwrdecLrbkBBBpvvBBBBkebiBBFef
-........hsmmmmgE5245542rsiR1SldcctVtcceBFBvkkvvBBBBBBFBbf
-.........smmmmt5422454tlK1SSS1UqGQQegcackBBBBkkvvBBBFBb
-.........jmjjgO4000242dyYSU441UWtMcqiddgdcvBFBvkpvNFpea
-..........jmjAZ0XV000rci1SS4SSS3clllqbssmtdkFFFFFNNvvFb
-...........jjO2XQVQXVewliKY1SSSYrcqqggCCCMTmepFFBppBFF
-............aZXMMEGVxlwIqwcaIWPqbdgwasCEG60VQAbFFBBFFb
-............b2VECCCGlwwyyyyyqeebabewdoCCX550VTccDFFFi
-............O2MGCCCxcDyyIKRIIIIIwcibhmxL45552XcghINyb
-............OXCxxxxoeDwPUPPPDDyIbb..joCV55567Ocjh.Kb
-............jXxxxxthrDwYPYPUwDDy...hmsM2V5665Hhhga
-............aVCCxxshwwwISSSKwDDe...hmsQXGX552dd
-.............sCCttohswwrKWzwyDy....jhsGCCCT6Add.dd
-.............tttsomh..yyDrrIIDD...bhbmtCCCEO....dh
-............otommmjh.a...yDIywc..aGEcdoxEEG..a...ha
-............bmjhhhh..............sTXAdmtxtC......ga
-.............djhh..........a.......L..josto....dhmw
-.............afjotro..................dmsCxC...dmtrwr
-..............bjxCm....................dxErty....ocob
-........................................aaaaa
+.................................................ca
+................................................yVVHu
+.........................................cSVOXckHSDfoHk
+.......................................cHVkcapVqggKSDDV
+.......................................pXlEEohSgkgceggpc
+......................................bXzjEovSycadehhebbnl
+.....................................nkpSqDVKHenQZ5552WDfGd
+....................................bjfbpyypget15616666YnAb...E
+..............dbAqhnnhd............G77nacggebw21GGGQ146ZWZm..vd
+.............rrNILQQLGke.........h4764MkqkanZ6QhfewIQ66AxJNtdddd
+...........hILNNNLNLNQNLq........D71TGbcbehY77BaoaeG45561G7YbMMbRE
+.........bABILINIGGGIILNQr......gZ4NCmahhbA67WBaaaaW55552LZ2dED
+........dAGNGGGGBBBwwGIINQn.....g62NJCahhbY55IBtaaD55661Y2A2D..M
+........wAGGBBBBAAtrnAtwBGLc....h74TQmhhdG241LTNIN4666W1665T....R
+.......tBBGBBAAtlnllllnltALn....e76TNehhbt45YBLLG4776Q25664M
+.......tBBBBBwrllllllljjltGB.....Y62QaeecT676WLL5566665541I
+......hABBBBBAtljjdf...jlrIB.....dZ5ZLebR56676Y55555666ZZQb
+......hAAABBArnljb......jrrd.......D1jew455556555555411WDd
+.....drBBBBwnlljb.......fl.........bDbelv5152546241YYYWr
+.....cwABBBtllld...................nndebwW1ZZ1Z1ZYYYYWd
+.....cAAtBBrllj..............essibbicdedtBwQYYYYYYYYYD
+.....cwwrAAtnnl.........D...uxsmiibmicchrtwM11YYYYYYWbb
+......rtlwwwrnj....DkZ6W5WnqCCsigchmmsmghnA4661YYYYWnii
+......ltlnrwtrj..jI1554566WbimxiicimmimssiiIZ7611YYTfii
+......ntlllrrrrfM55444444WhukhbbbbbissmsxxCCrhZ4ZYMesxi
+.......tlllljrrI4445542jjbkquqeedIqbmxxxmxsxxxxmcbgxxCe
+.......jrllllfB4124541qnkO0SkebdtRtccexCxsmmsxxxxxxxCxb
+........rllllt4211242tkK0PPPXSqGNNeecacmxxxxmmssxxxCxb
+........fljjfM2ZZZ121ezXPU41VUVtLdqkeeeecsCJCsmmxJJmgb
+.........jljDZZYWZYZqcp0UP3UPP3ckkkpbrrltfiJJJJJJJssCb
+..........jjM1WQTQWWeukgKXVPUUXqcqphhAABMTlgsCJxmsxJJ
+...........aZYLNBGTwkuFuucaHVKpaehuarABG5ZTQAbCCCxCJb
+...........a1WBBBBIkuqzzyzzpcebabeudnAAW44ZWTdbFJJJgb
+...........R1LIAAAwcFzzKKOFFFFFucgbflwI24441WdhhFJzb
+...........RWBwwwwneFuKSKPOFzzFbbbafrAW45566MbjfbHbb
+...........jYwwwwthqzuXPXKSuzzz...dlrN1W5555Dfhfbba
+...........aWAAwArhuuuHPPPOuzFc...dlrNWIW551df.db
+............rAAttnjnuuqKVyuzFz....jfrIBBAQ5vff.dfe
+............tttrlljahzzFqqFFFF...bjbltAABBM....dfb
+...........dtnllljffa...zFFzuc..aGBddnABBGh.a.ddfa
+...........bljjjjff.....a...b...rTWvfltwtA....dfha
+............djjfd......baaa.a.....I..jnrtn....dfluu
+............afjrtqkd....b............flrAAuk..dltquq
+.............bjwwlhe..................fwBqtz....ndnb
+...............aaa.....................aaaaa
 
 
 
@@ -383,45 +383,45 @@ export const ANIMATIONS = {
 
 
 
-
-.............soLLsGLMtt
-............EMMMLMLLMGLE
-..........tEMMLMLGGLMMQMD
-.........oGLLEGLEEEEGGLLQL
-........hEGLEEEECCxtoCCCGMG
-........CEGCCCCxssmjjmjtxEMe
-.......ECCCCCCtoomjjhjjmoCLC
-......hCCCCCCstoomjjcdjjmsEG
-......hCCCCCxsmmmh......jmth
-......sCCCCxojjj........hms
-.....lCCCCCsjjj..........o
-.....gCCtCxmjhh
-.....exxmxxojjh.f
-......ssjsxsmm.ffff..........v...ewe
-......stmossom..fff...qZr...BFBe.BFF
-......xommoommj.ffAV666664LvBppBgBvB
-.......tmmjjjjjjaO46667772TeBvkkkpBp
-.......smjjjjjjd6055566ZOwxrlppeecibgr.cLLILw...tMi
-........mjjjjjjZ5665TigrIDxwececkBBpggCMMDwKIrD.P1WK
-........hjmjjhH445VqK1WIrwlggecpFBibgsEGlKYzqRyiWInqK
-..........jjjo702VgUUSSYKidrmgeBBklO7Ogty1qJudKKqRuJzb
-...........jhH6X40eYU331UzxxwjlBkt66664gzYnJuuyqqKPuz1
-............c5VLTsiPYW1SUzlewlvvi74XTXZoi1yffAWigbiSUc
-............gXLGiDDlzYUYSqeqibvpV7XNBgtecqKWRWzbbbcdccC.......1
-...........a4QCxlDDyIqrqiceiebvk67XFBgdegciqiicsEGGxmcL......11Y
-............0CxogDzWPyIDL.ixbckkM6TDldgdlgeeerEMMLLLMj......Y1R
-............GCxgwwUKUyIII.rchhgks5VrdllgbhCGZ6765XVQVZ......1W
-............OxxcrwWUPwyye.ebjAdkcHXgglgctQX46767654440b....YR
-...........ftttggywzqyIw..ccxVtkiddggddCX222QGGQZ5554ob..........q
-...........omomhddwywIIe..bmQ5MgkcggehOX420LtnflQ266Vb.........WYU
-..........dmjjjjhh.myDwl.cbCMX0siecA404665MGgnaaLV50Xg.......W1YYY
-...........mjjjjh.....lhddctEEXTciccM56665TMEbaaL2607T
-...........mmh...........HjsCCGHa.kkG455560MMGAV455664A.nun
-...........mmh.............ottoh...kgAX44554TV555554LNNef
-...........mool............mssoc......co245566766655xBwc.n.n
-...........bomdd...........dottxj..aa.dcdcHVV276T6654pd
-.............................xgtha..aabaa....ntAVZAbb
-.............................aaba
+................A
+...........hrnLLrGLNtt
+..........jBLNNLLLLLILw
+.........tBNNLLIGGLNNNNBr
+........nGLLGIIBBBGGGIINIw
+.......jBGIBBBBBBwtnAAAING
+......hABGAAAAwrrlljlltwBLe
+......wAAAAAAtnnljjjjjlnBLA
+.....jAAAAAArwnnljjdfjjlrBG
+.....jAAAAAwrlllj.....djlth
+....dtBAAAwnjjjf.......jltb
+....hABAAArjjjd.........n
+....hAAtAwljjf
+....ewwlwwnjjj
+....errjrwrlld.............es.dfgsg
+.....ltlnrrrlf.....dcpZq.dkCJxkdCJJ
+.....rnllnrllfb.bvW665662LsxssxgxxCm
+.....etllljjjjfaR25566661Rcxsiiimxqb
+......lljjjjjjf6Y54455ZMuAqimmggcgbhqbcILLFu...tLg
+.......ljjjjjjY5554TghqFFAuebecmxCmehALLFuHHqupK0VH
+.......fjljjhM225TpH0VFqukhhebsCCibhrGGkHXHuOziSHopK
+........djjjn6Z1WeSUPSXKkenlfeCxmkM6RhtzXpEodHHpSoEyq
+..........fhD6W2ZeXS330Uywwujkxit66562hyXoEEoHupHOoyy
+...........d5TITrgPXS0PUykeukssg72YQWZng0zffvVkhbkPSg
+...........hYIGkzzkyXUXUuepibxmR7YJChtccpHSOVybbbcdceB.......0
+..........a2QBwkzzzFqqpgcgkebsi66WJxfeeecgpggcrBGGwldI.....H00X
+...........ZAwnhzyXKyOFkegwbdmiN5TzkehekeeeeqBLLLIINld.....XXX
+...........IAweuuXKSzFFLkibhfhir4TkekkhbhAGY6754WWQTY.....V0S
+...........MAwcquSUSuzzggcbjweicMYhhhhdtQY2575764222Zb....OO
+..........ftttehzuypzFueebdwWtmifehheeAY111QGGNZ5442nb..........u
+..........nlnljdeuzuFFeheblQ5MemehhehMY21ZItofnQZ55Tb.........VXU
+.........dljjjjhf.lzzuhhdbANYZriedv2Z2564NGeoaaIW5ZWh.......V0XXX
+.........dljjjjj.....khhectBBWQdiccN55664TNBaaaL15Z6T
+.........dllfff.......abDdrAAGIahmiD24456YLLIAT445562D..v
+.........allhd.....b......nttrj..eiewY22444TW454442LJNe
+..........lnnhb...........lrrnd....bbdn144456665544wxuc
+..........bnefe...........dnttwj..aadedddDWW166T5542se
+...........................hwhtha..aabaa.....aDWWwbb
+............................aaba
 
 
 
@@ -441,46 +441,46 @@ export const ANIMATIONS = {
 
 
 
-................bbb
-.............LGCxLMG
-..........GEMMMMMMLLMEr
-........oxLMMMLEGGMMMMLl
-.......lGLLGGLEEEEGGLLQMC
-......jCGMGEEEEEExsEEEEGL
-......jEGEEEECssoomoootxLt
-.....jECECCCCtmommjjjjmtEG
-.....sECCCCCtsmmmj..jmmoxG
-.....CEECEExsomj......jmsA
-....oCECCCCmmjh.......doo
-....mECCCxmmjj
-....lCCtCtmjjh.ffff
-....xCCsCsomm.fffff
-.....xxoCtoom.ffffff..f...........kp
-.....Csossooj.ffffcOTQ72OObeBBvk.pFF
-.....xsmmommjfbfjO75667777ZeBBkpgFBFk
-.....stmjjmmmjhOV555666666Vskvvkiviw
-......ommmmmmjh47666665ZVwEDeippbegb...jGQQAo
-.......ommjjjs655677TrsewDDyrcccvBviloLLLLIqItj.K3
-.......mojjmjH64445twI3RRirgccbvBvcbgCGGxI11WII.KSUK
-........mmmmo55224OcPSSSUWigCtdBvesZ7HltIWqufK.eYcnyR
-..........hmO50MZXHeSSU3UURGEdkBcV6446QdURJJunKKzquuy
-............O0QQLLerzS11SUYlrrlpO40TQ2TczWfuunWiqKqnR
-...........O4QQEClwDwwqPYUqeywge54NFkDgdezWKiUweegKRR
-...........aVCCxxgyDDIKiieaglgki74TFrcclceqwwqbbcccgeC
-...........Z2CxxxdIIWUKIIwlcAbke24NvgggccacbcltEMQGocC
-...........bLCxtdiy1PURDDycbbcigO6NcllhcgsLQT22TTQQMtg
-...........aGCxtdowPYSzwyrecalgpgOigldhsMV4557770QQXTa..f.Y1
-...........hxtttfgwwKzryDggcmtgpkcggedEV444TQGT24442VffffWYU
-...........sosoohc.wywyywcgbtOxlkdcgrM454TQtgrtQ4454bffffWP....YW
-...........mmmmjhd...rDwe..htOEdkdo444564MCbbbdC054H.fff.R...zY11
-...........jjhhjf.........amtxxmbkdw05564MGmaabL272H........1111K
-............hh.............msxtj..kA26556VGGEgG24740r..j...WY
-............hhhg...........jossj....AV4255XV05444642Vb.n
-............bjodmj..........mssso....lAH2666655555vTFp
-.................a..........fotxhm.aaa.babOZ54T5660pBc.....KYYR1
-.............................ddcba....aa....bAHTLOVfb.......R111W
-...............................................dja............W1W
-...............................................................t
+..............Icbb
+..........bctGAnILLwb
+.........tLBNNLNLLLNLr
+.......dwLLNLLGGGLLLNLB
+.......wGLIGLBBBBBIIILNA
+.....dnGLLGBBBBBwtAGBBGLn
+.....hBGGBBBBtrnnllrnrBGL
+.....ABBBBABwllllljjjlrAIG
+....kABBBBAwtllllj.dlllrGd
+....rBBBBBArnljj......lnBd
+....wBBBBBnllj........nnr
+...lBBBAAnljjf........b
+...jBBwAtnjjj
+...hAArAwnlld
+....tArtwrnl.........tb.....c.d.ciq
+....rrnrrnnlf....hMTN66RMe.xCCibiCCk
+....hwlllnlljb.bM645666776lsxssgxCCz
+....dtljjllljfhRZ45555556Ztcxsmimskg
+.....lnllllllhR75565554RwGFkemmcceeb..jBBABn
+......nnljjljR645677tngqzFzuhcciCxiknBLLLFuuztdp3Vg
+......jnjllln52224RkyVVOkkkedbgCxgbdnBGwzO0VHFqp0SOg
+.......fllllW42Z22cHUPPUXyentjsssrZ7Zetg0HofyOgHHohV
+.........fln62LWYYcKPU30USAGrdxkv24161juSvEEoHHHHfEzp
+..........bv2QQILkzhKX0UUXwzqksk51TNYWhgXkoooHppyKopy
+...........2TLLBtezzugPXXyeqzhiZ4WJsuqecpXVkVOcecKOSp
+..........aYGAAwkuFFFKqgebcqkei64TJsbchecppuqbbbcceert
+...........4BwwweFFOSPFFFkbqbcmM5TFiehbnabccknBILMterd
+...........DBwwreFKSSSzFzqbbddmj7YihkhhdnINQW1WQQNNGhf
+...........rAAtreuuXUKuuueeahemetLhhhcrIWZ255772TQTYf....XXX
+...........wtwtnbuuHyquzzheetfmmcehebrM122WNGT21222Yn....XX
+..........jrrrnjfbkzuzzFchchINemceeeLY44TTBhhnG2244v....VVu...SX
+..........hllljjf...kzue..frQGtheeZ24454QAjavawQ45T.....O....X00X
+...........jjjjf..........drwAnbmedW2456QIAaaatY64Wr.......O000S
+...........fff............jnwwn..mhT5445ZGGBhqY1641T......VX
+...........djjhff.........flrrn...ebL11442WT4422451Yh
+............fljhh..........jrtrn....bwIY566654444WJLx
+.............fdda..........dltnnr..aabbfaMZ25T2554FCe......XXO0H
+............................ahbda.....a....blIRMMRvb........X00X
+..............................................alba...........HXX
+
 
 
 
@@ -502,45 +502,45 @@ export const ANIMATIONS = {
 
 
 
-.............gLEstCC
-..........oELQQMQMMLsr
-........lxLMMMQMQLQMQMw
-.......cGGMLEMGGEEEEELMw
-......cxGLECCCCCxomxCEGLG
-......sELCCCCCssommtsxGLL
-.....eECEECCtsmsmmmoootGLG
-.....xEEEECCtommmmjoommsEG
-.....EEEEECsjjjh......jmx
-....tECCCxsjjh........mos
-....ECCxxsjjjb......ff
-....CCstxommj....ffffff
-....xCosxommm...ffffdff..........b
-....hCsottmjh...ffrrlV2EA..evk..pFv
-....bxoootojh...rV26666774kFBpvgDBF......bb
-.....xooommjj..O2655556672AyBpkkrkkcbcttLMLCof.RWRe
-.....hommmmjjjs656665552orrevpiclccdgQQQLxtwwGxzPPW
-.....bmmmmmmmt655666ZrggIDwlbbciBpbsLMMCPWKKWIlqWfzP
-.......ommmmh576655ElDWRrylgbbavrgAOOlCq1tJnfRzzWnJqw
-........mmmhO60424OeRUSSUYmottdvlV667Zgz1nJJuzzeKrulW
-.........fjjV00MXXceYSU31UYrGsci45XT22oqWruulRqweKPUz
-..........aj4TEGVVgeRUU3US1rEwro74NBlCcbiWPWYzbabceigM
-...........H0MMECAlIriRYUUSegreA6XNvecglceqqqclttoecbLs
-..........d0QCGCxcyywyiqqzcclbet6XFpclhgbdbegEGQQQMGsA
-..........d4MxxtsbyyIPwDDDlcwaeg22DcglhchLLT075TTTQZM
-...........sGttsgrrIPSPyyIl.cagkl2gglcgxX55777644V065h
-...........sExtomtwIUUSwyy..bdekgdggblM055VMMX444555Ac
-...........tsttomwyqPSzwIr..bmhliggerM264TCxxCM2555Xb
-...........soomom..yylDDIc..bxLdkctV4567ZErdsboV244Eb
-..........dhjmmmhh...wyID..bhxMHgibH25672QGbaaeQ450Qd
-...........hjjjj...........botECcego22565QMGmeZ56652w
-............jj..............mssoc.ggh245442X4766674VTa....KP
-............hmjh............jmmj....a.AT4566676666LTTi..PYYW
-.............mshgh..........hmott...accaahAT56T4676Gp
-..............ob.a..........bhxlsm...aaaa....bOLTVcc
-..............................aaba.....................WR
-........................................................YYY
-.....................................................UR..YY
-......................................................U
+............nIGkrAB
+.........hAANQLNNLLrr
+.......bqGNLLQLNNLNNNGc
+......bAGLLGIIGGBBBGGLG
+......nGIGAAAAAAtltBBGLG
+.....rAIBBAAAtrnllntrBILe
+....bBABBBBwrlrnlllnnrAGG
+....kBBBBBBwrllllljlllnAB
+....BBBBBAtljjjf.....jltt
+...dBBABBrljjf.......dnr
+...dBAtArljjf
+...dAwrwtllj
+...dArnwtllj....................kh
+...dtrnwtrlf.....dnhM5Dnd.cxigdiCC
+....trnntnjjb...M15555672kJCxsissJm.....bb
+....rrnnlljjd.M1154455565RqCsiimhscbbetANLLnkdu0Vg
+....frllllljje265655544DAneksicmccbhBNNNzwuzBwyHSVu
+.....flllllln2646665nnhBFzqebdgxxejILNLFVSHOOui0pyPy
+......lllllhT75555RktVVOuqhdbamxgvRRkGi0HDofHypVfEfH
+.......llllD211121czUPPS0ylrtjqiM6666kh0oEREfOcpHooSc
+.........jjR2YNWYeczUU33UXpBAbkG61TZ2McHOoooOHkepPSKc
+..........d4YLBNWAepXU3XUUHuuuh56TCqIcbgHOVSKgbbbcicLt
+..........h2NMBBBkFqgySSUUgeqci71NCibekcgppucerwrhdaDt
+..........IWBBAwltzuzpgpygbkeak71JmeehehddbgwGLQQNIwer
+..........2WwwttfuzyOyzFFqeieaiD6JdhhjbhwNNZ67WLTQQYd
+..........hLttrldqFSKPFzFugcbamkRnhhdenN25677642YT56A
+..........dNwtrlhuzSUPyzyg.bbeiidhkdcAQ441QLWY42444Qt
+..........rtwrrldzzpPKuFFc.bhteiehenIY55YIwAAIW5552na
+..........nlnlnlj.uzkuzFg..brIliehW24664IwfkdeL122Qbb
+.........bjjjlljj....uFG...etLNfibe22566QIraaaLW41Th
+..........jjjjlf....b.c...alrwIjbihY1255WLLleM45661L
+...........jjf.............jrrrjadidR44222YZ665566TTc....OS
+...........dllhed..........jlllf...aakR2456666556QQQC...XXU
+............jnhne..........djnrnn..abdaafrR4641567NC....OO
+.............daha..........aftrwlb..abaa....vMNIRwc
+.............................jaaa......................O
+........................................................XX
+.....................................................S..SXX
+.....................................................S
 
 ` },
             { ms: 180, art: `
@@ -560,42 +560,42 @@ export const ANIMATIONS = {
 
 
 
-..............Asottl
-...........xrMLCMMMLGC
-..........xMQTQQQMQQTQtb
-........ttMMMLMGGLGGLMTL
-........ELLGGMEECCxCCCGQC
-.......tEGGEEEExtomttxCGMc
-......txEEEEEEtsmmmoootEGE
-......xEEEECtsomjjjmmoosEE
-.....xEEEEECtomjjb....moso
-.....sCCCCCsjjj.......bmob
-.....ECxCxsmjj
-.....ECtxtjjjj..........................ibbq...zKq
-.....CCoxtjjjf...ffffffff.......e....tGIWRKPzcKYqiy
-.....xxssxmjj....fffflffff.ii..vF...wLlWIuJni1iUiJAz
-.....txostsmjb....fO2676ZmwFBplvrt26Vtg1wJJud1gqRlfKe
-.....stoommsjj.fjV4555677VrBvkgcG56652cKWAbrRPcliKPYc
-......tmmmjjmj.V7555554OHoskppce62QLQCbezRRPzeaaacecd
-......hmmjjjjhH24555OOlwyDyhcbdV7XNvgcgeeiiiedsEEAhbgg
-......ahjjjjjhO5475CqwqqirlggcgV7TNvcgclbdlsMT0LMQQMcC
-.......cjhjjjT5006trWSPSWzgwxlkx7XFcglgbtMV267764VX4VA
-.........jjmj62XX0cWSS31SUwwwgpiZ0McghdGX452XXX46544L
-..........djV40M0AezSUYYSUzywrkkeVggggL2760GrtGV555Xt
-...........bZXMECrDyiPRUYUicreckgbedgE077XCgfncLV44Lb
-............ZGQxolDyyqiwecbrlbckebgVV5677TEcaaaGX40Ta
-...........jTCxtgqDIWzIIIyierdgkgeah204660QMdag26764Q
-...........fTxttcwDUPUPDDwecblmgvigm244555QTX277777MTE
-............TxxoewwPUUKyyrgcboQCpkkdj0566675666677ZBFF
-............GxxodwrwPzyDDidcbC2XlpikbsXX56555625776TFw
-...........bxsxsj..wllyDIgga.LQ0TgkeglLMHHV0254X020Hl
-...........doooomh...yDygggasECM0tekikbbbaffbdjmjba......Wr
-...........bommmjj....bceebssxCCEjbl.vpkb.fffff.....ff..YYU
-............mmj........aaahjjoxto....kkb...fff......hl
-............djjj.............ossm......rc............U
-............a.sose...........jostmb...hxrl...........YU
-..............dcbb...........ajxlgl....bc............YYY
-.............................aaaaaa...................Y
+.............Dtcktj
+..........hnNLBNNNIqc
+.........tLQQQNQNQQTQtb
+.......ttLLNINIIIGILNTL
+......eBLIGGLBBBAwBBBGNA
+......tGGGBBBBAwnltwwAGNc
+.....rwGBBBBBtrlllnnntBIG
+....dwBBBBBwrlljjlllnnrBB
+....hBBBBBAwnlljb....lnrn
+....tAAABArjjjd......blr
+....BAAAArljj.........d
+....BBtwtljjj..........................kbbp...yHp
+...bBArwtljjf..................g....tGFVOHKycyXpkHd
+...bwwrrwljj........fjh...igc.sJm.dtLkVHEEogSgSgEvy
+....hwnrtrljd....v21666YltCxshxqt15Rth0uEEEd0gpVnfHg
+....ftnlllrjj..cT4444566WqCxmicG45551cKVDdqOPckgKSXc
+.....tllljlljdM6444442MDnrismcc61QLQAbeySOKyeaaabece
+.....hlljjjjjM12445MMkuzFzhdbeR7WJshdheegggcerBBDhbhh
+.....ajjjjjjjR5264ApuppiqkhedhR6TJxchchbdkrNQZLNQQNcA
+......djjjjjR4ZZ6wqVPKPVyhqwkmA6YJdhkhbtLW166762WW4Rw
+........jjlj6ZYYYcVPP30PUuuwhmiZZLdhheIY241YWY26442Id
+.........djW2ZNZweyPSXXPUyzuqiieWhhhfI175ZGrtIW444Wtd
+..........bZWMBAqzzkKOUXSgcqecihbeehBZ66WAhfodLW22Ib
+..........dYIQwnkzzzpguccbqkbdiebhWT4567TBdaaaGY4ZQa
+..........4TAwthqzFVFFFFzkeqehigcah1Z266ZNNdah16662N
+..........2TAwteuzSKUKzzuecbklesghl122455QTW167776NQq
+...........TAwneuuSUUHzzqeebrNAqiiejY455665666667ZCJA
+...........AwAndqkuSHzzzgeddA1YkmiibrWY45544514776QJu
+..........bwrwrje.ukkzFFeeaeLQZThigghLMDMRZ152WY1ZIk
+..........fnlnnlf...zzzheeanBBNZveiimbbba...djljba.....HXq
+..........bnlllj.....bbeebrnwABBjbkismib...............XXX
+...........jlf........aaahjfrwtn...iimbb.................O
+...........djjjh............nrrh....bdkd............U
+...........adrnrea..........jnrrlb..fhtqa...........XS
+.............ddbb...........ajwjhk....ed............XXX
+............................aaaaaa...................X
 
 
 
@@ -617,42 +617,42 @@ export const ANIMATIONS = {
 
 
 
-
-.........oELtEMQGg
-......dsLMQQQQLMMQLL
-.....jCLMLQQGLLLLTQMx
-....gEGGGEGECCCCEGLQTt
-...bCEGCCEECCxtsxEELQQ
-..dxCECCECCtsooottsCGQC
-..mCCCCCCCssooooooooxLL
-..EEECCCxtsmmmmjcdmmsEL
-..EEECCCtojjh......mmxx
-.oEECCxsmjhh........ms
-.sCCCxtjjhh
-.sCCtxojjjd.............................iKWKbbKYRR
-.jCxtxtjjj....................l......lQGWIffwIzPnnH
-..xtoxsmjj...............lp..vNv...abxLoUnJJuqKiKOcR
-.bCsmooojj.....dH4Z62HObpFBvpvpFkdO67VteKUlrIWiqbiqzb
-..ttommmjh....OZ5676674HlFvpkipieO6402HbeqKKKqccmjbbb
-..hsommmjjjcnO6666555VlArkBpkbibe74NECrlbbaaadLQTTQChL
-...smmmjjjjoA545660VrryDDgceceBpT6XNwegeecgALX564XVQTt
-...bojjjmmhE25577OiwiqrrecclbkBpZ60NvcggblGX65V5Z6544x
-....dmmmmml24245ViKWSKSWeltCccvpm62NcggdsQ66XwttG4665s
-.....hmmmhM6004TrrUSY3YSKwEgibvviO6NggggQ45TGbdarM65Va
-......cdjd20VV0LcbUSUYUU1ririappkeOmlldM572ECaaaeT642g
-.........H2QELTAwlgzSYY1PckqelevkebjjH26772MMEaaG45222Af
-.........AXGECCgwyIyrriieeieeocwvicdj225777VMMMV55665TXE
-........c4QGECxayyDyDIIIyleegsxepeehxV566677Z7666666TBFi
-........a2ExxxtayyWPSDDywbcbmCLsrkkctT045566777776666TG
-.........VxttshoyyPWSDyyecbbtM0QevkkhTTV2255257760764Hb
-.........hCxtohrIrUUPwyw..bdt052EkpkktQQVOTAMQOM42VAg
-.........stttohdwywikwyl..ajTMV4XgpkpcLod.fffa
-........dxoommjbbdkwrwD...boGEGX0b.kvppk..ff
-........bomjjjfcaaaaeeg...soxCCGo...vBpa
-.........hjhdbb.....aa...EMosttt....ir
-..........jjjdb.............mooh.....lo
-..........dsxsmd....a......afotts.a.dlso
-............occa............bstlgc....ca
+...........r..bc
+.........nBItDNNGh
+......dtLNQNNNLLNQIB
+.....jALLLNNGILLIQNLw
+....hBGGGGGBAAAABIINQt
+...bABGBBBBAAwtrwBBINQ
+..fwAGABBBAtrnnnttrAINA
+..lAABBBBAtrrnnnnnnrwILd
+.dBBBBBBAtrlllljdfllrBIb
+.fBBBAAAtnjjf......llwwa
+.nBBAAwrljjf........lth
+.rBAAAtjjjj
+.rAAtArljjf............................tgHVHcbOXQO
+.jAwtwtjll....................i......kNGVHjduHyPvoD
+.eAtnwrljj...............kmg.sJxd..abALnUoEEopHgKRdO
+.bAtlrnljj......DkY61IMbsCxxsssCkdM67RveKSkqHVgpagyyb
+..ttnllljjf...QY4666664MkCssmisicQ52Z1DbepHKHqbcljbbd
+..jrllllljjdrR5555554Rkwqixsibgbe62NGAqkbbaaaeIQQTNAhI
+...rlllljjjnv42466ZWqqzAzhccbcxsR6YJzegeeceDLW452YTNQt
+...fnjjllljD14467MguiqqkecclbixsW6ZJxchhbkIY64T5Z5422w
+....dlllllk22125WiKXPKPVektAdcxsn61JdhhenN55WwttG2665t
+.....dllljM5YY2TqqUPX0XUKuBhibssgR6QehhhN25TGbdaqL55Ta
+......dfjd1ZWWYLbbUUSXUS0qgqgassieMlljfN471GAaaaeT521h
+.........DZQBITDukeyPXX0KckpejexiebjlD15771NLBaaG24111v
+.........RWIBBBhuzFzqqggceigencssgddj114677TNLNW45554TWD
+........a2QIBAwazzzzFFFFzkcgerwemgejwT466666Z6566555QxJi
+........aZGwwwtazzVOPzzzubcblAIrqmictQZ25556666666655TAd
+.........RwwtrjnzuOVUzzzccbbtNZQgsiihQTW114414775Z664Md
+.........jBwtnhnFqSSKuzu..bftY4ZGimmitQQWMQDNQQM21TDh
+.........rtttnjeuzupmuzk..ajQLT2YimmmcIne
+........dwrrlljbbekqquF...bnIBGYZbdissmi
+........anljjjfdaaaaeeg.h.rnwBAGn..esxma
+.........fjjdbb.....aa..drMrrttt....im
+..........jjjeb.............lnnj...ddfn
+..........frwrld....a......afnttr.adhnrq
+...........ddbda............brtkhc.a..da
 .............................aaaa
 
 
@@ -674,44 +674,44 @@ export const ANIMATIONS = {
 
 
 
-.............bGGlMM
-..........dsmMLEMQQLxa
-.........sGLMMMLQMQQQMw
-........CGLLLLGEGLMLMLEt
-.......AGMLEEEEEEEEEEGLMC
-......sEEGEEEECCtooxxCCLQ
-.....bCCECCCCxssommoooxEQt
-.....CECCCCCsosomjmmmosCML
-....bCEECCCxsommjfdfhjmtLL
-....gCCECCxsjjj.......joGd
-....rCCCCCojjh........moj
-....rECxCsjjh
-....oCCsxojjj............................ec
-....oxtmxommj..........................PIHAyR.UAu
-....oxomtsomj..ffff............cvc....iPJuunRqizHHd
-....dComosmjh..ffdsgZ7ZEZoeBBgbvBp.abwePTWPWPcecczSq
-.....smmmmmjhb.dw24777777rNBvpkkvgO65HbciqieclxGEbbc
-.....hojjjjjjhf2666666665rwFBpikkZ52XTgllbbAV5642VTAb
-......mmjjjjjjT45766654ArAgirkcki7XFDlgcclQ222V46654Ma
-......jomjjjhV745677OeelyDwlcbcpT7TFkgllgG26QCDLX555Vb
-........mmmjs422442lqR1WzlebccekO7XNkllbC54VxLLGEX45Qsm.nJ
-.........mmm450X02ly1SSPWWcoxobkg62Ndldt070Exblct276MTF.n
-..........hh5XTQXVbr1W13YUKwxgbpko4GlleV774VMsld26772MGbfuuu
-...........Z0LMEGErrzU1UU1Prlwbpiehogg02662TVQV455665Q5A
-..........t6MCMECeyyrqqK11qb..cpkebgtX0455640566656TQXVs.HH
-..........HXGCCCtbyIDzzwebb..bbgpeccgA25555666677XT466A
-.........fOQECxtgryyUPIIIDlcccjfpiecrT224665556667777Vb
-.........f.QCxxtbwyPWPWDDyc.bjxxrpkkhLLV22542455552VV
-...........xtCtsbwDPUPwyDy..cxVXmpkpkLMMTX220XTAtoj
-..........sxstsoj.wwqlwyy...hT24TkpkpgMLLLXm.f.........KRK
-..........tmoooomf.rwyyyD..btLG20Lpkpkcxgba.............YYY
-..........hmmmmjh....lqre..bttxH4gckkvveie..........R...KYU
-...........jhd.a..........ddsxxEAhh.kvBve...........Y
-...........jhd.............fostt....byic............YY
-...........dmmhg............ostj....abclc...........YYK
-............hsdd............osxtt...acgorl...........Y
-............................astrlg...acaca
-..............................aaa
+............bwIkLL
+.........erlLIGLNNIwk
+.......erILLLNLNNQNNNu
+.......tGLLIIGBGILLNLGw
+......nGLLBGGBBBBBGBILLD
+.....rBGGBBBBBAtrnwAABLNd
+....fAABBAABwrrnllnlnwBQt
+....tBBBBAArnrllllllntALI
+...cABBBBAArnlljfdfjjltIL
+...hABBBBwrjjj.......jnIe
+...nABBBAljjjd.......lnj
+...nBBwArjjjf.........f
+...nBArwljjj............................cc
+...nAtlwrllj..........................OHMvzuyUvod
+...fwnltrllj..............e...csc....pOEEolOpgyMDd
+...fAnllrljj....ethZ7ZDtdcCChbsxs.abucOQSPVOceccyPy
+....tllllljjb..u12777777qJCsmimxhR54DbcgpkeckAGBbbd
+....dnjjjjjjjdW656666665nuCxmimiY51YQhkkbbDT4521TThb
+.....lljjjjjjT45666642AqAeiqicig6WJzkecchQ111T25544Ma
+.....jnlljjhT625666ReekzzukdbcmQ7TJkhkkhG15NAzIW554Wa
+.......llljr211221kpS0VykcbddeiR7WJikkbA42WwLLGBW25Qrl
+........lll24ZYZZkz0SSPXVcnwnbme5ZNeketY7YBwbkdt166LTC
+.........ff4YQQYWbq0S03XSHuzhbmin2IhkeT774TLnje16671LGba.vE
+..........WYIMBIGqqHU0UU0PqkubsiehnhhY1561TWQW245564Q4v
+.........v5LANBAgzzqquK00pb..dmiebhtWZ24452Z466655TQWTr..D
+.........MWGBBAwbzFFyFuebb..bbesecchv14445556666WQ266D
+.........MNBAwthqzFSSFFFFkccdjfqgedqQ112555555666666Wb
+..........QAAwtbuzSVPVzFzc.bjwwnsiihIIT11421245551TR
+..........AwAtrcuzPUKuzzz..dwWWnmmmmILNQW11ZYRwtnj
+.........rwrtrrfguuukuzz...fQ12TksmmhLLIIWlMd.........HOKk
+........atllnnnl..quzzzz..btIG1ZIsimmcweba.............XXX
+.........flllljf....kuqe..bttwD2hcmmssgic..........O...KXX
+.........fljd.a......aa..efrwwBvfhgisxse...........X
+..........jjfd............fnrtt....bzgb............XX
+..........dllhhb...........nrtj....abbkd...........XXH
+...........drefd...........nrwwtb..adhnqk...........X
+...........................attqke...abaca
+.............................aaa
 
 
 
@@ -733,43 +733,43 @@ export const ANIMATIONS = {
 
 
 
-................etOhoGt
-..............xxQMLMMMLAt
-.............LLQQQMMLMMQQE
-...........tGMMGMGEECCCGLQL
-..........oGGGEGGCCCxtCGGGQE
-.........dELGEEEECxssotCtEGMb
-.........EEGEEEExtoommooosxLE...............zKe..qURKIi
-........gEEEECCxoommmmjjjjsxG.............iWRzzRqKUAnuwe
-........tEEEECCxommjd.bbfhmtC............qYrJJfIIiiPPWWPa
-........CEEEECxmjjd.....admth............qWnJuIWwgcaabiqb
-.......dEEEECsojh........bmj...........xwgRRRWPzgmAOTHtbct
-.......gEExCxjjh......................ATlbiqyzleZ466555ZnQG
-.......tECtCtmjh....................A777MbcbabtZ2TLV6774ore...A
-.......dxxoxxmmj................cbbb62VLxbggbL50gchEQX7MNTp.uA
-........txmsxomj........bsHOf..DBBiO6NNvblgcQ64GanaoQ675MD4..jOV
-........stooommjm.....HTZ5567TlFFpi26TNBcldr26TCaaaA67777T6V....n
-........ssmmjjmjjc..OZ4445555ZjeBvkO7XNiegb052LGxgo77775VTX2bHn
-.........smjjjjjjjcH54666566Hexwegcg72TcgcgX60QQQQ7776TV775A...n
-.........hmjjjjjhhtZ425665LcewrrgcbbH72ggcM665TGQ2676V5666Vb
-.........bjmjmjjhsO425666liyRRlebbgscfOegA66665X556666554Vd
-...........mmmjjhm54X225lqWYPKWUglCocecejO25455666655540Lb
-............fmmmd24X002Tgz1S13WSRrwcckeebAV252555440XVHjb
-.............fjms42VTX0leqSSSWSS1glrgkpkcotGX0000000Xcdf
-................h4TCGQVcwwcKYUY1PgrrbcpkkgoG20XXXX0Xnff
-...............bH0MEEGQgwwDwiwileberbdppkvwsX50XXXXtdff
-...............a4QCCEEslwyIIyIIDrlegdhdpvvvvgr20XVgegf
-...............a2GCCCxoryIPPPyywwbdbotHrBvvvBBpjArwve
-................VMxxxshrwKKYPIywrcccsO2QeBBppvBvvvvb
-................mLCxxoawwyUUPpyIccbdtT42QeBBiivBvBw
-................cLtxsmdlwwwwiwyweebjQQT42LeBBvvBrb
-................ttsoomh.cb.wwwyregasGGGT4dbeFBkqia
-...............ammmmmjh.aaaadyrcecsstEEGH...iFFBc
-................bjjh.......aaabba.oosxCoa....Nwca
-................adjjmjb............josmf......cssa
-.................bhotola...........bmstt.......rxob
-..................asjhba............dtoCga....bcca
-.....................................acaa
+................kIwjntd
+.............lrLQILLLLwtb
+............nLLQQNNLINNQNw
+..........jBILLINGBBABBIIQt
+.........dnGLGGIBAAAwtBGGLQr
+.........lGIGBBBAwwrnrwwAGIL
+........rAGGBBBBttnlllllntBIr...............HHcdbH0OKH
+........nBBBBBAtnlllljljjltBn............cpKyyKHyKQvolHc
+.......bBBBBBBAtlljffbbbjjnAn............ySjEEd3gpuKOVPp
+.......hBBBBBAtljjb.....ajntb...........e3poEoOPghbaacgc
+.......wBBBBwljjfd.......flf...........wqpVHOSOpcrDRRIlbtq
+.......wBBwBtjjjd....................tRMkcpyuqceZ465542WrQd
+.......tBAtArjjjf...................R775rhbbakt1YQLW6761nub
+.......nArrAtllj................cbbD5ZQLkcwbh14QddtGQ14LQJ..v
+.......ewrlwtnlj.......dcDMte.cCJxd24JJkekch161kflawZ66TLLR.v.RR
+.......bwrlnnlllf....bDZ22566MkCxsd64NJihkdQ54LqaaaW6677675
+........wrlljjljjb..v42224444Remxsg25TJbher15YGGneM6667WRQ2lv.f
+........lrlljjjjjfdT52655541nkzkeecA7ZNcecA56WLNAW7766TY761D..vb
+.........njjjjjjjfB222565ZqcqqqkccadR5QhhgW662LGT6664W5565R
+.........bljljjjjMZ21556WgqHOHkcbbnddfweh265554Z555565542R
+...........llljjjM4ZZ112kyVPKKVyhqGdcibcvQ144465565544ZYD
+...........fjlllj61Y1Z1DhSXP30UXyujdciebeMY12226522YWTDd
+.............flfD4YTQZYceOPPSPPUScqkemmghttNYYYYZZZZYb
+...............bWZQGGQMczggOXUXXFeqqahmiihtQ1YWYYYYY
+...............dZTNBBIDhuzzqkugkcbghdbsmmshM22YWWWWed
+...............b2IBBBBezuzKFFzFzqheehjdxssxshQ1YWQbmb
+...............aWBAAAwbzzOKPKuzukaedrADqCsssxsklwqsi
+................ZAwwwnbuuKPXVzuuedahwTZwmCxmsxxxxxxa
+................wBAwtlauuOSPKmuzccajIY2YtmCsisxxsxb
+................rwtwnlctuuHupuzqecbrTLY2ZnmxxsCxqa
+................ttrnllf.kzzuuuFeeebrIGLZRbcsCxmpc
+...............brlllljj.aaaaqueeekhrwBBNd..bsJJib
+...............afjjfff....aaaabbbwfrtAAe....bJcha
+................ajjjjf.............lrrld.....a.rja
+.................bltnrha...........fnrAnh.....nrql
+..................brjhb............akwnAk.....dada
+.....................................aaaa
 
 
 
@@ -789,45 +789,45 @@ export const ANIMATIONS = {
 
 
 
-..........wwINrc
-........rGDILIILDLE
-.......xLLNLMILLLLLI
-......xGLEEEEECEGLGLI.........................ePWrHK
-.....rGGCCCCCCCCCEDLLIw.................iI1WziKPRAnnK
-.....CCCCCxsoxmsstDDGLD................qRruubPiiqKKWPK
-....cExCCxtrlmjjjmsxDIIk...............1lJJuHUicbabcieb
-....sGCDDwrrjjhhhjj.rxIwb............ojUIrnKPzcdLV4Vlcat
-....xDCxDrj...b.....mtDIb............xcizPPzqeO6777662tho
-....EECsxoh.........hjxIc..........AZVebiiqigV20MT2555TZC..nJ
-....sExtmhd.........hjxEc.........M764srldbt22tbgxLV6VDNDh.jjH
-.....Cssohdd.........jtx.........t72TCdegbL47QaOamM6760M0ObHn4Z
-.....xommmhd.b.......hj..........O6QFvbrlc270Ccaag46666D00bjO
-.....ttmmmjh.....................46NNFglgG46QGGhjX5666X6L5b..J
-.....ctoomhhh....................57VNeggbL55QMLGV666XV7760
-......osmojhh...............ckv..O75TgdccV45TCMT666546664A
-.......omjj.h..b......ff...pBvvpibZ52tgbL2555XV566666640L
-........mhhhhh.....TTX646OcvvpgicebA2Aje45556666554550Xsf
-........chhhhhjj.V66655567AlpvkecaegddgAQ55565655200XMdff
-.........mjjjjjoO46766566lwrccccaiikcggcTX524220000Xcffff
-...........jmjdV5546662ceyywrgbcapkkkgbrxCM00000XXXAdfff
-............jhO422555TeizyqredgtjcgpkvkgrE2650XXXXVbdfff
-............bdZ40055HlzWPKPYKrCLEbbvvkvvvhV6642000cvbff
-............aT520242siWPS33UUWwAgldcBBppvBpkV440Xtcpaff
-............cV22VXXXce1SSW1SS1girreceBBvvvBBprAHgkBk
-............d60LMGXTcqizY3US1UbelwggdcpBBvpBBFBFBBBl
-............H4QLCCEcrqDDiezPKeagiicotldpFFvpvBBFFFy
-...........aZQELCxxdqwyIIIyrlbaeiecsxGLliBFBkvBFFwa
-...........aZGECEExcyyIWRKyIDIleidjxEVXQseBBFFFBpra
-............ZECxxxmcyyPUYWyyyy..bbhCV44XTEgBFBpvF
-............fQxxxohrwqUUSWwyDr..bgtL44440VjcpFFFq
-............sQxxtoflwyRUURpyD...dhxTVT254thhdBKzb
-............sCxsoojcwIIwiiyDI...fdEMECQ2H...aaK
-...........btooooomcbdgryDyD...bocCECxCT
-...........bmmmmmjda.aaa.e....aEMbstCCGf....hh
-............dmmhbba...........ttEcfottt.....hmha
-.............oosmja..............abjstthaa..mtxta
-.............btClht...............acotglra..osoc
-..............aaaaa.................jxbca
+..........dFLuqc
+.......cBFLLLFGGFF
+.......GLLLLLLLLLLGu
+.....kGLGBGGBBGGLGLLq....................cbg.bHVqDKp
+....eBAGAAAAAAAABGGLLu.................gHVVHHpKSDEfuH
+....nBAAAAtnwrrrrwFGGLg...............cOtoEdpKgpyKKKK
+...bAAAAAtnnlljjjntzzFF...............HuEEEoUKdbaacegbd
+...hGBAzzqqkjjjjjjfntFFe.............nHSDoqSKeaIT22Dlazd
+...hGBAzukhffd..ddfjruFw............ngeyKOKpctZ676664MdA
+...hGAtwnhfdba....djjtGG..........bZ4qbcppgcM2ZTNZ455YTA...E
+...eAwtrjfffb.......jrBw.........M764ZcqhbeT1QbdwGQZ5BJzk.vda
+....Atntlfffb.......jrAd........tW4WJeeceh17WhvlbG2762LQ1dDW.5
+....ktllljffb.......djf.........t7YJxbkkcM76GkaaaW6666TZ1Db
+....jtnlllffd...................Q6WJJekhn16WBIwcL4566W51Zv..R
+.....rnnnjfff...................M7ZNJehcl44YNILQ4655Q4775v...E
+.....ntnllfffd.............egsecf76WxbebD24YLLN266445554I
+......hnljjfffb......rb...gxxssicD64QddkY444YT45555554YI
+.......ljjjjjffd..rRQ455RjkxsiiceanZMhhR444565555444ZYM
+.......bjjjjjjjfR15554466RcmssgeaakddhtR245456551ZYYRd
+........jjjjjjjMZ4666554ugueeccbcimgdhdNR41111ZZZYYDb
+..........jljeN2425664AeguuqkbbbhmimidntwGYZZYYYYYRb
+...........jjk52Z444ZhgpHykhcerrdesmsmhhwT551YYYYYjd
+...........bbI5ZZ254gqSSyKU0yuMIdbsxmsxseT2521YYYMib
+............t41ZZ22MeHUP03XUVuGnkhdsxsmxxsmD45ZYQamb
+...........bD21TYWZdcHUPP0PPXpnhqkbdxxxssxxxiAMvhssc
+...........d41TLITYjugcXX3UUUgckqkehdmxxsssCCCCxCxs
+...........d2TIBAwDbpzFpgHOSpbckqbltndkCCCmsxCCCCCc
+...........RTGIBAwrkpuFFKFukcaecubnwBLkbxCCsssCJzb
+...........RQBBBBBduuzOVKzFFzzbkbhrANZTwhsCCCJJmqb
+...........MNAAwwrdzzSUXPOyzzg.cahwN14ZTIriCCxsJJ
+...........fWwwwtldzqSPXPKzFF..adnAY2241TMbmJCJJa
+...........aNtwtrjauzuUUSuzzu..dhtIYLZ24DdhfqKKg
+...........fGttrnldkFFuqguzLc..bfrNIAIZ2a...apg
+...........nrrnnnlf.bekzzzzu...AdlIAwAT
+..........allllllfda.aabce....tNjjrwAAr.....j
+...........allldda.a.........ntGhbnttt.....fjfa
+............jnrrjh.....b........aajnrtjc...jtwtb
+............alAkwja..............aalthwqa..hrhdb
+..............aada................abfbbaa
 
 
 
@@ -847,52 +847,52 @@ export const ANIMATIONS = {
 
 
 
-
-..................................................P
-..................................................YY
-.................................................K11.....U
-..................................................1Rf..KYYR
-..................................................YR...YYY
-..................................................1...Y1Y
-.........................................zRqI..ff.W...YU
-...................................fhf..q1cfuzeff....WW
-..............oE.Lso.............ePWKzUqzzKHugUd...........K
-...........thLQCMQQLoo...........PIuJnePegizKPK.........KRYY
-...........LGQQQQMMMQMrj........K1nJunPzbcbccbb.t......YYYYK
-.........sGMQLLEGGGGMTTA.......xlWIlARqbsT4664LdtO
-........gGMLGLCEEExGLLMQh.....cgeqzzzqcV5776654OdE
-........GLLEEExCtssxxxELMb...V7ZhbbebrL70VQX555TTE.ffn
-.......xELEECCoommmoootLMH..474TclrbeX4EbdCLT56BNFO.unH
-.......xEEEECxmmjmmmomoCLL.x72Nxblcb47TddagL6664DX5h
-......oCCEEECtojj.....jox..Z7TNpcrgt62Ldaab46664MT4t.nu
-......oCCCCCsmmj......bms..Z7XNtggcX6VGGsoT5664Z724....n
-.....cCCCCCtmmj...........fO72NdggeV60TMEV6650Z777Z
-.....dCCCCtmjjh.............46Xdgdx254QGX666656665f
-.....cEEtCsmjjj.............s56lhc266540555666520gf
-......xEmxtmmj......ff........sgdV5555666665200Qb
-......Gtostsom......fdnHfbvBkcddcb22446665200XHcf
-......oCmmossmj.f..oX267VBBpickbcdCTX2200000XQbf
-.......tmjmmommj.fA65554HcvpickkghtxL00000XXXGbf
-.......osjjjjjjj.277664oswgcedkkppdbO5400X0XLekd
-........tmjjjjhdQ5665AltwrlccblpppvBBlVT200ViBBdf
-.........ojjjjjO7442joRWKzdbmrblvBvBBFvpiiepBBBd
-.........hmmjjdV622mqUSSSYKlxshcdBFBvvBBFFFBBBc
-...........jjjO724Zc1SU33SYilllbcdDBBvppBBBBFkbf
-.............hV0VXTeIWW4SSYqclldmhdpBBBpppFFpqdf
-.............a5TGQAyelKRUUzbclahtxVsjlBFFBBvFeff
-.............H4QEEeyDIDwibbacgdjxM42QseDFFvBFb
-.............H0EEEgDDIPzIIDDcgboET6650gckNFFi
-.............jVCxogyIWUWDIyr..btM45562bjjcPw.dd
-.............dTExgwwPPPUpIIwg.hEVXX55Hdhjdec
-.............cQCxdwwwWUzwDy..ahHQLQ25fhhh.dg.............3333
-..............GttjgDIDirDyr..acAGEGMZdhd.fhh..........333SSSS33
-..............xsojh..orwyDc..lctxEGMO...ddhl.........3UU11Y11SU3K
-..............smmjhd........lLmstEGE.....dj........P1USWW563WSU3Y
-..............jjhd.............sttts.....hjc.......P1SSUU65UUUU3Y
-...............jjhf.............ossm....dhlt.......KYSUUU71UYU13U
-...............hmsml............osxx....fmxCw.......U31UUSSUY13Y
-...............astogh...........hxxGE.....Clgb........Y1333331S
-.................................hah....................1eee
+.....................................................bb
+....................................................b3Xb
+....................................................b3Xb
+....................................................bXPb
+....................................................bXPb
+....................................................bXPb
+.....................................................bb
+........................................gOHH
+..................................qHQ..gVufoKp.......bb
+..............nheLnb............cHVHpOpHpKOMdS......bXPb
+...........htNIINNNDnn..........yOoEobXcgguHOH......bXPb
+..........ILNQNNNLNNQAj........g0loEoHKbdcbdbbdr.....bb
+........hGNNILGGGGGLQQLl......tkKVuDVKeeN1554QveQ
+.......bBLLGIBBBBABIILNBb....ahekyyyygl56765541jtb
+.......wGLGBBAAArrrAtBGNd...W72IabecgM21WNW424ZQT...v
+......jAIBBBAtlllllnnrINI..w72ZrdhedQ4WcewGN26sJCM
+......rBBBBBwlljlljllntII.j14QBbkcbI52kdobGY665RJ5n
+.....jABBBBBwrljf....jltI.Y7YNCbnhh55QraaaW6665WL2Y.vv
+.....lAABBAwlljd.....alr..W7ZQJhhbN54GLDnL4565Y461W
+.....wAAAAtnllf............66TtehaL55TNGB565YY6765
+.....wBAAwljjj.............M72GeheY44TLQ166625564D
+.....wBAwwljjj..............D5ZhdQ5554Z255555541w
+.....nBttwrjl..............dbfnfw15455565552ZZWj
+.....jGrnwrnlj........DvasxscbheaM121546211YYWd
+......Anlnrrlld...fIZ465qCsieibcbwQWYZZZZZYYYb
+......lwjlllnll..D455442cssibgmidtwAYZYYYYYYRc
+......frjjjjjjleG77665DnweeebimmshbAZ5ZYYYYWfsb
+.......rrjjjjjfwZ666vwhuukedbbsmmsxxme1ZYZWlmCd
+........njjjjjn5425AhOVKphbftddsxsxxCCCmiehxxxg
+........bjllljL512NqVPPPUPktAdecxCCssxxCCCCxxq
+..........fjjj7422gHSU03UUOkhkhddqCCxsmxCCCCCb
+...........dfr5WTYeqSX0VUUydkkellbfxxxmimxCssg
+.............2WLITkpkSHOXKcbkebtwBTjixCCCCCxy
+............c1YIGezzFFuggbabehftG25TDnmJCssCb
+............h1GBGhFzFFFFFFFhbbltT5651DdgJJJF
+............aWAAwczFVSXFFzF..anB14454chjeFyc
+............aRAAwnuySSPsFzFh.drQZQ45Rdfjfdgf
+.............DBwtczuOUSuFz...brNQLY4Dfjfdfff............03330
+.............nwtrfkzzphuzu...alIBGIZjff.ffj..........303UPPP33P
+.............wrnjjddnquzzk..bdntBIII...ddfl.........3XP000X0SU3X
+............arnljjf...aa....GAltwIBj...ddjn........XXPPV3630UUX0
+.............fjjf...........G..rttr....dfjl.......K0UUUU06SUUUX0
+..............jjjf.............nrrr....dfln........XUUUU76PXXX30
+..............jjrrlj...........lrwwt....jtAwt......U03UU0PUXX00U
+..............afwnnh...........hrBBAw....Bknc........X0033330UK
+.................................wa....................PXcc
 
 
 
@@ -916,41 +916,41 @@ export const ANIMATIONS = {
 
 
 
-.................b
-..............tELsMQQCc
-............lCMQMQQMMQQL......................ePK
-...........lLLMMMMLMMMQMt...............RRR...YqIKi
-..........tELGGGEEGEEGLLMM...........tIWRKqR..WrJnK
-.........tCLLEEEEExsoCxEGMe........gLCWRJJuaRzqRnuyz
-.........CGGEEECtxjjjmosCLL.......bhsePzuuugWeliPUWc
-.........EEEEEComjjh.djmoxC....fmH77scq1ARRRKbcbbcecL
-........ECEEEEtomjj....hmso.....2764ZcbqKPKzidmstmdcA
-........CCCCCxmjj...ff..mm.....s72QCEegbceebtLMQQMLtt
-.......tCCCCtmhh..............cZ7NFvcgelbdoL06VVVV2Vs
-.......cEEECmjhh............ffe67NFkglgbrLX465542262e
-.......cGExCmjjh............i.d27TBdgldrV45XTV24444Hb
-........Exsxojj..f......ca.vBicr70pcgdgT44VxghGX562ca
-........xtoosmh..ffd.V25XrvkiieeH6thgcL24XLcnadL44TAa
-........sojjojhh..rX76672eBvkcceaodhcx077TMwaabT6556L
-........mmjjjjjhoH26665OslggebekeddmT5667VQModT55560Ne
-.........mjjjjjhV6665MotDywgbaepkcdcX24567TMV56556QFNv
-.........dommmjoZ56AlIyyrrecdhevkkcAL02556657766654VBc
-...........mmjd254AiPSPSYigstccpvkpcoM024556665ZX54Ta
-...........hjhO644dRPU51URrCllebppkpelX0XVX02424Tt
-..............O2MVeRUY3SU1gerlccevvvvvgGTVTLbaadf
-.............d6MEeyiqRPYYKcgledlgeBBkpvviAjcgk.d
-.............V2GEewyykieeebclcoxxhrBvkkvvvvvvc.d
-.............2TxtgyyPKyIIyberhsCGVslvvkkvBBve
-.............2CtlrwPPPKDDr..cgtCL20AlBBvvBki.d
-.............nQxgDwKUSKDDw..bjsEV244LdvBvpBD...........U5361
-..............HxgryyUzwyye..bjmC0VM24bgBFFI.........113YSPPW33
-..............sshdgwlryyw...gcdxMEEGZd.iFic........W3UW3311WSY1
-.............fmjhhd..wwwe..bMHdjCEEEL..cqbg........1SSW1363WSU1S
-..............hhhd........coTVmjtCExC...dcg.......33SSUS56SUUU1Y
-..............dhhd...........T...osstm..ddm.......U3UUUU71UUUY1U
-...............hmmjo.............dosttg.dhrxs......U31USSPUYY3W
-...............aoos...............jsxlwD.jmtc.......K1Y33331Y
-.................a.................lxcd.................e11.e
+................n
+..............tBIrNQLnc
+............kAQQNQNNLQQt......................OOp
+..........dhILLNILLNLQNNt.............cpOOO..VVuOy
+.........bwIIGLIGGGGGIILNw..........dtOVtHHS.pSoEgy
+.........tBLGBBBGBwnrAtGILc........wIu0uREogOyyOovP
+........hALBBBBwrrjjlllrBLr.......bhtgXlEEokPcyySVPb
+........tBBBBBwlljjjfjjlrAt.....eW7WrcKVwoqOybbbccelh
+.......fBBBBBArnljj.d..jlrh....v7752MacyKOHpcjnrtnbjw
+.......eAAAAAtljj.......ll.....Z6YGBrhcbcgeewINQQNBeI
+.......tABAAtjjf..............c6ZJCkcckhajtIZ2QWTW6Dr
+.......wBBBAljjd...........ff.h7ZJCekkcbwTZ45444Z26I
+.......wGwAwljjd...........c..w72NsehkeAY44YQZ1244Zea
+.......kBtwrljj........Da.nxsecR6TeehbwZ42NthtL254Tba
+.......hwrrrnjj....hkW16RssiiiccW2hhehN22TBaEatQ5YQk
+.......frlllnjjd.fM66557MmxsibgaakhheM474LLfaaq1645Q
+........ljjjjjjjnR5666RrtkieebgieddDZ6667QLLjkY545ZTD
+........bljjjjjj2666YDnzzzqeabiiibdhY22561NQZ55555BJJc
+.........elllljq644kqFuuqkcdddisiibBN2145646666655Wus
+..........lljjh541hHVSPSHcjrlebssmidANZ14455564W522v
+...........fjhZ52ReXPX3SXKqAfgdemmmmeAZYWWWY221RIt
+............fk1WNNgSS00XXSheqkbdisssxmnLTTQDaaa
+.............vYLAcFgyVSXUpbqkchkcsxsmsxiivjcig
+.............RWGAquzuiicccaekbtwrhxxsimssssss
+.............6GwkuuFKKFFFz.gqfwBIWhqxsimsxxse
+.............1wtczuKSPzFFq..djwBQ1Tlmxxmxsicd
+.............QwwhFuPUSzFFh..blABZ42ZvixxsxFc...........V665X
+..............AwbuyKOyuzq...djrBZNT4WaiCCC..........003SPPP03X
+.............nrnhdhuguuFk..bhdjwTBBLZaauKe.........S3XX0000UU0V
+.............lljjf..hquu...hTrdtBBGBG..qbd........S0UUV3633VUU0K
+.............bffff.......bfDTQfrtBAwt...def.......0XUUUS70UUUU0K
+..............fjff..............lrtrtf.dfhn.......X0UUU06PUUUVXK
+..............fjllj..............jrttrhdfktrf......X00UPPPUX03X
+...............fthn...............lrtzue.nlkd.......PX033000X
+................a..................dddb.................eXPpb
 
 
 
@@ -971,44 +971,44 @@ export const ANIMATIONS = {
 
 
 
-................rG
-.............tlMLxCLMrc
-...........sLMMMQMQQQGwg
-..........tLMMLMLGMMQQQQA
-.........GLMGGGGGGGEGGLMGg
-........oGGGEEEECCtssCEGLQ
-.......sEEEEEECtssoooxtELQo
-.......sEEEEECtsmommmmosEML
-.......tEEEECxmmjhj.hmjjsGLa
-......lECCEEsojjc.....fjoCMa
-......lECxCxomj........joxt.......bbbb....PYKe
-......lECsCommj.........mt......hLMMDww.grK31Wq
-......bCsotsmjj................LMMLwW1WU..PzufK
-.......ttmmoojh...............mxxLwWKnndWqzPJuy1
-.......jsjjomjh..............H77TAw1eJJueKizIuIU
-........tjmmjj.b............Z6226ZeRwnuflKqewKKe
-........tommjjh.....V.eDve.s7XFxQrciWRARWeabbccAs
-.........ommjjjhsH542wFpvvg66TFphclcizzzecstmtdcx
-.........omjmmhA6666Vmvpige64NFwcgdocbbbsGMMMLCgh
-.........bhjjj24766ZOgkpicct4TDcllebdAxGT04QMMXHa
-...........jdQ6767TlDyjdbdpg0XjgggcoCM445642405Va
-............O44LtlkwwrldcbpkgOcgdblT24400555556s
-..........f.44HqWYUSiccAgipkjcgdcrT440CxCM0655Ob.........R
-..........fZ5VcWPY3WWqxlldpkgchhH256TGlddoQ45Xs..........YY
-...........5VEcRUYYUYKllldkkkbj45566QLtaaaM500O.........WYK
-..........sXGryiI1YYYqgwreepkkbM25660QGsaA25420G........1R
-..........hXCcwywqeRzcbicbcvpkgoX55540TV555562QQe.......W....W
-..........cLClyyzIIwicgledogvpiggX04445666666LFFi..........RYYY
-..........ALowIPUPIIIxbectELkvpikcEV24566Z2666Gi..........HYYYU
-...........HdDyPYSyDDggegxQ4tppkkkgmtdsHH0QMMHc
-...........AdlwKUKwyyggchCZ5Xgipiekppk...aab..UU13333
-...........ojbrwirDDgggbfxQV2Vlppkekg........U1WSSSSUY3P
-..........dmjjh.ryyyggejdtELT0..pvkFD.......3WS156663SU1
-...........hhhhf....gggGdoCGLL...FFp.......YYSSSS34SPUU11
-...........ddd.........a.httt...degd.......Y1SSUU5WUUUUY3
-............hhfd.........hsss....ddgl......S1YUUU5PUUUY3S
-.............jmhga.......hstxt...dglll......UY1YSSSUY11U
-..............jbb.........mEsxr....dcb........KP3333WY
+...............jknLtknqc
+.............jGGNNILLQQGc
+...........bwLNNLNLLNNNQNG
+..........bILNIGLIGGIGIIQLw
+..........AGLGGBGBGBArtBGGLn
+.........kGBBBBBBtrrnnrBAGNNb
+.........BBBBBBArlrnllnnrBINt
+........hABBBBBwrnlljfllllwIG
+........nBBBBwtlljfb...bjltGG
+........kBAAAtnljf.......lrAn.......aaab...cHHe
+........nBAtwlllj........lrt......dtLLAGcccOS0VOb
+........lArrtnjl.................ILLLuVVV..gXHlHp
+........hwrlrnll................lwILuVHfdy.gShEoV
+.........tljlnlj...............M74wAFVoREfHypSooOa
+.........rnjjljjf.............Z6557AuVjoofHpuqKOHa
+.........frlljjj.b......emebfB6YLNYegHVhhOSaaackcMd
+..........lllljjjdaDwTMtxxxxd62NxknbcgyKOHgcjlehatr
+...........rlllljr5467nCxmimc7ZNCkecheccbchAILIIhhh
+...........djjjnM66655MhsmebdY1NxekhdffltwQZWNMNWf
+.............jfQ6777Znzqehecir1TjekkcnrLT245Z1WY4T
+..............R555MkkzuundbmmbMMdhebnLY2244544454j
+.............eZ4puOVXpgedfdimcnhheanT24YGAQW4444Ra
+.............W5NgXUSSPyewnkimibehbt142TAteeGW541db
+............v4TAgSP30UXuqehhmmicM24565LBbdarT4YYh
+............vYLkkuP0UXXequqciiibdW4662QGIaaB24ZZQ
+............5NwkuqpOO0ybhkeaesimeT26541NITW2445ZWt
+............WIrqzzFypcbbckbfhssmhdN112425655565GNJc
+............YBnzFSPyFFFkkhdtwhssiihwW1145655665Tzi
+............DGezFSVPFFzceclAQRismiihgNMQ151ZTZ5It
+.............AbzzUUKzzzhecrN42Qcmmgimimh..fbbd...S3335
+............bnjguugqzzhhebnNQZZqgmigmsi.f......S00PPPP00
+............jjjdcczuFFcecanBGQ2A.msmgsm.f.....03P00000PU0U
+............fjjjff.qkgheerltBINM.cmCJs.......XUPPV0630SUU0O
+.............fff.......aljfnAAw...dzgj.......0UPUUU7PUUUU3K
+.............ffff......bb..lrrr...ddfhh......X0UUU04PUUUX0K
+..............fjhfj........lrtrj...fhkkh......X3UUUPPUX03U
+...............jfhd.........rAtkq...jdde.......P0033330UU
+............................dl...................OXcX
 
 
 
@@ -1025,48 +1025,48 @@ export const ANIMATIONS = {
 
 
 
-................xlls
-............ooMQGLQQGxc
-...........tQQQQQMMQQQQE
-..........GLQMLMLLMLEGQLt
-.........xLLGELGECCCEELLQG
-........oELGEEECCCxtxEEGGQw
-.......oCEGEEEEEttoosxsCGLE
-.......tEEEEEEtoommmmmomxGLr
-.......EEEECCtxoomjhfmmmoCGt
-......sCCCCCssmmm.b...hjmtGt
-......tECCCtommjb.......msC
-......tECxxoomj........cos........r.ff
-......CCtxtmjjj.........d....aa.MQIP31Rw..U3W
-......txsosmhjh.............o2VtCwWRzeIPqi1KzKc
-.......Cmmsmjhh............O7777xeYfJunzqzWnuKe
-......bxommmjhb...........V74TX2AcWfuuueWKPuJsq
-.......oommjjjdb.........j66TFrLbczPrdrRqiqUflz
-.......hsmmjjjhc.........f72QFlceeezPIPqclbqPKq
-........omjjjjjh...jbbp...52NDdlegebgreceegbbceQ
-.........mhhhjjjjVO6OkBBgbO4NegllbdsllxCMMMErccL
-.........bhhhhdG677rBwppkca2CggcltGQTX24TQQMMGc
-..........hhhdX5677lFBpgekgdggcdEQ4656654XTTV7
-............gT765ZHelkkgpkbdgcdL244XMLQ425544Zo.....U
-............V77THlywlcbbvpkds42055QLGLLM2555Ztb.....YR
-............6TtwVRrlcbbcippedT4455MCcALLQ554sb.....YYY
-...........VMlWUSUYlgrlcbvppeQ04672TEbasT50Vcb....RYYYUP
-..........b2gwSU13SWqxdebkpkklM4774TMMLT564XA.......YY
-..........A2iqWU1YYYgilebevvkprT6542X55556652b......W
-..........AMiwezPWYzbgleddpBvppiTX224566664QVA......R
-..........ZlwzIyyicaaegboodBBpkkeAHsV56Z76VvFi
-..........seyyRRzIIyw.castxgvvvkkeeeedVOV50Al
-..........jcyKPPPDywc.bdtETClvvppikpdcccbcch
-..........tcy.UUKyyw..bjxV5XtevpvpelgdgcdxEG
-............wrzzyyyr..bjxT54XCipBvDDGrgedelRX33
-...........o..yryyI...hdxML02L.gpFDCEDgzU33SSSS31
-...........mhh..wI...cxdtxxGTA.dbdotCEz11S111YYSU3
-...........hhhhg....asDhotxCE.....bdhlYYSUU161WSSU1
-............jhh.........moxtx.....a..e3UUUUY6SUUUS3e
-............hhhd.........oomm.....b...Y1UUS35SUUUY3
-.............dhhhh.......jommo...g.b...Y3USSSSUY13
-.............ammo.........oxwr....b.....SY133333U
-...........................................eYYS
+...............IBBnrww
+............nwAQQLNNNGwt
+...........jNNNNQNNNNNNQw
+..........BLLNILIGIIBBGQNLb
+.........jGLLBGLBAAAABGGGNG
+........htGIBBBBAwwrrwBAGINr
+........tBBBBBGBtrrlnrrrwGIA
+.......fBBBBBBArnllllllllAGGe
+.......hBBBBBwwrnljdbfjllrBIb
+.......wBBBAwnlljf.....dllAwl
+.......BBABwrlljj.......jnwt
+.......ABAArlljj........fnl......eDqHHHh..p00
+.......AAnwnjjjj..............adDNIOX0VOuhKVXOc
+.......twlnnjjj.............vZ74kBqXyodHygKVepH
+.......erllnjjjf...........w65564kFXEEEoKyKHEEHd
+.......jtlllljfb..........j65WNNTcqSooooOyHPoEku
+........tllljjjd..........R7ZJxhnbcKSqqVKccyPqVg
+........jrljjjjjb.........R7YNCceeegpFFyebebpFyh
+.........njjjjjjf..rnbsmibe6YJhekehaaacektwrbaaA
+.........hjjjjjjrM71QImxsebRYAhkkhdntBBLTNNNLwbt
+..........dffffBY67RmCxiihdbQchhbAIW14654YNNNQG
+...........jjjw2456ZeCxicgiechebwQ165ZW552ZZQ5W......H
+.............I776ZwqkechcsidhhdDZ421LILNZ24442w......X
+............a761nkwuqhdaaxmmaw24241ItBILLZ454wj.....VXH
+............ZWAOKWVqhdehassmehY1454LBdwLLW22Tda....VXXXXK
+...........M2hHSSXSUittebhsmmiN12671QIbaB45TLd......XXX
+...........wYaUPS0XXOqekeamsimhW5762NQW224522k.......X
+...........WMgqHXXU0KcqkdhhxsmseW22214455565ZL.......V
+...........ThuuqgpVKcegkbndxCsimeMW11455666BNWt
+..........d1gyzyHzqebbqbfrthxxsiicvjdW1ZN55Lzu
+...........AhzKOSzFFuc.bftBAesssimiigddrMDWQec
+..........ahkpPSPzFuq..blwQYAesssmeugddebelrI
+...........hkuKUPpzuq..bnB15Ywissxmmxkhechtqz
+............euqzpFFu...bnLN42YqcsxCCBBqhhppOY33V
+...........fjddkuzFF..bfjBAG1YqahiztABApU0XUPPPPX3S
+...........fjjfddc....rqjtwwAT.bbbdjtAhXXUV54430PU3K
+............jjjff...abhnjnwAAr.....abcU3UUUP03PKUUXX
+.............jjfd........lrtnn....ba.gX3UUUU33PUUUU0
+.............ffff........jnnjf....hd...X0UUX4SUUU00X
+.............aelhhh.......lrtqq..dfhc...U0UUPPU030X
+...............dbd.........trug...aa.....PP3333XP.b
+..........................................epyppcc
 
 
 
@@ -1085,46 +1085,46 @@ export const ANIMATIONS = {
 
 
 
-...............strda
-.............AMGLQMGw........................YY
-..........oEMTQQLMLQQMt......................YY
-.........xQQQMMLGEEELMMc.....iKKKee..........1W.....K
-.........GQLGGGExxECCGLL.....WfnndPe.........YY....Y1U
-........HMGMEEEtsoooosCGbqf.KPRPKRzg.d.......Y....Y11K
-.......tLLELGEtsmmmmmoohIRKR..qicbcbsLA......W...U1Y
-.......CLGEECxomjjf.mmgPfJnzYgggALXVOcLb.........YR
-......mELEEExojjf.....zRJJnPzcG056552NXkt.......U
-......sEEEExstmj......zRflRKcC264554TGBvMd
-......CEEEEComj......AeKPKwgg4XCCMV65VTQ6A.........YYYP
-......xEEEEtmj.......tcceebe40dnbs07772kTO.......AWYY1U
-......EEEECojj......H2OcirbQ6VaAab5777V77O
-......EEEEtmmj.....A65Xleef07GhaaM567T677
-......xExExmjj.....V2Txcrlm56LGGE055TX660
-......lCxCxojh....f72NFglgE45VQLQ565552Xi
-......lEsotojhh.fff76XFggcsX52TXX66664Xe...3331
-.......xxmmmmjh.ffdV70Negcs5666666664VqzW33USSS31
-.......txmmmomjj.ffjO40MhdO66555450XXzK33UUSSSSSU1
-.......dxommmmjj..A2Hm4Vgj2422240XVVTiW3US55655RU1Y
-........homjjjjjhQ454ZoccdgGXV0X0XTTLz5UUUS16SSUUU1i
-.........smjjjjjh45542VaceaostV22ErlqK7YUUU35SUUY11K
-..........jommjmZ45652lcaekiccegkvvpvzU3YUU75SUUY3Y
-...........jmjjA420sAgrrgbkvpBBvppikylzU5UUUUSU11S
-............ajhZ0XHxIYUze.eppppBBBFvleiriR1333WWqe
-..............a5VOcUSPUSWelblBBFBFBDDCCEwqzqqqqi
-..............H4VTcPUY1USK.c.bkwvvvvxxxxxrbb
-.............aVXTtqrK11SSKg..dgdchhmoooso
-..............ZMGeywryqRz....cssstdeg.gm
-..............VMxgyDIIIwry.wbmxCQZTQLlrC
-..............fMxrIPPWIIIr...sCM250TMxTs
-..............axslwPUUKyylgg.sCV6662dLGhc
-..............athlwzUPryyc.gdoLTX56Tdsjb
-..............dsmdgwrrxDw...bjCLLT2Zfh
-...............jhhdd.ywDw..ctjCCCCVA..dd
-................hd........cAQcmsCCMH.cdf
-................dhf........Tshdjoosh.cddb
-.................hhhdg.........hhmsxxl.owg
-..................j.s...........dhsEGG.fca
-..................................b
+..............crkhea............................bb
+...........dhDNGLNNGt..........................b3Xb
+..........nGNQQNLLINNLw........................b3Xb
+.........wNNQNLIGBBBILNc.....gHKHcc............bXPb
+........rINLIGGBwwBAAGLL.....VfoofSc...........bXPb
+........DNINGBBtrnnnnrBIbpp.KSOKKSyc.a.........bXPb
+.......tLLGIGBtrlllllnnhHOHV..pgcbcbtLv.........bb
+.......tIGBGBwrljjfjjlhOfEoyXhhfDIWWRbLb
+......lBIBBGwrljf.....HOEEoOydGZ4544ZNWmt.......bb
+......hBGBBwrtlj......HVdkOKcA162544RGCxM......bXPb
+......ABBBBBrlj......hcKSKugh2YAANT54TQN5v.....bXPb
+......wBBBBwlj.......tccggbe2YelbrZ6661mQR......bb
+.....eBBBBAnjj......M1QdgqbQ6Wavab4776T77M
+.....eBBBBtllj.....D64WkeefZ6GhaaM456T676
+......ABABwllj.....W1Qwcqkl46LGIBZ44TY56Z
+......kBwAwljj....f71NChkhl24WNLQ555541Yg
+......kBrntljjf.fff75TChednY51TWY56552Wg...3330
+.......wwlllljh.fffW7YNeedn4666555562TpyX33UPPP30
+.......twlllnllj.ffdR1ZMhdM5554544ZWWyK33UUUPPPPS0
+.......ewnllllljjbwZDn2Whj121112YWTTTpS3UU44554OU0X
+........fnljjjjjjQ244WncdeeGYTYYYWTTLy4XUUP05PPUUU0p
+.........lljjjjjf25441TaceanrtWZ1DqkpK6XUUU35PUUX00K
+..........jrllllZ24541keaeiicccgmssmyyS0XUU73PUUX3X
+...........jljjD21ZtwhqnhbissxxssmgizkyS4XXUUUU00U
+............ajfZZYIwHXUye.gmsmsxxCJxhegqkO0333XVpc
+..............a5WMcSUSSPVckbkCxCCCxCCABBtpypuppg
+..............M2RRcSUX0UUH.c.bkussxxwwwwwqbb
+..............WWRtqqK00UPHh..deddhhlnnnrnha
+..............2LGezuqzpOH....drrrtfeeehf
+..............RLwhzzFHFuqz.ublwAQYQNIhqhd
+..............DMwkFKKSFKFq...rBL14ZQNwQrd
+..............aArkuKUUKzzkhh.rBT6551dIGfd
+..............athhuyUKqzzc.h.nITW55Qfrj.d
+..............drlehuqqAFu....nAIIT1Rfj.db
+...............hjhfehquzu..ctlAAABWv..de
+...............bffdb..e...ewQdlrBAND.dff
+................fff.........r.djnrrf.defb
+.................fhfff.........hjlrwwehnqh
+..................jdd...........fjrwGG.bca
+..................................bbw
 
 
 
@@ -1141,48 +1141,48 @@ export const ANIMATIONS = {
 
 
 
-..............dtxQCra
-............oLQLQMGLQMC
-...........oLQQMMMLMQMQQG
-..........xLMLMGLEEEQLGGGl
-..........LLLGEEECCCEGGQQLg
-.........ELGGEEECCCCxCGGLMMo
-........tCGEEECCtossssCCGLLE
-........CEEEEExxsoooooooCEMt
-........EEEEECsmmmmmjmmmtCGL........hCKRR....WD
-........GEEEtomjh.....hmoxGMo.....oEERWlwWrqS3P
-........EExCojjhh......moxGM...oO2str1oJJfKqPyngK
-........EEtxojhhf.......msEL..V4657AiWnJunRiiPfuIq
-........xxsttjhh........joEt..56TLTsezWylRWeliRgIz
-........Cxssxmjh........dos..O60NvebleyKPzeaaaqPKi
-........oxoossjh........c....H6XNkgggebccboECmdaaEG
-........sxommojjj............s0VwbllecrtLTXTMMMxbtQ
-.........oomjjjjh.............Z0dggcoTX56775VVT2jcL
-.........htmjjjj..............oVjgcmV442X25666662cg
-..........oojjjjh.b..a....ke....jdo044MLLLT66660Oj
-...........somjjjjjdZ546xFBpkbbbO44450EtGLLT666AA
-............jojjjmV7666Zwvkkeicbc04564TQdbjV56Mba
-............hmjhl277770gcpkcakbglV25675TXZV5454sa
-.............bhgE5666HsGxdbbbkkeloT456646665544Tb
-..............bG552LlwyIxsdbepppgoMV045566665TLNe
-..............m72wqKWzrrdjhteBkvpkXVTVXV25VX64BBc
-..............s7wqUSPUYqsxxebkvkvvmTXXTAltVQ5VDl
-..............52lyYS13SUrwelggvppppitXTqiicbc
-..............ZVeqWU1SYUciwrcjpBkkkpkeqPP3UUY3R
-.............m0swwlzUWWqblrcmtlvkvvpiqYYSSSSSSY3
-.............AZeDyIIyqebbibcottekCxgiY1UW77774SY3
-.............ATbyyKRDIIylblhstxstCCtrlKSSU36SSUU5Y
-.............cLcwPKUPIywc.bmtCTVdtxCGIsKUU7WUUUU3U
-..............xcyzSPzDyyg.hmxET0CdxCGDIqU17SUUU11
-..............scrpPiwyyc..bhxQ220HgxGxxLWYUSU13U
-..............mm.rwrwyw...ddCVTX40CeCwrgU3311PK
-..............ohhd..yrc..bMdxQGLX5A.abe.c
-..............hhfd......btLsACGGLVd
-...............hfdbd........ooEEEx......h
-................hhhd.........mstx......dh
-................hjmhd........hostt.....grrr
-.................d.rb.........dtxtol...orl
-...............................sdbc
+.............ttwNtkhd
+...........wIBNNLGNNLi
+.........dtNQQLLLLLNNNQw
+.........ILLNIILBBGNIGItc
+........tLLLGBBBABBBGLNQAc
+.......bGLGGBBBAABAAAGINLA
+.......wGGBBBAAnntrrwBBIIIt
+......dBGBBBAtrrnnnnrnrBGNh
+......tBGGGBAnlllfjfllnwALG.......fhzHSO...HgH
+......rGBBBrlljff....jlrBIL......rGzVVku0ppS3Sc
+......rBBwwljjff......lrAIL...hT2rqpOvEEeOpXpoHk
+......rBAtrljff.......fnwIn..T6456epOEEooOgpHooO
+......hBtttrjjf.......blrI..r54QGThkKOkDVHhhHHoO
+......hGtrtrjjj.......bjrj..46QJmebekzKKpeaacyOHe
+......bwtrrrljj........d....45QCckeqbbccenBwlcacQc
+.......rwlllljjd............M5JkhkkchAtNQWNNNItdGG
+.......dtlljjjjf............d2QbhhdATZ56762TTWWbtA
+........nrljjjjff............rnhhbGZ2Z1W1566665MDb
+.........nljjjjjfb...Rw.gme..dhfdM121LILLT5665TDb
+.........rrlljjjjfr445ZxCxmidbbZ2244TAtLLLY66Zjj
+..........flljjjnW7655Dxmmicgbdn1455ZQnfbMT54Dab
+...........ljjjG67766RdemicbibkwW2667WTTZ4444Wj
+............dhkZ566YDBGnbbbimihltZ456425654442R
+.............bW54WIkFzGtnbasisikvNY144566651LJLa
+.............v7WgtVOHqkenjjixisiAYQTYZL12T26LCubd
+.............R5kOSPPUUntAtbbssmsstTYWMqcDTQ5TFe.d
+............v6WbXSX03UKzkqkbssmmsiiDYAgpgbbc.b
+............M2IhuXU0PXScqqkhhxxgmmmikyPVXUUXVS
+............2QrzkgPS3SccqkdrnixmxmmcPXXUPUUPUXX
+............5QezFFzugbbhgalrwkewAhmq0XU37777SUXX
+............QAhzzSHFFFzchentwAkwAAkqKKUUU70UUUU3
+............dthuSPSFFzkc.dnwBWLewAGLFkSU07SUUUX3
+.............wquSPSuzz.hhhlAGZYkrwBGAFpX73PUUX3X
+............lkbuzOpzzu...fhBY11WnkBGqGtXXUUX33U
+............brfdqquuzg...fdIYQY2Tnqzuqg33000pK
+.............njfdbeuq...tIdINIL4Ze.abbbgpppkc
+.............dfff.....aetNfDGGGLR..aab.da
+.............dffdd.......b.nwBBIw......j
+..............fffff....bb...ntww......fj
+...............fjjff........lnttn.....kqqq
+...............ajdkb.........jttwtc...nkzc
+.............................bfdfb
 
 
 
@@ -1201,46 +1201,46 @@ export const ANIMATIONS = {
 
 
 
-..................oM
-...............AsLLxEMQLo
-.............gGLLLLMQMMGEGr
-............mGLMGGLEGGQMQQCc
-...........tELMGELEEEEEGGGGLr
-..........gxGGEEEEEECtstCCGLw
-..........xCEECCCxtoommootCLLg.......ooom
-.........mEEECCCtommmjjjmoxGLE.....sMQDIDwp...a
-.........oEEEECxxtmmjhfhjmoELG..VZMmCCzYKKPIiyWW
-.........xCEECxtmmj......jmoEsc46667rg1lJfiPqKWWKe
-........oCCCCxmmjj........joEaO5XNQ4tcWnuunRIzInrz
-........oECsCtjjhh........mogb02NBroccKzffbRieRuuR
-........oECsCtmjhb...........t52NBdcdbiPR3WzeiPrfPb
-.........xxoxxmjh.............Z2pcggbhaeiqibccqRWK
-.........ssmsoomf.............sTgllhccsgglrxwleeeir
-.........xtjjmojh...........adcglldhAQXTTVTQMMCsarw
-.........ctmmmjjjb..fsZVwg.ckcdgddtEX4456775TTMQdx
-..........tmmmjjh.hV766775rekcbsXX2542MCx0775QV5V
-..........hojjjjjV5755664OeipiglQ5675ExsCDT67654G
-...........omjhdM577666ZAlcbppehZ677ZLrbnrL5776Hb
-............hhhH6457766grrrgkpplj2664QLdagQ442Gi
-............bjg444554lgekrecgBvpgt044VTQEX054XsT
-.............cO64220gqP1WRygcwBppkt25777665554Al
-.............fZ4VT0AeWPP1SWywlkkiiiyQ4674655NTQqS
-.............t2TMQVce1SU3UUYlerwCpkpzRI5X466FTTe
-.............T0CEGEegzU1UUYPcglxCCvlzqieMVV6Q..P
-.............4VMECsrywlezYzcbeetxxCxccqKYIee
-.............ZLxCxgwwyyyDrlccgelxxCxClqPPSSUK
-.............2xxttbwwIRKyDIDccbdsxxCCEGKW1YWUU
-.............HxttocwwUYPDDwwcebmdootxxxGRUSKSUew
-.............HxxxocwwRUSvDyrgdcrlIdblxtgZSKUKirr
-..............xtxmcwwqRqwyDcgdhhbrwlecbcbieic
-.............ssoomd..wwwwy..ldLg.yyyywwyyDDDDbc
-.............ommmmhda...yg..gAXl.DwwwzPPzwwyw
-.............cjjjjd............s.ywwKU1SUwyyI
-..............hhhc...............wwirUYUWwDIwe
-..............djjhd..............rwrr.1PwyyIyc
-...............jossh.............rDDyw..yyy.y..a
-................hhf...............rr.......wi.b
-....................................aa..aaaaa
+.................wt..a
+.............httLGwGNQGn
+............hGILLLNNNLGGwk
+...........tGLLBIGGGILNQLwb
+.........btGLIGGGBBBGGGIIIBe
+.........lALGBBBBBBArrABBILl
+........bBBBBBBBwrnnllrnwBLL........nnlD
+........wBBBBAwnlllljjllrwILf....eANNFFzKi
+........BBBBBAwwnljjffjjlrIIj..W2MkGqSSHHOzguVp
+.......hABBBBwnllj......jltGeD76571hzOvEjOKpS0Vy
+.......nAAAAwlljj.......flrAb62TNWZcuOoEofOHVgfHc
+.......nBAtBrjjj.........ljdr5TJstebgSofffHgKqEoH
+.......nGAnBrjjjb...........M4TJsbbecpO3SOggpOofO
+.......hAwnttjjf............e6QidhffbbggpgaceuOSg
+.......bwnlnrll..............RGhkkeblthhktwqkcgcg
+.......dwljlnllf...........bedhkhdrDNQQTTYLLItjbA
+........nrllljjfb.dft4RwedciceheetN1224677ZQQNNbt
+........dtllljjfft266677DqembbMT12221NAL6772L15l
+.........jljljjn65645562rugsiknZ567ZBqtALZ6655Yb
+.........fljjjfZ466555Whhddsmet2677TGddozQ6662n
+..........djff1625761Rhqqkcmmmhv455ZLGaazT521kk
+...........dhA51445ZhcgkqeckxsmjL141WQNQZ241Nry
+............f521Z1MeHO0VOkegxxmmcI2567665444Zb
+............D51QWYeq0KUVPXkzeqigigzW5745542QTqP
+............ZZLQLTcyXUX3PXHkkqwzmisKON2Y15ZJQH
+............ZTABGtgpOU0UUXyckqABAsiKpeqMQY5Q
+...........b2QLBAhzyukpyOqaeehwwABjbgpSVgg
+...........WYBAAwcuuzyzzqebbubtwAwAAkHPPPPXp
+...........ZWwtttbuuOOzFFFqccbetwwABGLH000P0zb
+............TtwwhhuzPPSzzzcecbjfnrwwAAh3PKKUHza
+............GwwwkkuuUUPuFzhhddnhFfbrttkYUKKzgue
+............Atttlcuqzyqzzqhhdfhkuqkccbbbkgghekk
+............wnlnjdbhuuquz..jlBhauzzuuuzzzFFubee
+...........anllllfaa..qu..heQTebzuuuSSPuuzzqkgc
+............fjjjf............A..zqzKPXPSuzuFegd
+............fjjfd...............uqkKUXUKzFuzcha
+.............jjjff..............qukqS0Kqzzkzcgb
+..............jrnjh.............uFzzqgkzzuquega
+...............fdd...............qqkqqkkkkuegb
+..................................abbdaaaaa
 
 
 
@@ -1260,45 +1260,45 @@ export const ANIMATIONS = {
 
 
 
-.....................................q1IWIK
-...............................iKRIReKzRAunK.........1
-..............................qWnJneWbiiKKUU.........Y
-..............................YgJunRKbgbabccc.......Y1R
-.............................sPKfrIKicHV44VsbCo....U11YY
-................ox.........OHeeyzzqeA2566554TaA.....W1W
-............sLxGMMCLg....bV77HbgcciO72XT4554XGm......1
-...........AQMMQLMQQMg...260TtdsctX40MMQTV46CNNe.nns.R
-..........GMGMLLGCEEMMx..72NvbgcaT52LMQEM477ZQN2.nfV
-........oEGELGGExsxxCEMsj72NFgogt25MlddbO6777425O.nds
-........EGECCCCsomomsxMEj74NNhocT52LLLxL55660240Ojnn
-.......oCGCCCtmmmmjmosCxj76TwgggT54LLGQ5522V6772...H......W
-.......xCEECCsojj...hooj.H60Ldco0660QV566456555c..........Y
-.......CCCCCxojd.....jj...HZXdaV4566666656665XA..........YYY
-......oCCCCtomj.............bdO425666566552XXgc.........UY1WW
-......oCCCxmmm.............fdgbx464442400XXXHff..........RY
-......oCCCxmmj...........pvcccbotGV0XXXXXXXXca............Y
-......oCxxxmjh.....ffos.kvpickejtsV42200XXXXcp
-......lxsostjj....t056VmvBpebippgecV7774XXXQbva
-.......tmmmsoo..O05655VgcpgbbkpkvBBvpioTXVHgvBb
-.......tsjjmjmjO667665rtldbbbbpvvpvBBBBpppvFBBe
-.......csjjjjjoV2267XgeiwdcbmsbkBBBvpvvBBFFFFw
-........smjjjjT6244MhKUSSPqlGtgbcvBBBppppBFFvb
-.........ojjjh44244lwUS11UUrDlrbgcgBBFFvpvFvqe
-..........mjjV42X2OgIUUYYUUPglqhossmgvFFFBvpFc
-...........dhZ2QVXVerzW3UUUqaiictCLXLhcvFBBFFa
-............j6XExGAiwwreqqebaeghtG240TMakFFPe
-............d0LLxxmywDDIIyyyy.coxV6554VdlgKzb
-............HVECCCcDyRRPIIDD..aoCV5665chhhce
-............nXCCCxcDySWSUwyI..boEXT554fhh
-............nTCxxscyyPPSKwDq..bmGEEM5H
-.............VtxxmcwwwKqkDyr..amEEEEZfd
-.............stmoh..wwwwDyIc..ghsCCEL...dd
-.............ommjjhf......e..ctcmtsC..dddj
-.............hmmmjh..........tGdjmos..ddh
-..............jmjd..............mooo..ddll
-...............jmjmo............jostja.hotr
-...............bxxhh.............oxrlg..wwg
-..................a...............xbb
+....................................cOVfDK
+..............................gHVHOppyOvolH.........0
+.............................gVqoobVgcgyKSSc........X
+.............................KHEEolOgccabbc........HXX
+............................AySkjHSybnR22TwdcD....SX00XO
+.............wccBk........ehhcyyyyggZZ55554Yewn....O00
+...........rtwINNAIwd....t77ZahcchD65WZZ4422MIc.....0K
+..........wGNLNLNNQLtb..D62YDbrejR2ZNNNQTZ5LNNm.....H
+.........wLLNILGABGLNBh.T5NxcbcaD24QNNNBY666ZL6..bR
+........wGGGIGGwrwwwBLBb76QJeljhY5WAeecq46676Q7W..dM
+.......tGGBABwwnlnlnwLLb77TJhnhA24QLLBw1456ZZ2YZ
+.......tGBBBAlllljllrwIbQ7TNdheL54NGGNY541T1676D.........X
+......lABBBBtnljj..flnr.jZ2QcecQ552QG255554555M..........X
+......tAABBArjj.....fl...fR1cbt2455655555566ZI..........XXX
+.....hAAABwrljf............kdh422555555441YYD..........SX0XV
+.....bBAAAnllj.............kedhY642212ZZYYWQd............XO
+.....bBBwwnlld..........mmiddbntwTZYYYYYYYYDb............X
+.....bAArwrljd.....fhrdmssiehejrlQ111ZYYYYWtmg...........O
+......ttntrnjf...hW245lxxsibcmmhegI6774ZWWTbsi
+......ntllrnnj.fR25442DbmncagmmsxxxmqnRZWMhmxi
+......hrjjllljM156652IqkhbbbaissssCCCCsmmmCCCs
+......arjjjjjhM4Z565nelukbbbwbexCCxmsxxCCCCCza
+........rjjjjn5212ZhzXUUUHkFBhdamxxxsmmmsCCCg
+........fjjjjW4122RfXKX0XSKztkebfcuxCCxmmCCip
+.........jllD22WZ1heXPU3UPXehpeltnresCCJxsmxp
+..........djv1QQWZehySX0UXyaeqdrABWTtcmCCxxJk
+............6YIwBNcuzqgpygbacgbrBQ41TTbcuCJK
+............ZTGGAwkuzFFFFzzz.gdtI4542WtnepKb
+...........v1GBAAtuFFSVSFFFu..jtN2555Rfjjbga
+...........j4BAAAjuzKSUUuzzu.bjtWTY54nffda
+............RBAAwduzHXPUuFu..alAGBI12a..a
+............dAwwrdqzqKOpuzz..ajABBBQMd
+............bwrrjj.quuuzzzq..fdrwABI...ddf
+............jllljjf...hk.q..bLbjrttt..ddf
+............fllllj.........bntbjlntj..dfj
+.............fllff.....b.......jlnnj..dhnb
+..............jlllj............flrtja.fnqqe
+..............brAhrb............jtnqka.kkhh
+................aaa..............dddb
 
 
 
@@ -1323,46 +1323,46 @@ export const ANIMATIONS = {
 
 
 
-................................................11
-......................................z1RdeKzlq1KnwI
-.....................................i1iuJud1zyqWsurR
-...................................xGiWeJJun1zllqWOcSi
-.................................V5AgeKWIHRPqbbbblqzze
-................doAtMQCca.......6654LbqqzzyibbAEMwgcc
-..............blQQQTTLLQGe.....Z60QQsgccbbcAH256775MdbT
-.............jEMQMLLLLLMQMCfffs74NFkdchbgCT44X447776VsxM
-............jCMLGMEEEEEEGLQA..t60NFglodgT75McdCL0566Vdb
-...........mCLLGGEEExssEtxELd.s5XNFgoog056TlnfbCM06TTVo..nJn
-..........bCEGEGGEttmmmoooxGC.c52NllllL67VGaaaaE455EBFMcAn
-..........jCEEEECoommjjjjjsCG..t5Xggcc262MGtaah46555XG6V.OOOO
-..........oCCCCCxsmmfdbbbhotx.ffLZdgeL052QQQLM476662MT5T.u
-..........sECCCxmmmdddfddbmo..ffdfhgT2560QMM067776TT5V0g..O
-..........EECCxmhhhcfffffdf....fhhjO75555XT26666X26765O
-..........EECEtjjhbdffffff.......bhc25466656666666766Tf
-..........EEtEtjjhbddfffff.ffff...hdOX42655666666520jfff
-..........sCsxxmjjbfdddffffffffd..djtLV00042242000Hdjjff
-..........otmosomhbfffffddddcpve.pctxxCV000X00000gfjjff
-..........hxmjjomjhcffffddclBppk.ikltxT6620X00XXVadfff
-...........smjjmmjhbdmmZ467rBvkecepplhT77620000XHpeff
-...........somjjjjhfAO67777olvkebpppvBlAV652000Xceiff
-............sjjjjjjH245677LllgdbccpvppBBpcHO40XckBiff
-.............mjjjjh242552HerwrcashbvBvvBvFBBhiivBBe
-.............ajjjmV64545irzRRPelCtddpBFBvvFFFFFBBDb
-...............jjH75465tkUS11UUCxc.dckBFFvppvBBFBc
-.................452222gi1UU1UUPc..bhhdvBFBkppFFke
-................H40LVVTbcKSYUYUP...bostxhvFFFFvvFy
-................A0MCxExryrreqKK.a.rcstQ2QdiFFFBFqc
-................2TCLxxgyyIIIIIIwl.ldsC554VobDFFPia
-................2MxxttaDDIPUKDDDe.agsO5544LlbpPq
-................ZLxxto.DyWWPUwDIc.amxTV454dhhaic
-................dLtxto.DwPUSPwDI..ahxLEQ6Vcdd
-.................Etxso.ryqKzwyDa..bhCGEEVsfd.dd
-................fxooomh..ryDwyDg.codsECEG..dddf
-................cooomjh.....rl..ggQbososd..ddhj
-.................hmmhd...d..a....tHdmoood..ddjs
-..................jmmoo.............moooh..dhtxta
-..................bsxoAs.............sxxww...sehg
-......................................mfgc.....a
+....................................g0.......u
+..................................gVVjdHOgkSOjuHc
+.................................ePHbEEjHOppSroEHg
+................................GkVyoEovVPcukKMvHp
+.............................R2RDbyVHDOXyebbbckyKi
+.............nBALNNha.......W642YcgpyyypcckDIwebdh
+..........btGNNQTLNNIqa....W72TNLdbbcbckDZ26764YrdDb
+..........wLNLLILLILNNAh..f45TJmceeceqT22ZY266664DrB
+........ewLIILGGGBBGGINGd.f52QJmenhfD57TnbqGT2561vaA
+........wGLGGGBAwtnwwwALldd51QJkkneN46ZtaMatLT5TTTGk..Mv
+.......nAGGGGGwwllllnntBGdbM4TwhkeAY62InaaanY55QsJwwdv
+.......ABBBBBtnlljfjjjnAIbdh4ZqhebL56QIAcabR55552B51.DMRR
+......dBBBBBAtlllf..bflrwfffw2jhdtY54TNQIB266552Yw4ZevM
+......nBBBAAtllj......jnf.ffffdhD1454QGQQ56666TT54TI...E
+......BBBBArjjj.fffff.bj...ffjfr654541QY45564Y67641b
+......BBBBAljjf..ffffff......bhdI54555455555556754t
+......ABtBAnjjb...ffffffffffddhdIW11444556655511Md
+......rBrwwrjj.....ffffffffffdbfwAQYZZ21112ZZZMh
+......ewlltrlldfffffffffciCidhkjwwAQZYYYYYZZYQb
+......dwnjjlljj.ffffbIdbxxmigcmcrwB471ZYYYYYYgd
+.......hljjjljjfafhM247qCxsibbmsqhD4762ZYYYYWcg
+.......jnljjjjjjfR46677MeziebmsmxxmqB552ZZZYtcs
+........lljjjjjIZ44567WkuhecbbmsssxCmgqMZ1Zwcxx
+.........hjjjjfW41442DhkuqebjtbkxxsxsCCJungqxxi
+.........ajjjjM64544DgyOOKyeAtddixCCxsCCCCCCCxb
+...........djk55454QjKSU0VSHtekhbcxCCxsmsxxCCib
+.............M521Z2hh0PUXUUXd...dkegxCCsmsxJic
+.............11IWQ1ldyKU0UXS....hrrAcmCCCCCsJz
+............dZTAAALezqqqyHH.a.cehtIYTeesCCxCJb
+............DWBIwwrkzFFFFKFuk..bhAZ44ZMaiJJJpb
+............DWwwwtrnFFOSSzFze.aclM2444WdegFFea
+............DTwwtrctzKSPPzzFc.adtQT224tfffgp
+.............RwwtnbAzySUUuFF..abtNGN22fff
+.............rwwrndhzqKKyzzu..bbtIBGNWff.dff
+............awrrnljd.quzuzFg..nfrBABI..ddff
+.............lnlljj...bdkkq..hNejrnrf..ddfj
+..............lljf......a....vDrfnlld..dfjrh
+..............jllnhj.............lnrf..dfnwwh
+..............bfwrAr.............ftwAw...nlrh
+..................d...............lfhd.....a
 
 
 
@@ -1374,53 +1374,53 @@ export const ANIMATIONS = {
 
 
 
-.......................................................IYYK
-......................................................WYYYY
-......................................................Y...YY
-..........................................................YY
-...............................................RW........YY
-......................................PRRRK....11P......YY
-.....................................UAnuuAz...RWW......Y
-..................................e.qzRRUPWz.O...W
-................................IKUKzqeiiecbboT..Q..u
-..............................eWRujzPegbcHVEOes...fH....W
-..............................RqJJnUzbdM27654VVQs.jjun..U
-...................bAltd.....KWlJnRKqg2767766LNFVVhjj
-................olEMCMQQLC...iWIIWPqcV4XMQQ57TTE77Ofnjn
-...............oMLMQMMMQQQMmclqKKzqcT6tagxQ6765MT04.ff
-..............mGMMGMEGGGGMMQglccebbL5TaOahX7764Q650bff
-.............ACLMGLGEECtxxxsZXcrlbr24Laaab6766Q666Q.ff
-.............EGLGGEECtsmoom676jcbbG74EmadM554T5666Aff
-............lEGGEECtsommjgO4XtcllcL72GGMQ255025662bfff
-............CEEEExommmmjjh66NFgllbT74QQMV66556652sjfff
-...........eCEEECtsjmjdbdf770Nvglcx660QL26666650Qdjfff
-...........tEEECtojjdddffcV75NFcgcQ6665055666200djjff
-...........tEGCEsmjhdfffffo762Ncgb2565655552000Lfjjff
-...........xGEtEomjfdffffdlt242ggb554555540XXXXAjjjff
-...........tGCtCommdffdddjGddHOsgOV444500XXXXX0mdjjff
-............EsoxsmjbdfffdwlddbcbccbMHQ000XXX000drdff
-............CommomhcdfffhhdcdslcbdbttE05500000Xjkeff
-............hsjjjmjhbffdlHgrBpieeeghtE6776502XXcpka
-............htjjjjmmffj247OvFBkccpvvkhsT26652XEkvB
-.............hmjjjmmAV76666hlecbekppvBvvkhtHAtkFBv
-.............djhhhhx256564gCDlgbabpvvpvvBBBFFFFFFb
-...............jhhjV2555AeisrlbalgcpBBBBpvBBFFFBwq
-................jjV4466TiqUUUSIeDAccepFFFBpppvFBki
-.................s52245rrYS33UUPyrybhggpBBFvBBBvFa
-...............ff42XXX0ciUUY3SY1el.bmsoAekBBFBvBpb
-................A4VCLQXeezKW1YYqe..asxL4TGceFFFFk
-................OXEQxxtlwwliiqqccbrbsCT55ZTdgqPPb
-................6QCCCthDwDIKKIIDrlbgoL5555Osogbcb
-................4LCCCtcIyIWWWIyye..msT2X45Adh
-................oMCCxobyrUUWWkDD...hsLMG26bhd.d
-................tGxxsscyyqYUKwDD..acsGEEVXd..dd
-...............bHssssodrDyyrryDi..absxCEE...ddd
-...............Atommomh..wyywywi.gAdosxts..ddh
-...............mooomhd....a.lr...sTdmomm...ddj
-...............boomd................jmomd..dhoo
-...............bhssoh................mstt..fmrsl
-................btxhd................jClwt..ljjb
-...................aa.................aaca
+...................................................HXXO
+..................................................VXXXXV
+..................................................VU..XXH
+......................................................XXH
+...........................................H0........XXH
+..................................pHOzOg...V3V......VX
+.................................HWfoofV...gOV......XO
+...............................bcuSOSSVKcv..cT
+............................yOVOHyekggcbanMjdI..E
+..........................cHHvjf0gqbbhQBMfehd..v....VH
+..........................pHvEoHPgbwY55441TQid...v
+................wkkee.....VpEoHXpeT6666661LJQW..v
+.............nwNGINNNAj..bSVHVXycM2ZNNQY7ZTN574
+............rLNNLNNNQQNLbkgHKyucv6TchtN26652AZ6d
+..........dBLNILGGGGGLNNthkcecaq2ZejfbI7665L425n
+..........BILLLIGBBwwAwlZ1qegheT5Wdaaa1666Q1564b
+.........tGLGGGBGwtllnhY66Mbbbk56Ltbbt2441Y566Yb
+........eBGGBBBwtnnljlh4ZLqbkht77LBLNW54ZY5564n
+........wBBGBArlllljjjY6TJmbkhL56QNNN45555552Q
+........tBBBBwtljjf..j272TCekhj55ZQNQ655566ZWf
+.......cBBBBwnljj..ff.M75WJdhdD15551145562ZZA
+.......cGGBBtnjjj.ffffj252TeedG455555444YYYYd
+.......cGGtBtllj.....ffhT41DebW5252544ZYYYYWb
+.......hGGrBtllj.....fGhdrMrejWR4221ZYYYYYYRb
+........Atnwrljf.....uqdddbbceaLDQTZYYYYYYYQie
+........wwllnljf..fffjebdrkebebttwQ551ZYYYYWck
+........ewjjjljjfjjfdADksCiebighnwZ776511YWnbsb
+........btljjjllj.jR666kCCsebmmssjjRR6542YTcsxc
+.........dnjjjlljM76565vhecbbmmmsxxxigkDvvgCCCa
+.........bjjjjjr754555DnGqhdaaisssssxCCCCCCCCg
+...........fjjjM12452eerqqebenbcxxxxssxxCCCCxpa
+............ffR52562kqPUPUSgABc.bmCCCCmmmsCCmza
+.............jZ1114RgVUV3XUXqzq.bkhsCxCCxxCsxu
+.............M2YWYZeeUUU3UX0kgu.ennwecmCCxsxJc
+.............WWIILWDegyX3XXKgb.alwBZTInexJJJCb
+............v1IQwwBczukgppgccchhlwI55ZWrkkyKgb
+............MWABAwteuzFKKKFFu.kblwY545Zjwjbgba
+............RWABAwkhzFSSVFzug..drG1Y24Ybhf..b
+............dNAAArequOPXPqzFq..bnIIGW5eff.f
+............eLBwtrdqzpSUSuzF...arIBBGYjf.dde
+............Dlwnrrfezzzkqzzz...artABBM..fff
+...........bwnllllj..kuzuzug..hrnrtrw..dfff
+...........brnnljf.....abb....Mrjnlll..dfjd
+............lrnfd...............jllld..ffnn
+............errnhd...............lntrt.fjrtka
+............anAhte...............fwwAkb..jjc
+..............daa.................bdaa
 
 
 
@@ -1438,47 +1438,47 @@ export const ANIMATIONS = {
 
 
 
-.......................................bZVb
-.................................PyrrKKOVNV.........W1W
-................................PKnnrWzbdgxV.f.H...111YYq
-...............................izKPRKiebcbmQ...ff..Y...YK
-.....................Ceg......KKzqebabtOOlEV...j......YY
-.................dxEQGLMLLsrRqfi3ilcE0252VTNB4c.ff...YYY
-................oLMMQQQQMLrRiJubWeeM77776QDpM72dfff..Yy
-...............ELMMLMGLMLLrWJunRzcA7444X7755MT0lffffWYd
-..............oLMMGGGECCEElWfnwKqc42GELV7766T77Mfffff
-.............dELLGGGEEtootdPKVKqcM6rjbsZ777Z677lf....Y
-.............xEEEEEEssmmjhjciqibr0TcJaa0777V664eff...U
-.............CCCECtsmmmmmchcabecM7Vgaal577V564Mffff
-............sEECCCsojjhddt6XcgcaM7VxtCT6665550Affff
-...........bEEEECsmhhdcbh76XlcldM6VGMMV566652Xgffff
-............CCtEsojjdcfdA7XFkglcM65VNQ2566642Xdfff
-............CCsCsjjjcjjh57NFvclcl666255556220Mffff
-............txmtojjjdjjf26XNBcgdsV77665550000Vbffff
-............hxmosjjhfffft54TFddgs77666420000X0gefff
-............hxmmoomhffffdH52XQggg76520X000000Xbpbff
-.............xmmmomjdffffchH52glHOTXVX0000000VcBcf
-.............oommmmjdfjdoAAlctccdaxtG26642200TgFed
-..............sjjmmjjdA066VtBpeabbmtt5765550TlBBr
-..............bjjjjjlZ7665TlvpgakppppkbbgkkscBBBe
-...............jjjjG777665wrrgbaikkppvvBBBFFFFFFia
-................jjjM5566OgkrgdcbblpvBBpvpvBBBFNvwa
-.................dV52550rzWWWWwcrdbkBFFFBpppvBFvB
-.................c52225gw1S31UYzwgrbcewBFFBBBBpBB
-................bZ5VVXThwYU1YUYPbercoldddkvFFFBFvb
-................a20CGMTdeKPWUYY.blibotCVTErciBFFb
-................Z2CMxxorwyrqqbb..crbsCM652Xjldeqc
-................OVCCxxcyyDIKKIII.radmE46662hwh..l
-................OQECxsbwDPRWKIDI..bmoM0255Vbhd
-................nTCxxocwwPWSzDDD..bhtGQL25ddd..h
-................bTxCxolywWYUzyDl..adxEEEM4bd..dh
-................atxxomcrwwrqyDD...dbtxEGLAf.ddhc
-................hooommh..rwDDyG..cCgstxGCd..ddhh
-.................ommjjh..........oQjosstt...dhmb
-.................hmmd.............g.joos....hjssa
-..................mosms.............dmstx...hjxxr
-..................btsohb.............hxtwt....sgca
-...................aaa................dbba
+....................................w1A
+.............................PHzoHOeZJTI........X0XO
+.............................VdooOKddemTw......K00XXH
+...........................hHKOPKpcabblw...v....O..XX
+................dtrdt.....KHKygbaatRMtBww.........OXK
+.............bnwNILLLLtcySfdVykhqWZ221QQCZe......OXX
+............eINLNNQQNLtqOoEdVycI777662xsB66w.....XO
+...........tLLLINIGLLLk0nEoHKgj6524Y67551NQY.....XS
+..........hILNIGIGBABGeXpovVpcI7LAGL7766T77Y
+.........bGILGGGGBwnlwhyXDOpgn7GjdjL7776T66M.....X
+.........nBBBBBGwrnlljjcgggceQZhvaaw777W555D.....X
+.........AAABBArnlllldhhaaceq65naafZ66Y155Zd
+........kBBBAAwnjjjfft2ZDhdbk61BtAN265554ZI
+........kBBBBtnjjfddc57ZtbkhB41GNLL455551Zh
+........kAAwwrljfbffj7ZJmdkknZ5WNNQ4556411h
+........nAtwtljjffjjM7WJxhkhdY666144551ZZYc
+........hAnrrljj.jjjD61QJheedN77665541ZYYYb
+........cAllrljj.jjfdY4YNhdebZ766624ZZZYYYek
+........bAnllnlj.ffffD221QnhdZ6511YYYYZZZZemc
+.........rnllllj.fjjffjD61RelRM1TWYZZYYZZYhsi
+.........dtlllljj.jffvDkbuhchattwT5542ZZZYcCs
+..........rlllljjfwW652hxxiabadrtQ665541YmCxCb
+...........jjjjjlI66552hssqbemmssmcbcsirduxxx
+...........fjjjj476665MqqhbacimmmsxxxCCCCCCCmb
+............djjL42562egqkddbbcssxxssssxxxCJJsg
+.............bG52451quOVV0ScrhbesCCJCsmmsxCxCb
+..............W21Z5MkVPS3UXOqqghbhixCCCCCCmsCa
+.............w5TTWZhkXPU0PU0beqehrnbeexCCCxCsb
+.............RZLIGQncHKU0XX..hkbjtwQTNqhcCJJp
+............b2ILAwtezqqppcH..chcnwI552YLedeygb
+............aZLAAwrhzzFFKFJF.qedjwT5564nwhfakb
+............bZBAAwcuuzSVSFzF..bjlAZZ452affdd
+............lTAAAtcuqSPSUuzz..bhlATGY5Ddffb
+.............DAwArbuuzXUyuzk..abjGBBI1ffd.fhh
+.............lwttnbkzuupqzFk..bblAAGIQ..ddfj
+............drnnllj..kqzzzF...khntwAGj..ddjj
+.............jllljf..........fNrlnrrt...ffjj
+..............llfd............b..lnrr...fjnre
+..............flrtlh.............lrtwr..fjwtuk
+...............jwkld.............ftBnkw...rena
+................aaa...............faba
 
 
 
@@ -1497,46 +1497,46 @@ export const ANIMATIONS = {
 
 
 
-.....................................wII
-...................................i1RKKW..qRRKR
-..........................ffffff..i1wuJufRzKWHfnIR
-...................EsoLLA.fffffddsi3fJJudWqgiPRJnIK
-...............bsoQMQQQMMLCddhZ77HqUIhnHWKcheezPPWq
-...............tMMMMLMMQQQMGd0542VcqzPPKqcabbbbcgrd
-.............dCLMLMEEGGGGMMoO60FMldbceeegO220VMAebct
-.............sLQLGGEExxtCxLo76NFrdcjacAM67676542TObGo
-............gELGGGGECsoosotm65NFdllbgQ64TGML05454sHtk
-............CELGGGEssmmmmmmh44NFglgmV54QdddxEV564Zxcl...n
-............EEEEECoommmdfjjhT5NcghcM66TCaaafx074FNNx...Jn
-............EEECCxojhdcdfdcgh74lhcl462MEbaam4666MBB0Q.f
-...........xEECCtmhhhbfffffdfjTjjcO46TMQCsn666654T254.O..H
-...........EEEExmjhhcffffffdfdcjhV555VGLGM566665VLT44.nO
-...........CCxCxojjhcfffffffdddgV44555TQX6666VXV4704L...O
-...........CCtCxjjjddffffffffcccdT256654555666677770c
-...........oEosxojjdffffffffffddsZ0466665555556676Xdff
-...........cxoossmjcdffffffffffddsx02254655502000sffff
-............xommomjfcfffffffddddbsttLXX000XXXXXVdfjff
-............tsmmjmjhcffdfffdpBkiecsxT0XXXXXXXXXHbff
-.............smmjjjjhcdHZ5OFBkeegibs054220XXXX0fkff
-.............mojjjjjfE4555HpBvkaikkkgZ66520XXXVbvaf
-..............hhjjjA467666AcccbagpkvBBltX02XXVOkBef
-...............hjjjt55676liykgcackvppBBBlilssjpBBc
-...............ajjV52670llzRRqeexcgBBvvpvBBFBFBFqb
-.................j22245ryWPPPUKsDgdevFBvppvBBBFBia
-.................O50V02gKUUYYUYyAlrbgpFFBvkkpBFkcc
-................d40EVQ0cqPU1UYUeerlbsggpBBBBBvvBaq
-................s2MQCChrwiiKKKibeiibtELtckFBBvBDeq
-................ZVECGCgywDIIIIqgeebctL22TAgvFFFkA
-................ZVCCxtgDDIRKIIIIleagx2554XdhrFFb
-................HLxxtoryyPUUIIDigebmEVX440d.d...h
-.................Qxxsm.ywPYPqDDegcbhCTLV4O..d.dhd
-.................Cttom.yyzzqDDDegcgdtCCEVt...dhh
-................Coommmd.lywwyyrgggCbotEEL.....dh
-................mmmjjhh....la.ggeETcossss...ddjo
-.................jjj.............oo.jooo....dhott
-.................dossj..............fostw....hstxt
-..................hxoGr..............jExxrc...jhja
-......................................aaa
+.................................uHH
+...............................pOOHHS..pOOKOb
+..............................g0uEEofSyHVDfoHO
+..............eArnIIw......bdrp0jREEdVphgPMEoHH
+...........brnNNNQQLNLBd..Z77DpUHfoDVKchegyKSVp
+...........tLNNNLNNNNNNGeZ421RcpyPPKpcabbbbehqe
+.........eALLILGGGGGGNLnM51JNkebbeeegM11ZWLDebdt
+.........tINIIIBBAwtAwIn66NJqecjacAN57575421QMbGn
+........eGLIIIGBArllrrtl55NJekkbhN52TILLY4444rDti
+........ABIGGGBrrllllllh22JCekhlW42NeddwGT562Ywdk
+.......hBBBBBAnnlllfjjjfR4NdhhcN65TAaaajAY62JJNwr..E
+.......hBBBBBAnjjfd.fffhj62hjdn451NGbaal2665LCxYN
+.......wBBBAtljjf.fffffffjQjjcN25TNNArv566554T144.M..M
+.......BBBBwljjf...ffff.jfdjhW444WILIN566665TLT42..R
+.......ABwAwnjjj.fffffffffffW22444TNW5566WYW27Y4L...M
+.......AAtAwjjjdffffffffffdddR14555454555557777Za
+.......nBnrwnjj.fffffffffffftYZ255555554455666Yh
+.......bwnnrrljf.ffffffffffferwY21425444Z1YZYrd
+........wnllnljf.fffffffffdfbrttLYYYYYYYYYYTf
+........rtlljljjfffdfjfdmxihedrwTZYYYYYYYYYIa
+........drlljjjjj.fDZ4MCCmeeegbrZ421ZYYYYYYfm
+.........lnjjjjjfD2455DsCsiaimmieW6651ZWWWTbsa
+..........jjjjjv266665DcccbahmmsxxktYZZWWWQmxc
+...........fjjjw45566kkzkebadismmxCxkiknrlsxxc
+...........ajjW5156ZkkySOpeeAbhxxsssxCCCCCCJpb
+.............jZ1124qzXPKPUKrGeeesCCsmssxCCCxka
+.............M4ZWZ1gKSSXXUXyAkqbhsCCCsmmmxCicc
+.............2ZBTQZbpPS0SXUgeqkbrfhmCCCxxssCap
+............D1LQABhqukgHHKpbeggbtBItcmCCxsCFeq
+............ZTGBIAhzuFFFFFpgeebdtI1ZTwgxJJJmz
+............YTAAAthFFFOKFFFFkeahAZ442WfhqJzdk
+............MIwwtnbzzSSUFFzgheblBTW22Wd.egeff
+.............QwwrlbzuSXPpzFgedbjAQIT2R..d.fjf
+............eAttnlduzyypFzFeedhftBBBWv...dff
+............ArllllfbhquuzzqhhhAbrwBBI...bdfj
+............llljjjf....ka.hheDQdnrrrr...dfjn
+............ajjj.............nn.jnnnf...dfntn
+.............flrrjf.............fnrtnk...jrtwr
+..............jwnjn..............jBwwqd...edja
+...............a..................aaaa
 
 
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/token-ferret/idle.svg" width="432" alt="Token Ferret, a chocolate-brown and cream ferret in brass goggles and a red scarf, carrying a satchel of gold tokens">
+  <img src="assets/token-ferret/idle.svg" width="428" alt="Token Ferret, a chocolate-brown and cream ferret in brass goggles and a red scarf, carrying a satchel of gold tokens">
 </p>
 
 <h1 align="center">TokenFerret</h1>
@@ -149,7 +149,7 @@ Token Ferret is TokenFerret's mascot: a meticulous little ferret in brass explor
 
 | Idle | Searching | Success | Error |
 |:-:|:-:|:-:|:-:|
-| <img src="assets/token-ferret/idle.svg" width="216" alt="Idle: standing with nose raised, breathing and blinking, tail curled"> | <img src="assets/token-ferret/searching.svg" width="216" alt="Searching: nose to the ground, sniffing and walking"> | <img src="assets/token-ferret/success.svg" width="216" alt="Success: spots a token, picks it up, stows it in the satchel and celebrates"> | <img src="assets/token-ferret/error.svg" width="216" alt="Error: a confused head tilt under a floating question mark"> |
+| <img src="assets/token-ferret/idle.svg" width="214" alt="Idle: standing with nose raised, breathing and blinking, tail curled"> | <img src="assets/token-ferret/searching.svg" width="214" alt="Searching: nose to the ground, sniffing and walking"> | <img src="assets/token-ferret/success.svg" width="214" alt="Success: spots a token, picks it up, stows it in the satchel and celebrates"> | <img src="assets/token-ferret/error.svg" width="214" alt="Error: a confused head tilt under a floating question mark"> |
 
 - **Searching** while transcripts are found, read and analysed.
 - **Success** once when the report or history is ready: Token Ferret finds a token and stows it in the satchel. It plays once, then returns to idle.
