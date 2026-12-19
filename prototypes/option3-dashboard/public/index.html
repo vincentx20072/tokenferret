@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TokenFerret dashboard</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="viz-root">
+    <header class="top">
+      <div class="brand">
+        <h1>TokenFerret</h1>
+        <p class="tagline" id="tagline">No token left unturned.</p>
+      </div>
+      <span class="badge" id="source-badge" hidden></span>
+      <div class="theme" role="group" aria-label="Colour theme">
+        <button type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="What to show">
+      <div class="control">
+        <span class="control-label" id="scope-label">Scope</span>
+        <div class="segmented" role="group" aria-labelledby="scope-label">
+          <button type="button" data-scope="session" aria-pressed="true">This session</button>
+          <button type="button" data-scope="pooled" aria-pressed="false" id="scope-pooled">Last <span id="pool-count">10</span> sessions</button>
+        </div>
+      </div>
+      <label class="control" id="session-field">
+        <span class="control-label">Session</span>
+        <select id="session-select"><option value="latest">Latest session</option></select>
+      </label>
+      <label class="control" id="pool-field" hidden>
+        <span class="control-label">Sessions pooled</span>
+        <select id="pool-size">
+          <option value="5">Last 5</option>
+          <option value="10" selected>Last 10</option>
+          <option value="25">Last 25</option>
+        </select>
+      </label>
+      <div class="control">
+        <span class="control-label" id="view-label">View</span>
+        <div class="segmented" role="group" aria-labelledby="view-label">
+          <button type="button" data-view="analytics" aria-pressed="true">Analytics</button>
+          <button type="button" data-view="optimise" aria-pressed="false">Optimise</button>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="table-views"> Show tables</label>
+    </section>
+
+    <main>
+      <section class="hero-row">
+        <div class="card mascot-card">
+          <canvas id="ferret" class="ferret" aria-hidden="true"></canvas>
+          <p class="speech" id="speech" role="status" aria-live="polite">Waking up…</p>
+        </div>
+        <div class="card hero" id="pool-card">
+          <p class="label" id="pool-kicker">This session</p>
+          <h2 class="pool-title" id="pool-title">–</h2>
+          <div class="pool-lines" id="pool-lines"></div>
+          <p class="pool-headline" id="pool-headline"></p>
+          <div class="tiles" id="pool-tiles"></div>
+        </div>
+      </section>
+
+      <div id="analytics-view">
+        <!-- The first screen: usage, then what was wasted, then the top three fixes. -->
+        <div id="first" class="sections"></div>
+
+        <details class="card more" id="more">
+          <summary>
+            <span class="more-title">More detail</span>
+            <span class="sub">Context window, agents, cache and what fills the context</span>
+          </summary>
+          <div class="more-body">
+            <div id="sections" class="sections"></div>
+            <section class="card" id="cache-card">
+              <h2>Cache hits</h2>
+              <p class="sub">Share of each request's input read from cache</p>
+              <div class="chart" id="cache-chart"></div>
+            </section>
+            <section class="card" id="where-card">
+              <h2>What fills the context</h2>
+              <p class="sub">Share of all input tokens processed</p>
+              <div class="chart" id="where-chart"></div>
+            </section>
+            <section class="card" id="hotspots-card">
+              <h2>Biggest repeat costs</h2>
+              <p class="sub">Content that stayed in context and was paid for again on every request</p>
+              <div id="hotspots"></div>
+            </section>
+          </div>
+        </details>
+      </div>
+
+      <div id="optimise-view" hidden>
+        <div class="sections" id="findings"></div>
+      </div>
+    </main>
+
+    <footer>
+      <p>Everything here was read from this computer and stays on it. This page is served only to this
+        computer (127.0.0.1) and the server stops by itself when it has been idle. No model calls, no tokens used.</p>
+    </footer>
+    <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "name": "Token Ferret",
+  "tagline": "No token left unturned.",
+  "source": "source/ferret-sheet.png",
+  "frameWidth": 248,
+  "frameHeight": 160,
+  "groundY": 153,
+  "facing": "right",
+  "states": {
+    "idle": {
+      "frames": 8,
+      "ms": 240,
+      "loop": true
+    },
+    "searching": {
+      "frames": 8,
+      "ms": 120,
+      "loop": true
+    },
+    "success": {
+      "frames": 8,
+      "ms": 150,
+      "lastMs": 900,
+      "loop": false,
+      "next": "idle"
+    },
+    "error": {
+      "frames": 8,
+      "ms": 220,
+      "loop": false,
+      "lastMs": 900,
+      "next": "idle"
+    },
+    "exit": {
+      "reuse": "searching",
+      "ms": 100,
+      "motion": "walk away, then fade"
+    }
+  }
+}

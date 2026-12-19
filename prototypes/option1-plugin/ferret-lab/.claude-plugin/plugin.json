@@ -1,0 +1,6 @@
+{
+  "name": "ferret-lab",
+  "version": "0.1.0",
+  "description": "PROTOTYPE: Token Ferret inside Claude Code: an animated ferret pane and a branded report, no extra tokens.",
+  "types": "./types/index.d.ts"
+}
